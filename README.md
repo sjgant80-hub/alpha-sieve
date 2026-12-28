@@ -45,6 +45,7 @@ node --test test/*.test.mjs                  # the tests
 node scripts/seal.mjs --check                # nothing sealed has moved
 node scripts/vendor.mjs --check              # every borrowed file is byte for byte the commit it names
 node scripts/check-page.mjs                  # the page walked in Chrome with the network recorded
+node scripts/check-release.mjs               # a visitor who comes back after a release, played in Chrome
 node verify.mjs receipt.json data.csv        # any receipt, checked offline and made again from its data
 node scripts/run.mjs series us-payrolls --rehearse out   # one reading, on a development series
 ```

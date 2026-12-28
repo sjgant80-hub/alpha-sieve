@@ -66,7 +66,7 @@ export function files() {
 
   const verify = bundle('scripts/verify-entry.mjs', '#!/usr/bin/env node\n' + read('scripts/verify-entry.mjs').split('\n').slice(1).filter((l, i, all) => all.slice(0, i + 1).every((x) => x.startsWith('//'))).join('\n'));
   const bytes = shell.filter((f) => existsSync(f)).reduce((s, f) => s + statSync(f).size, 0) + verify.length;
-  const lower = below({ ...all, sizes: { shell: `${(bytes / 1048576).toFixed(0)} MB` } });
+  const lower = below({ ...all, sizes: { shell: '@@size@@' } });
 
   const { nulls, signature, ...light } = receipt, last = receipt.gate.last, first = {
     receipt: light, curve: thin(curve, 900), path: path.map(([j, v]) => [j, sig(v)]), hashes, rungs: json('vendor/konomi-colony/vendor/konomi-mesh/rungs.json'), prices: prices.prices, cpi: { rise: cpi.rise },
@@ -80,7 +80,7 @@ export function files() {
     '@word': last.verdict, '@why': T.why(last, receipt.kind), '@where': last.pairs.map((p) => `${T.NAMES[p.who[0]]} × ${T.NAMES[p.who[1]]} ${p.silent ? '=' : '≠'} 0`).join(' · '),
     '@readers': READERS.map((who) => `<div class="rdr"><b>${T.NAMES[who]}</b><i><s id="f-${who}"></s></i><i><s id="r-${who}"></s></i><span id="s-${who}">${T.says(last.evidence[who])}</span></div>`).join(''),
     '@stops': receipt.rules.sigmas.map((s) => `<button type="button" class="stop${s === receipt.dial.sigma ? ' set' : ''}" data-sigma="${s}" aria-label="Hold the dial at ${s}">${s}</button>`).join(''),
-    '@dialsay': `chosen earlier, scoring <b>${receipt.dial.rows.find((x) => x.sigma === receipt.dial.sigma).auc.toFixed(3)}</b>`, '@below': lower, '@preload': [...new Set(imports.flatMap((f) => graph(f)))].map((f) => `<link rel="modulepreload" href="./${f}">`).join(''), '@first': JSON.stringify(first).split('<').join('\\u003c'),
+    '@dialsay': T.dial(receipt.dial.rows, receipt.dial.sigma), '@below': lower, '@preload': [...new Set(imports.flatMap((f) => graph(f)))].map((f) => `<link rel="modulepreload" href="./${f}">`).join(''), '@first': JSON.stringify(first).split('<').join('\\u003c'),
   };
   const manifest = JSON.stringify({ name: 'Alpha Sieve', short_name: 'Alpha Sieve', description: 'The instrument that says I can’t tell, and proves why.', start_url: './', scope: './', display: 'standalone', background_color: '#02070c', theme_color: '#02070c', icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }] }, null, 1) + '\n';
   const prints = Object.fromEntries([['verify.mjs', verify], ['manifest.webmanifest', manifest], ...shell.filter((f) => f !== 'manifest.webmanifest').map((f) => [f, readFileSync(f)])].map(([f, body]) => [f, sha(body).slice(0, 16)])), build = sha(JSON.stringify(prints)).slice(0, 16);
@@ -90,7 +90,8 @@ export function files() {
   for (const [name, s] of Object.entries(put)) page = page.replace(`<!--${name}-->`, () => s);
   const inline = [...page.matchAll(/<script type="(?:importmap|module)">([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${sha(m[1], 'base64')}'`);
   page = page.replace('/*CSP*/', () => `default-src 'none'; script-src 'self' ${inline.join(' ')}; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; font-src 'self'; style-src 'self' 'unsafe-inline'; manifest-src 'self'; base-uri 'none'; form-action 'none'`);
-  const left = page.match(/<!--@\w+-->|\/\*(?:CSS|MAP|APP|CSP|BELOW)\*\//); if (left) throw new Error(`nothing was put at ${left[0]}`);
+  page = page.replace('@@size@@', () => `${((bytes + Buffer.byteLength(page)) / 1e6).toFixed(0)} MB`);   // everything the browser keeps, this page included
+  const left = page.match(/@@\w+@@|<!--@\w+-->|\/\*(?:CSS|MAP|APP|CSP|BELOW)\*\//); if (left) throw new Error(`nothing was put at ${left[0]}`);
   if (!page.includes(KONOMI)) throw new Error('the credits are not on the page');
 
   const sw = read('page/sw.js').replace("'@version'", () => `'alpha-sieve-${build}-${sha(page).slice(0, 8)}'`).replace("'@page'", () => `'${sha(page).slice(0, 16)}'`).replace('/*SHELL*/', () => Object.entries(prints).map(([f, x]) => `\n  '${f}': '${x}',`).join('') + '\n');

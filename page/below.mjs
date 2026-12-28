@@ -62,7 +62,7 @@ export function below(d) {
 <section class="pad alt" id="run"><div class="wrap sec">
   <p class="kline">The sealed run: rules first, data second</p>
   <h2 class="claim" style="max-width:26ch"><b>${lived.length} of ${n}</b> series kept a cycle into later time. Noise fooled it <em>${alarms} times in ${many(noise)}</em>.</h2>
-  <p class="lede">Before any of twelve series was read, every rule and every prediction was written down, hashed and published. That is the seal. Then the instrument read all twelve, and nothing moved afterwards.</p>
+  <p class="lede">Every rule and every prediction was written down, hashed and published before the first of twelve series was read. That is the seal: nothing could be bent afterwards to fit the answer.</p>
   <div class="stats">
     <div class="stat"><div class="n"><span class="now">${lived.length}</span><span class="was">/${n}</span></div><div class="lab">series where a cycle found earlier <b>came back later, on the beat</b>, past all three kinds of copy</div>${src('data/run.json', 'the record')}</div>
     <div class="stat"><div class="n"><span class="${alarms ? 'wait' : 'now'}">${alarms}</span><span class="was">/${many(noise)}</span></div><div class="lab"><b>false alarms</b>, on the same series shuffled and on random walks matched to them</div>${src('CLAIMS.md', 'the rule that was sealed')}</div>
@@ -71,7 +71,7 @@ export function below(d) {
     <div class="stat"><div class="n"><span class="${by[11].count === by[11].of ? 'now' : 'wait'}">${by[11].of - by[11].count}</span><span class="was">/${T.few(by[11].of / 1000)}k</span></div><div class="lab"><b>altered digits got through</b> the receipt check, tried one at a time.${by[11].count === by[11].of ? '' : ' <a href="#failed">Why, and the fix</a>'}</div>${src('data/run.json', 'the record')}</div>
     <div class="stat"><div class="n"><span class="now">${gates.killed}</span><span class="was">/${gates.total}</span></div><div class="lab"><b>faults planted in the code</b> and caught by its own tests, across ${Object.keys(gates.files).length} files. None excused</div>${src('data/gates.json', 'file by file')}</div>
   </div>
-  <p class="words"><b>MEASURED</b> it is there, past a bar fixed beforehand. <b class="no">VOID</b> it is not. <b>MET</b> the rule held every single time. <b class="no">NOT MET</b> it broke at least once.</p>
+  <p class="words"><b>MEASURED</b> it is there, past a bar fixed beforehand. <b class="no">VOID</b> it is not. <b>MET</b> the rule held every time. <b class="no">NOT MET</b> it broke at least once.</p>
   <div class="stack" id="rulings">${run.rulings.map(ruling).join('')}</div>
   <p class="fnote">Sealed ${T.day(seal.at)} UTC in commit <a href="${REPO}/commit/${seal.commit}">${seal.commit.slice(0, 7)}</a>, ${seal.files} files, SHA-256 <a href="SEAL.json">${seal.sha.slice(0, 16)}…${seal.sha.slice(-8)}</a>. The run began after that commit was public. <button class="mini" type="button" id="again">Work all thirteen out again here</button> <span id="againsay" role="status"></span></p>
 </div></section>
@@ -97,7 +97,7 @@ export function below(d) {
 <section class="pad" id="hands"><div class="wrap sec">
   <p class="kline">What it will not do</p>
   <h2 class="claim" style="max-width:24ch">It cannot leak your data, and it cannot place a trade.</h2>
-  <p class="lede"><b>Nothing leaves the browser, and there is no execution surface to attack.</b> No broker, no exchange key, no field for one, no button that places, sizes or routes anything, and no code in the repository that could.</p>
+  <p class="lede"><b>Nothing leaves the browser, and there is no execution surface to attack.</b> No broker, no exchange key, no field for one, no button that places, sizes or routes anything, and no code that could.</p>
 </div></section>
 
 <section class="pad alt" id="more"><div class="wrap sec">
@@ -106,7 +106,7 @@ export function below(d) {
 ${fold('start', 'Start here', 'six steps, with your own file', `
   <ol>
     <li><b>Load something.</b> Drop one file, several, or a whole folder anywhere on this page, or press the green button. A CSV, a tab-separated file or an Excel sheet with dates in one column and numbers in another. Ticks with a time, a price and a size. A filing as PDF, Word or a web page. Nothing to hand? Pick a worked example: ${sources.series.length} real series and ${sources.filings.length} real filings are here.</li>
-    <li><b>Watch the dial settle.</b> The last stretch of your series is cut into two windows. The dial, σ, sets how much of a window the spectrum looks through. It is turned on the earlier window only, and the gold stop is where it came to rest.</li>
+    <li><b>Watch the dial settle.</b> The last stretch of your series is cut into two windows. The dial, σ, sets how much of a window the spectrum looks through. It is turned on the earlier window only, and the stop it chose is the one marked in gold.</li>
     <li><b>Read the spectrum.</b> Gold is the earlier window, cyan the later. Each cycle has a red bar, set by its own scrambled copies, and a dot where the cycle got to. A cyan dot above its bar lives. A red one died, and stays on the chart. The heading says how much of the later window’s movement the living ones foretold.</li>
     <li><b>Read the lamp.</b> RISING or FALLING: the evidence of all three readers allows that side alone. OPEN: neither side is excluded. NO READ: two readers cancel, and it names them. Drag along the lower chart, or use the arrow keys, to see the verdict at any later bar.</li>
     <li><b>Try to fool it.</b> Press <b>Feed it noise</b> and your own series is shuffled and read again. Hold the dial at another stop and see what changes: a reading held by hand is shown and never signed.</li>
@@ -120,7 +120,7 @@ ${fold('how', 'How it works', 'the reading that opens this page, step by step', 
   <p>This is the reading at the top of the page: the British power price, ${many(r.series.rows)} half-hours of it. Its last ${many(2 * r.windows.moves)} moves are cut in two. The code that chooses is handed the earlier window and nothing else.</p>
   ${G.wall(r, path)}
   <h3>2. One dial, set on the earlier window</h3>
-  <p>σ decides how much of a window the spectrum looks through. Each of five settings is scored inside the earlier window: each half has to foretell the other, against ${r.rules.copies} scrambled copies of each kind. σ ${r.dial.sigma} came out best.</p>
+  <p>σ decides how much of a window the spectrum looks through. Each of five settings is scored inside the earlier window: each half has to foretell the other, against ${r.rules.copies} scrambled copies of each kind. The score is how often a real cycle stands above a copy of itself, taken against the kind that is hardest on it: 1 is every time, 0.5 is a coin toss, and a slot with no cycle in it counts as 0.5. σ ${r.dial.sigma} came out best.</p>
   ${G.dial(r)}
   <h3>3. A tall peak proves nothing</h3>
   <p>Scramble a series the right way and the copy has <b>exactly the same spectrum</b>. So a peak can never beat its own copies on height. What a copy cannot keep is the beat. Every cycle found in the earlier window is therefore run on, unchanged, into the later one, and only the part that arrives on the beat counts. That is the height it <b>carried</b>.</p>
@@ -173,7 +173,7 @@ ${fold('people', 'What it does for each of you', 'trader, risk, technology, comp
   <div class="roles">
     <div class="box"><h4>The trader or quant</h4><p>Your series never goes through anyone else’s cloud. You find out in half a minute whether a cycle lives outside the window you found it in, and which test killed it if it does not. ${alarms} false alarms in ${many(noise)} noise readings is the rate you are working with.</p></div>
     <div class="box"><h4>The risk officer</h4><p>A refusal you can file. It names the two readers that contradict each other and the exact space they cancel on, it is signed, and it comes out the same on any machine, every time: ${by[9].count} of ${by[9].of} repeats to the last digit.</p></div>
-    <div class="box"><h4>The CTO</h4><p>A folder of static files. No server, no database, no account, no key to rotate, no package to patch: nothing is installed. The browser is told by the page itself to refuse any connection to anywhere else.</p></div>
+    <div class="box"><h4>The CTO</h4><p>A folder of static files. No server, no database, no account, no API key to rotate, no package to patch: nothing is installed. The browser is told by the page itself to refuse any connection to anywhere else.</p></div>
     <div class="box"><h4>The compliance lead</h4><p>Nothing is uploaded, so there is no processor to assess and no transfer to record. Every reading leaves a receipt with the rules it was made under, and a verifier that works offline on your own machine.</p></div>
     <div class="box"><h4>The CFO</h4><p>For the desk set out below, twelve months of this work costs ${usd(bill.now)} now, against ${T.dollars(bill.here)} of electricity. Change any number of it. Without the terminal it is still ${usd(d.bare.now)}.</p></div>
     <div class="box"><h4>The researcher</h4><p>A walk-forward split you cannot leak through by accident, three strong nulls at family-wise 1%, and a record of what was predicted before the run. The backtest that only works where it was fitted dies here first.</p></div>
@@ -224,7 +224,7 @@ ${fold('risks', 'The hard questions, answered', 'including where it stops', `
   <h3>“What if the cycle drifts?”</h3>
   <p>A wave that loses its beat inside the window is not a steady cycle, and carrying it forward would be a mistake. The second table is waves like that, and how often each was taken for a steady one.</p>
   <h3>“What if your code is wrong?”</h3>
-  <p>We broke it on purpose, ${many(gates.total)} times, one fault at a time, and its own tests noticed ${gates.killed === gates.total ? 'every one' : many(gates.killed)}. The reading comes out the same in two engines, Node and Chrome. And you need not take our word: the verifier is one file you can read, and it repeats the whole reading from your data.</p>
+  <p>We broke it on purpose, ${many(gates.total)} times, one fault at a time, and its own tests noticed ${gates.killed === gates.total ? 'every one' : many(gates.killed)}. The reading comes out the same in Node and in Chrome, on Windows and on Linux, to the last digit. And you need not take our word: the verifier is one file you can read, and it repeats the whole reading from your data.</p>
   <h3>“What if you disappear?”</h3>
   <p>You have the folder. Nothing in it calls home.</p>`)}
 ${fold('sign', 'The case for whoever signs', 'one page', `
@@ -243,7 +243,7 @@ ${fold('paper', 'The full write-up', 'two PDFs to keep or pass on', `
   <p><a href="paper/alpha-sieve-paper.pdf" download>The paper</a>: the method, the thirteen rulings against their predictions, every series, what failed and how to repeat it.</p>
   <p><a href="paper/alpha-sieve-brochure.pdf" download>The brochure</a>: two pages for whoever signs.</p>
   <p><a href="CLAIMS.md">The claims, as sealed</a>: what was promised before the run, word for word.</p>
-  <p><a href="docs/walkthrough.md">Read cold, by six buyers</a>: what each could not find on this page, and what was changed for it.</p>`)}
+  <p><a href="docs/walkthrough.md">Read cold, in the roles of six buyers</a>: what each role could not find on this page, and what was changed for it.</p>`)}
 </div></section>
 <footer><div class="wrap sec">
   <p class="fnote" style="font-size:13px;color:var(--soft)">${KONOMI}</p>
@@ -255,5 +255,5 @@ ${fold('paper', 'The full write-up', 'two PDFs to keep or pass on', `
 /** reach(limits) → how strong a steady wave must be, and how long a wandering one keeps being believed */
 export function reach(limits) {
   const of = (what) => limits.filter((l) => l.what === what).sort((a, b) => a.strength - b.strength), long = (x) => (x === 1 ? 'one window' : x === 2 ? 'two windows' : `${{ 0.5: 'half', 0.25: 'a quarter', 0.125: 'an eighth' }[x] ?? x} of a window`);
-  return `<div class="pair">${table(['A steady wave holding this much of the movement', '#found'], of('planted').map((s) => [`${Number((100 * s.strength).toPrecision(3))}%`, `${s.near} times in ${s.runs}`]))}${table(['A wave holding half of it, that keeps its beat for', '#taken for steady'], of('drifting').map((s) => [long(s.strength), `${s.near} times in ${s.runs}`]))}</div>`;
+  return `<div class="pair">${table(['A steady wave holding this much of the movement', '#found'], of('planted').map((s) => [`${Number((100 * s.strength).toPrecision(3))}%`, `${s.near} times in ${s.runs}`]))}${table(['A wave of 50%, keeping its beat for', '#taken for steady'], of('drifting').map((s) => [long(s.strength), `${s.near} times in ${s.runs}`]))}</div>`;
 }

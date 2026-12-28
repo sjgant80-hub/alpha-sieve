@@ -48,7 +48,7 @@
 .rdr i+i s{inset:0 auto 0 0;background:repeating-linear-gradient(90deg,var(--cyan) 0 calc(100%/var(--m) - 2px),transparent calc(100%/var(--m) - 2px) calc(100%/var(--m)))}
 .dial{padding:11px 16px 14px}
 .dial .dh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font:500 12px/1.4 var(--mono);color:var(--muted)}
-.dial .dh b{color:var(--ink);font-weight:500;white-space:nowrap}.dial .dh span{text-align:right}
+.dial .dh b{color:var(--ink);font-weight:500;white-space:nowrap}.dial .dh span{text-align:right;text-wrap:balance}
 .stops{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
 .stop{position:relative;font:500 13px/1 var(--mono);color:var(--soft);background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:9px;padding:9px 0 13px;min-height:44px;cursor:pointer;overflow:hidden}
 .stop::after{content:"";position:absolute;left:6px;bottom:6px;height:3px;border-radius:2px;background:var(--gold);width:calc((100% - 12px)*var(--auc,0));opacity:.8}

@@ -9,5 +9,5 @@ export const NAMES = {
 export const SPOKEN = {
   'de-power': 'the German power price', wti: 'crude oil', 'henry-hub': 'Henry Hub gas', usdjpy: 'dollar-yen', us10y: 'the US ten-year yield',
   'us-unemployment': 'US unemployment', 'us-housing-starts': 'US housing starts', 'us-cpi': 'US consumer prices', 'uk-retail': 'UK retail sales',
-  'jpmorgan-deposits': 'the deposits of JPMorgan Chase', 'wells-deposits': 'Wells Fargo', 'bofa-deposits': 'Bank of America',
+  'jpmorgan-deposits': 'JPMorgan Chase’s deposits', 'wells-deposits': 'Wells Fargo’s', 'bofa-deposits': 'Bank of America’s',
 };

@@ -2,6 +2,9 @@
 // words into the page and the browser works them out again, so they cannot differ.
 import { READERS, PAIRS } from '../src/gate.mjs';
 
+/** dial(rows, sigma) → what the earlier window made of the setting it chose: how often a real cycle stands above a copy of itself */
+export const dial = (rows, sigma) => `scored <b>${rows.find((r) => r.sigma === sigma).auc.toFixed(3)}</b>, a coin toss is 0.5`;
+
 export const NAMES = { macro: 'macro', flow: 'order flow', risk: 'risk' };
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
@@ -48,7 +51,7 @@ export const heading = (r) => {
   if (r.kind === 'filing') return `${plural(r.pages.count, 'page')}, ${plural(r.lines.length, 'line')} the readers stand on`;
   if (r.refused) return `${r.refused.have} moves, and it needs ${r.refused.need}`;
   const n = r.peaks.length, a = r.forward.alive;
-  return `${plural(n, 'cycle')} in the earlier window. ${a === 0 ? 'None lives' : a === 1 ? '1 lives' : `${a} live`} in the later one${a === 0 ? '' : ` and foretold ${share(r.forward.foretold)} of it`}`;
+  return `${plural(n, 'cycle')} in the earlier window. ${a === 0 ? 'None lives' : a === 1 ? '1 lives' : `${a} live`} in the later one${a === 0 ? '' : `: ${share(r.forward.foretold)} of its movement, foretold`}`;
 };
 
 /** missed(peak, alpha) → which copies killed it, in words, or null when it lives */

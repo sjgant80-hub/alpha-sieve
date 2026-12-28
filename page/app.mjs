@@ -80,7 +80,7 @@ function dial(r, held) {
     const row = rows.find((x) => String(x.sigma) === b.dataset.sigma);
     b.style.setProperty('--auc', row ? Math.min(1, Math.max(0, (row.auc - 0.5) / 0.3)).toFixed(3) : 0); b.classList.toggle('set', !!r && !!r.dial && r.dial.sigma === Number(b.dataset.sigma)); b.classList.toggle('held', held === Number(b.dataset.sigma)); b.disabled = S.busy || !row; b.title = row ? `σ ${b.dataset.sigma}: scored ${row.auc.toFixed(3)} on the earlier window, from ${row.periods} periods` : '';
   }
-  html('dialsay', held ? `held by hand at <b>${held}</b>: never signed` : r && r.dial ? `chosen earlier, scoring <b>${rows.find((x) => x.sigma === r.dial.sigma).auc.toFixed(3)}</b>` : 'waiting for a series');
+  html('dialsay', held ? `held by hand at <b>${held}</b>: never signed` : r && r.dial ? T.dial(rows, r.dial.sigma) : 'waiting for a series');
 }
 const heading = (r) => { const a = r.kind === 'series' && !r.refused ? r.forward.alive : null; return a === null ? T.esc(T.heading(r)) : T.esc(T.heading(r)).replace(/(None lives|\d+ lives?)/, `<b${a ? '' : ' class="none"'}>$1</b>`); };
 function peakLine(k) {
