@@ -38,8 +38,11 @@ try {
   const hush = "document.getElementById('tell').textContent = ''";   // so that the next message read is the answer to what is done next
   const drop = (name, body) => p.eval(`(() => { ${hush}; const b = Uint8Array.from(atob('${Buffer.from(body).toString('base64')}'), (c) => c.charCodeAt(0)), d = new DataTransfer(); d.items.add(new File([b], ${JSON.stringify(name)})); dispatchEvent(new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true })); return 1; })()`);
   const pick = (id) => p.eval(`(() => { ${hush}; const e = document.getElementById('example'); e.value = '${id}'; e.dispatchEvent(new Event('change')); return 1; })()`), click = (id) => p.eval(`(${hush}, document.getElementById('${id}').click(), 1)`);
-  const landed = async (want) => { let f; for (let i = 0; i < 150 && !f; i++) { await p.sleep(100); f = files().find((x) => x.endsWith(want)); } return f; };   // a download has its own name only once it is whole
-  const press = async (id, want) => { await p.eval(`document.getElementById('${id}').click(), 1`); const f = await landed(want); step(`${id} saves a file`, f, f); return join(saves, f); };
+  const landed = async (want) => { const from = Date.now(); let f; while (!f && Date.now() - from < 60000) { await p.sleep(100); f = files().find((x) => x.endsWith(want)); } return f; };   // a download has its own name only once it is whole, and a busy machine takes its time over that
+  const press = async (id, want) => {
+    const off = await p.eval(`(() => { const b = document.getElementById('${id}'), was = b.disabled; b.click(); return was; })()`), from = Date.now(), f = await landed(want);
+    step(`${id} saves a file`, f, f ? `${f}, in ${((Date.now() - from) / 1000).toFixed(1)} s` : `none in ${((Date.now() - from) / 1000).toFixed(0)} s; the button was ${off ? 'off' : 'on'}, the folder holds ${readdirSync(saves).join(', ') || 'nothing'}, the page said ${JSON.stringify(p.log.slice(-3))}`); return join(saves, f);
+  };
   const word_ = () => p.eval("document.getElementById('word').innerText"), DONE = /copies tried in|Refused|Not read|Read in|verifies/;
 
   const open = await drawn(); step('the first screen has a verdict and a spectrum before anything is pressed', open !== null && /RISING|FALLING|OPEN|NO READ/.test(await word_()), `${await word_()}, drawn ${open} s after opening`);
