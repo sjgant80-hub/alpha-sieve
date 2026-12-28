@@ -1,0 +1,15 @@
+{
+ "checked": "2026-12-28",
+ "prices": [
+  { "id": "terminal", "what": "One Bloomberg Terminal for a year, on a contract that starts by 31 December 2026", "amount": 31980, "unit": "USD a seat a year", "by": "Koyfin, citing NeuGroup (Bloomberg publishes no price)", "url": "https://www.koyfin.com/blog/bloomberg-terminal-cost/" },
+  { "id": "terminals", "what": "Each of several Terminals: three cost 84,960", "amount": 28320, "unit": "USD a seat a year", "by": "Koyfin, citing NeuGroup (Bloomberg publishes no price)", "url": "https://www.koyfin.com/blog/bloomberg-terminal-cost/" },
+  { "id": "matlab", "what": "MATLAB, standard annual licence, United Kingdom", "amount": 842, "unit": "GBP a seat a year", "by": "MathWorks store", "url": "https://www.mathworks.com/store/products/standard/annual/AM" },
+  { "id": "signal", "what": "Signal Processing Toolbox, standard annual licence, United Kingdom", "amount": 420, "unit": "GBP a seat a year", "by": "MathWorks store", "url": "https://www.mathworks.com/store/products/standard/annual/AM" },
+  { "id": "statistics", "what": "Statistics and Machine Learning Toolbox, standard annual licence, United Kingdom", "amount": 440, "unit": "GBP a seat a year", "by": "MathWorks store", "url": "https://www.mathworks.com/store/products/standard/annual/AM" },
+  { "id": "pound", "what": "One pound in dollars on 18 December 2026", "amount": 1.2787, "unit": "USD", "by": "Federal Reserve Board H.10, through FRED (DEXUSUK)", "url": "https://fred.stlouisfed.org/series/DEXUSUK" },
+  { "id": "tables", "what": "Amazon Textract, tables read from a page, first million pages a month, US West (Oregon)", "amount": 0.015, "unit": "USD a page", "by": "Amazon Web Services", "url": "https://aws.amazon.com/textract/pricing/" },
+  { "id": "forms", "what": "Amazon Textract, form fields read from a page, first million pages a month, US West (Oregon)", "amount": 0.05, "unit": "USD a page", "by": "Amazon Web Services", "url": "https://aws.amazon.com/textract/pricing/" },
+  { "id": "analyst", "what": "A financial analyst's median hourly pay in the United States, May 2025", "amount": 49.79, "unit": "USD an hour", "by": "US Bureau of Labor Statistics", "url": "https://www.bls.gov/ooh/business-and-financial/financial-analysts.htm" },
+  { "id": "power", "what": "A kilowatt-hour of electricity, average US city, November 2026", "amount": 0.194, "unit": "USD", "by": "US Bureau of Labor Statistics, through FRED (APU000072610)", "url": "https://fred.stlouisfed.org/series/APU000072610" }
+ ]
+}

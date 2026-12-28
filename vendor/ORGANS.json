@@ -1,0 +1,363 @@
+{
+ "v": "alpha-sieve-organs/1",
+ "note": "copied byte for byte from the named commit; nothing here is edited",
+ "organs": [
+  {
+   "organ": "fifth-number",
+   "role": "the engine: the one-dial spectrum, the dial selector, the rigidity layer, the refusal seam and the voter",
+   "repo": "https://github.com/sjgant80-hub/fifth-number",
+   "commit": "9d8222392e0206fd044aded048468fcb65b1ef78",
+   "into": "vendor/fifth-number",
+   "files": [
+    {
+     "file": "LEDGER.md",
+     "from": "LEDGER.md",
+     "bytes": 3178,
+     "sha256": "0dd8153a6cec541034669802cb20bd11de35034ecf58572f833f3dee3b8eee18"
+    },
+    {
+     "file": "LICENSE",
+     "from": "LICENSE",
+     "bytes": 1067,
+     "sha256": "0ddf3b67a14a71d98ab43797099d94f92b53d3fc4f4ca5127703e6c47ced4e52"
+    },
+    {
+     "file": "src/cd.mjs",
+     "from": "src/cd.mjs",
+     "bytes": 3630,
+     "sha256": "09e55382e0a46bb8ac3179275017616c7266fc4cc53f70bacb5297d8dd80ff79"
+    },
+    {
+     "file": "src/design.mjs",
+     "from": "src/design.mjs",
+     "bytes": 4688,
+     "sha256": "a263285ad4d67e22445f4bb063690d587c9b7537f52cd201b3059877fa950f87"
+    },
+    {
+     "file": "src/explicit.mjs",
+     "from": "src/explicit.mjs",
+     "bytes": 9982,
+     "sha256": "52f97e79e2f9d0d0badba1328372658df1eb7e30d562a0a47bd08cf5bd48a214"
+    },
+    {
+     "file": "src/look2.mjs",
+     "from": "src/look2.mjs",
+     "bytes": 8864,
+     "sha256": "8bf89d79488fb318ee841a0d22f228065d1219d5e1c02f19be894b83756a995b"
+    },
+    {
+     "file": "src/look3.mjs",
+     "from": "src/look3.mjs",
+     "bytes": 6714,
+     "sha256": "cf6d2ca4c2148865b769237fcef55fc42da7160e12f13685280299dbafeafcb9"
+    },
+    {
+     "file": "src/look5.mjs",
+     "from": "src/look5.mjs",
+     "bytes": 6773,
+     "sha256": "1d5681b7504ab3911f585b003469350e14e88d24630382b4387ec208b2ef189e"
+    },
+    {
+     "file": "src/numvar.mjs",
+     "from": "src/numvar.mjs",
+     "bytes": 1586,
+     "sha256": "d9dfcaf2005394da878d476a7c191c0684067b598a751b3607b3e0606a9d2875"
+    },
+    {
+     "file": "src/pin.mjs",
+     "from": "src/pin.mjs",
+     "bytes": 2454,
+     "sha256": "e17ac5566bbad0640c5fd5108bfba82ebba66b1a084cd8281da43fc565bf327a"
+    },
+    {
+     "file": "src/primecut.mjs",
+     "from": "src/primecut.mjs",
+     "bytes": 6134,
+     "sha256": "456a853f79fe62e0baf9c2f5fbee7a7c4fc7199e0ff2ff0c8e3ba950b8550390"
+    },
+    {
+     "file": "src/primes.mjs",
+     "from": "src/primes.mjs",
+     "bytes": 2781,
+     "sha256": "48b84141b86f8c3edca68bc454bdf5803efc3493bc1eb3424ceaeba01680bacd"
+    },
+    {
+     "file": "src/quasi.mjs",
+     "from": "src/quasi.mjs",
+     "bytes": 9860,
+     "sha256": "469315a7c68d9f8a87a000faafa296c2b7293fab138233d0124ee0a058f353f0"
+    },
+    {
+     "file": "src/rat.mjs",
+     "from": "src/rat.mjs",
+     "bytes": 4402,
+     "sha256": "4be41a4b002ae4ba423da924a5e5d09f96397715387a45ac447740fd8b5cf396"
+    },
+    {
+     "file": "src/repel.mjs",
+     "from": "src/repel.mjs",
+     "bytes": 3417,
+     "sha256": "66e46a5a4dce2ad448c5da5844a77514547dcff1a0ac31579bae28d4d105c0a0"
+    },
+    {
+     "file": "src/rival.mjs",
+     "from": "src/rival.mjs",
+     "bytes": 2674,
+     "sha256": "fa059b05368434c0fb86a5af91b66bb29b1c3524de88812e6d52cc21948ef781"
+    },
+    {
+     "file": "src/rng.mjs",
+     "from": "src/rng.mjs",
+     "bytes": 397,
+     "sha256": "7ec0df4f6162e4b8a51b38abd69e0d8b9165d6757d5351acf7db5c90effd7525"
+    },
+    {
+     "file": "src/sampling.mjs",
+     "from": "src/sampling.mjs",
+     "bytes": 1492,
+     "sha256": "bd55e0a13b00eff82d8afa27f0d923682385fadf61ec9f08230be84b0f2beb1b"
+    },
+    {
+     "file": "src/seam.mjs",
+     "from": "src/seam.mjs",
+     "bytes": 3671,
+     "sha256": "7d7578d12f5111eb4f244a9078ce4b5725a1fc79beee26aeaa9e77c8df1b317d"
+    },
+    {
+     "file": "src/train.mjs",
+     "from": "src/train.mjs",
+     "bytes": 2755,
+     "sha256": "0e82d18c34f653451b45be2c0d79662bd01f56f51decef0222f58cf290b3b232"
+    },
+    {
+     "file": "src/value.mjs",
+     "from": "src/value.mjs",
+     "bytes": 5622,
+     "sha256": "e9f24730d2d8668aa810b4e3175c87ff2cf97c7c9594e7c67957fe583272daaf"
+    },
+    {
+     "file": "src/zerodiv.mjs",
+     "from": "src/zerodiv.mjs",
+     "bytes": 4926,
+     "sha256": "e24da4f8752904edc1927ccf135218e2d25cd8dc28b827f14c591f4b8df81ca6"
+    },
+    {
+     "file": "src/zeta.mjs",
+     "from": "src/zeta.mjs",
+     "bytes": 4932,
+     "sha256": "3ec446e6a0a3a3fe1df96546d903ef87ce69d5af1c873591217700c746582bef"
+    }
+   ]
+  },
+  {
+   "organ": "dual-map",
+   "role": "the sealed receipt: canonical JSON, SHA-256 and the offline verifier shape",
+   "repo": "https://github.com/sjgant80-hub/dual-map",
+   "commit": "8764769c6fda1ebf8ad93040c446333ea7a1a8ba",
+   "into": "vendor/dual-map",
+   "files": [
+    {
+     "file": "hash.mjs",
+     "from": "hash.mjs",
+     "bytes": 3875,
+     "sha256": "e7fc2544597006b3f525295e30b6ea98214b2c510f58ca77e275e6e95d98e3fb"
+    },
+    {
+     "file": "LICENSE",
+     "from": "LICENSE",
+     "bytes": 1069,
+     "sha256": "f1b7f20c80b43e76a6bbfd13b5f19ba6267c00c273a1f0324d54ce30050dcebf"
+    }
+   ]
+  },
+  {
+   "organ": "docdec",
+   "role": "reads a PDF filing on the reader's own machine and names every page it cannot read",
+   "repo": "https://github.com/sjgant80-hub/sovereign-law",
+   "commit": "9a2df3d4034b90082ca6d91181f2a47aa4936f5d",
+   "into": "vendor/docdec",
+   "files": [
+    {
+     "file": "inflate.mjs",
+     "from": "kernels/defensible/src/inflate.mjs",
+     "bytes": 9067,
+     "sha256": "c8bdc18b3dd2583635a7e050c00ba1a246fbf2adeba49783b3a37e393c71e36b"
+    },
+    {
+     "file": "pdffont.mjs",
+     "from": "kernels/defensible/src/pdffont.mjs",
+     "bytes": 14058,
+     "sha256": "eda92fb8e374cc5ba9df30b647fe54cea2d4c3be53023d80a7d0585498178894"
+    },
+    {
+     "file": "pdfsyntax.mjs",
+     "from": "kernels/defensible/src/pdfsyntax.mjs",
+     "bytes": 18250,
+     "sha256": "58e9796d6f9b2c6ad4979727936ef502d718cb6b53a74f3b6c961ae5bb5d251f"
+    },
+    {
+     "file": "pdftext.mjs",
+     "from": "kernels/defensible/src/pdftext.mjs",
+     "bytes": 12424,
+     "sha256": "ea6d05e901726ff00153912ec7c2000b72ca9799796053528412a5b6f8faa609"
+    },
+    {
+     "file": "LICENSE",
+     "from": "LICENSE",
+     "bytes": 1067,
+     "sha256": "0ddf3b67a14a71d98ab43797099d94f92b53d3fc4f4ca5127703e6c47ced4e52"
+    }
+   ]
+  },
+  {
+   "organ": "seed-laptop",
+   "role": "reads Word filings and Excel price tables",
+   "repo": "https://github.com/sjgant80-hub/seed-laptop",
+   "commit": "9fc699292d641da36e4ab8dbd9e739b62c1d2b81",
+   "into": "vendor/seed-laptop",
+   "files": [
+    {
+     "file": "zip.mjs",
+     "from": "src/parse/zip.mjs",
+     "bytes": 6174,
+     "sha256": "9e77d5cf3a22d0770a5c0db56561f2cc2bcb747ed03de0fec909a62510fad6a0"
+    },
+    {
+     "file": "xml.mjs",
+     "from": "src/parse/xml.mjs",
+     "bytes": 5372,
+     "sha256": "09b26042f87beae88ef266482042767c1b785c9f766f1c3a34062eb2c5fd3260"
+    },
+    {
+     "file": "office.mjs",
+     "from": "src/parse/office.mjs",
+     "bytes": 6360,
+     "sha256": "cd922ec0ebf2cc8ab788c291f19a08a747de34d4680509b50a0be53e93c8752f"
+    },
+    {
+     "file": "package.json",
+     "from": "src/parse/package.json",
+     "bytes": 260,
+     "sha256": "2f5668603701bda988bb0daf75d418bab34830567961155f9b75a74a1c8b7a67"
+    },
+    {
+     "file": "LICENSE",
+     "from": "LICENSE",
+     "bytes": 1069,
+     "sha256": "f1b7f20c80b43e76a6bbfd13b5f19ba6267c00c273a1f0324d54ce30050dcebf"
+    }
+   ]
+  },
+  {
+   "organ": "konomi-colony",
+   "role": "the deterministic dice, the konomi-mesh device ladder rungs, and the Chrome driver the page tests use",
+   "repo": "https://github.com/sjgant80-hub/konomi-colony",
+   "commit": "260e7c39f89251fdd857a7cb1fb476e1f7ebc87c",
+   "into": "vendor/konomi-colony",
+   "files": [
+    {
+     "file": "kernel/dice.mjs",
+     "from": "kernel/dice.mjs",
+     "bytes": 1083,
+     "sha256": "2e319e9a8861fc0c60135856309ef6588d5f7e7dc53261587f7f03cb03bd6e43"
+    },
+    {
+     "file": "vendor/world-engine/dice-core.mjs",
+     "from": "vendor/world-engine/dice-core.mjs",
+     "bytes": 570,
+     "sha256": "19113671a2b8dc1f672d024e11a75de546e097b54d927a531e5436facafed101"
+    },
+    {
+     "file": "vendor/konomi-mesh/rungs.json",
+     "from": "vendor/konomi-mesh/rungs.json",
+     "bytes": 522,
+     "sha256": "02a157c78ee8f66bb71db06148f4a03208069f2d5dc30d46b5311d3c9dce0383"
+    },
+    {
+     "file": "vendor/live-weights/browser.mjs",
+     "from": "vendor/live-weights/browser.mjs",
+     "bytes": 6222,
+     "sha256": "9fb93e1ee50022fdd2c3fca11e2aadb2604dfe3630cd033eccfbe5c7ecc6eedc"
+    },
+    {
+     "file": "scripts/chrome.mjs",
+     "from": "scripts/chrome.mjs",
+     "bytes": 7422,
+     "sha256": "043ad5b981642dd7ae4bf3c678594b004536ad4caa375bcedc38e8470a783dfd"
+    },
+    {
+     "file": "scripts/serve.mjs",
+     "from": "scripts/serve.mjs",
+     "bytes": 1633,
+     "sha256": "be0ae62eed08eb03cff1db94e202136c36606e257b190e685357a925e60a77f0"
+    },
+    {
+     "file": "LICENSE",
+     "from": "LICENSE",
+     "bytes": 1067,
+     "sha256": "0ddf3b67a14a71d98ab43797099d94f92b53d3fc4f4ca5127703e6c47ced4e52"
+    }
+   ]
+  },
+  {
+   "organ": "ai-sovereign-identity",
+   "role": "the signature on every receipt: ML-DSA-44 (FIPS 204), safe against quantum computers",
+   "repo": "https://github.com/sjgant80-hub/ai-sovereign-identity",
+   "commit": "b9af64a16cfa93ed5abf922a00a879c363bf1433",
+   "into": "vendor/ai-sovereign-identity",
+   "files": [
+    {
+     "file": "mldsa44.mjs",
+     "from": "vendor/pq/mldsa44.mjs",
+     "bytes": 58478,
+     "sha256": "3e7c3f14db9eac1c35384904a40cd0f63d00eb87d5efb5c53897e416bdaab206"
+    },
+    {
+     "file": "LICENSE-noble",
+     "from": "vendor/pq/LICENSE-noble",
+     "bytes": 2289,
+     "sha256": "fd867c357c08d8558a688347d9126d76e3eeece4f15f51111f5d101813ea8e04"
+    },
+    {
+     "file": "README.md",
+     "from": "vendor/pq/README.md",
+     "bytes": 1339,
+     "sha256": "f04e7a66003c8e5758057837d9e695e97eca34658d83331f10cafd370a36c8ac"
+    },
+    {
+     "file": "LICENSE",
+     "from": "LICENSE",
+     "bytes": 1069,
+     "sha256": "f1b7f20c80b43e76a6bbfd13b5f19ba6267c00c273a1f0324d54ce30050dcebf"
+    }
+   ]
+  },
+  {
+   "organ": "witness",
+   "role": "the mutation gate (witness v0.6)",
+   "repo": "https://github.com/sjgant80-hub/konomi-colony",
+   "commit": "260e7c39f89251fdd857a7cb1fb476e1f7ebc87c",
+   "into": "vendor/witness",
+   "files": [
+    {
+     "file": "witness.mjs",
+     "from": "vendor/witness/witness.mjs",
+     "bytes": 35636,
+     "sha256": "54ee52fd685b67d4bcb19609b65a25fc24b040a1aaf08bc7017bad852b7d9fbb"
+    },
+    {
+     "file": "runner.mjs",
+     "from": "vendor/witness/runner.mjs",
+     "bytes": 3972,
+     "sha256": "e85f13b1b30c40c045bcb7997a5d73808c14684dcd161c4a2ea14caaf47c3a0e"
+    },
+    {
+     "file": "SOURCE.json",
+     "from": "vendor/witness/SOURCE.json",
+     "bytes": 436,
+     "sha256": "0a0dbec4f65fac9a994a5023e346f9379b9048f7b2fa498c21b5ac57116674d6"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+// export.test.mjs — what leaves the page: the spectrum, the path, and the replay that opens only when it is whole
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as X from '../src/export.mjs';
+import * as I from '../src/instrument.mjs';
+import * as R from '../src/receipt.mjs';
+import { RULES } from '../src/rules.mjs';
+import { series } from '../src/series.mjs';
+import { structureW } from '../vendor/fifth-number/src/primecut.mjs';
+import { level } from '../src/spectrum.mjs';
+import { pack as vault, unpack } from '../vendor/light/vault.mjs';
+import { calmly, near, range } from './kit.mjs';
+
+const te = new TextEncoder();
+
+test('nothing here throws, whatever it is handed', () => calmly(X));
+
+const rule = { ...RULES, cap: 256, draws: 199, copies: 8, peaks: 4 }, day = (i) => new Date(Date.UTC(2020, 0, 1 + i)).toISOString().slice(0, 10);
+const file = `date,close\n${range(520, (i) => `${day(i)},${(100 + 5 * Math.sin((2 * Math.PI * i) / 16) + 2 * Math.sin(i * i)).toFixed(4)}`).join('\n')}`;
+const own = series(file, 'own'), { job, result } = I.read(own, rule), signed = R.sign(R.seal(R.ofSeries({ name: 'own.csv', bytes: file.length, sha256: '0'.repeat(64) }, own, job, result, rule)), new Uint8Array(32).fill(7));
+
+test('export: the spectrum that is saved is the spectrum that was read, and comes back from its file', () => {
+  const c = X.curve(job), i = 40, u = job.first.us[i]; assert.equal(c.length, job.first.us.length); assert.equal(c.every((r) => r.length === 3 && r.every(Number.isFinite)), true);
+  near(c[i][0], (2 * Math.PI) / u, 1e-4); near(c[i][1], job.first.S[i] / level(job.first, u), 1e-4); near(c[i][2], structureW(job.late.x, job.sc.ws, u) / level(job.sc, u), 1e-4);
+  const text = X.csv(['period', 'earlier', 'later'], c); assert.equal(text.split('\n')[0], 'period,earlier,later'); assert.deepEqual(X.rows(text), c);
+});
+
+test('export: the path keeps every high and low a screen can show, in order', () => {
+  const few = X.path(own, job); assert.equal(few.length, 512, 'a short series is kept whole'); assert.deepEqual(few[3], [3, own.values[job.at[3]]]);
+  const values = range(1400, (i) => (i % 2 ? i : 0)), p = X.path({ values }, { at: range(1400) }); assert.deepEqual(p.slice(0, 4), [[0, 0], [1, 1], [2, 0], [3, 3]]); assert.equal(p.length, 1400);
+  const flat = X.path({ values: range(2100, (i) => (i === 1 ? 9 : 5)) }, { at: range(2100) }); assert.deepEqual(flat.slice(0, 3), [[0, 5], [1, 9], [3, 5]], 'one point where nothing moves, and the first of equals'); assert.equal(flat.length, 701);
+  const down = X.path({ values: [3, 1, 2, ...range(698 * 2 - 1, () => 0)] }, { at: range(1394 + 4) }); assert.deepEqual(down.slice(0, 2), [[0, 3], [1, 1]], 'a high before its low stays before it');
+});
+
+test('export: a replay reopens as it was, and not when its receipt or its picture is another\'s', () => {
+  const c = X.curve(job), p = X.path(own, job), made = X.pack(signed, c, p), back = X.reopen(made); assert.deepEqual([...made.slice(0, 4)], [0x4c, 0x56, 0x54, 0x31]);
+  assert.equal(back.why, undefined); assert.deepEqual(back, { receipt: JSON.parse(JSON.stringify(signed)), curve: c, path: p }); assert.ok(made.length * 2 < JSON.stringify(signed).length + X.csv(['a', 'b', 'c'], c).length, 'LIGHT halves it at the least');
+  const swap = (f) => { const u = unpack(made); return vault(u.entries.map((e, i) => ({ path: e.path, bytes: f(i, new TextDecoder().decode(e.bytes)) }))).bytes; }, same = (i, t) => te.encode(t);
+  assert.equal(X.reopen(swap(same)).why, undefined); assert.match(X.reopen(swap((i, t) => te.encode(i === 0 ? t.replace('"rise"', '"rise"').replace(/"alive":(\d+)/, '"alive":9') : t))).why, /does not verify/);
+  assert.match(X.reopen(swap((i, t) => te.encode(i === 1 ? X.csv(['period', 'earlier', 'later'], X.rows(t).map(([a, b, l]) => [a, b * 2, l])) : t))).why, /not the one/); assert.match(X.reopen(swap((i, t) => te.encode(i === 1 ? X.csv(['period', 'earlier', 'later'], X.rows(t).map(([a, b, l]) => [a * 1.5, b, l])) : t))).why, /not the one/);
+  assert.match(X.reopen(te.encode('LVT1')).why, /cannot be opened/); assert.match(X.reopen(vault([{ path: 'store', bytes: te.encode('{}') }]).bytes).why, /not a replay/);
+  const filing = R.sign(R.seal(R.ofFiling({ name: 'f.pdf', bytes: 1, sha256: '0'.repeat(64) }, [{ n: 1, state: 'text' }], { lines: [], macro: [0, 0], flow: [0, 0], risk: [0, 0] }, RULES)), new Uint8Array(32).fill(7));
+  assert.equal(X.reopen(X.pack(filing, [], [])).receipt.kind, 'filing', 'a filing has no spectrum to disagree with');
+});
+
+test('export: a saved file is named after the file it came from', () => {
+  assert.equal(X.named('Prices 2024 (final).csv', 'receipt.json'), 'Prices-2024-final-.receipt.json'); assert.equal(X.named('x', 'png'), 'x.png'); assert.equal(X.named('.csv', 'png'), 'series.png');
+});

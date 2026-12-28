@@ -1,0 +1,83 @@
+{
+  "genome": "1",
+  "name": "alpha-sieve",
+  "kind": "repo",
+  "purpose": "Drop in a price, a tick file, a macro series or a company filing. See the cycles it really holds, chosen in one window and proved in a later one, and get a straight NO READ when two readers cancel out. Everything runs in the browser, and every result leaves as a signed receipt anyone can check.",
+  "lane": {
+    "id": "alpha-sieve-gate",
+    "accepts": "three readers, macro, flow and risk, each with whole numbers from 0 to 8 for a rise and for a fall",
+    "refuses": "anything that is not three readers"
+  },
+  "interface": {
+    "in": "{\"macro\":[3,0],\"flow\":[2,0],\"risk\":[1,1]}",
+    "out": "verified when the three can be read together; unverified when a pair of them cancels to exactly zero, which is NO READ; refused when what is given is not three readers"
+  },
+  "judge": {
+    "what": "the refusal: two readers that share no support multiply to exactly zero in sixteen dimensions, and then there is no reading",
+    "run": "node genome/judge.mjs",
+    "cases": {
+      "good": {
+        "macro": [
+          3,
+          0
+        ],
+        "flow": [
+          2,
+          0
+        ],
+        "risk": [
+          1,
+          1
+        ]
+      },
+      "bad": {
+        "macro": [
+          3,
+          0
+        ],
+        "flow": [
+          0,
+          2
+        ],
+        "risk": [
+          1,
+          1
+        ]
+      }
+    }
+  },
+  "boundary": {
+    "run": "node genome/lane.mjs",
+    "inLane": {
+      "macro": [
+        3,
+        0
+      ],
+      "flow": [
+        2,
+        0
+      ],
+      "risk": [
+        1,
+        1
+      ]
+    },
+    "outOfLane": {
+      "topping": "cheese"
+    },
+    "escalate": "kar"
+  },
+  "health": {
+    "run": "node genome/health.mjs"
+  },
+  "tombstone": {
+    "apply": "node genome/tombstone.mjs apply",
+    "restore": "node genome/tombstone.mjs restore"
+  },
+  "provenance": {
+    "repo": "sjgant80-hub/alpha-sieve",
+    "by": "Kar, for Simon Gant",
+    "born": "2026-12-28",
+    "grownFrom": "sjgant80-hub/house-standard"
+  }
+}
