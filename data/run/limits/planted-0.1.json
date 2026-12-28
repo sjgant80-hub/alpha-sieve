@@ -1,0 +1,9 @@
+{
+ "what": "planted",
+ "strength": 0.1,
+ "moves": 512,
+ "period": 23,
+ "runs": 40,
+ "any": 27,
+ "near": 27
+}

@@ -1,0 +1,7 @@
+{
+ "id": "us-housing-starts",
+ "by": "second",
+ "runtime": "node v25.7.0",
+ "receiptHash": "506e7ddad8308711b455795c1e189c1e012df5be274550207eeb15fa5f88acf4",
+ "bars": "239f9d561bc79be808929ce9dac18fa35a4cea1858d8a78713c629374e9f65d8"
+}

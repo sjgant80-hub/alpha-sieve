@@ -1,0 +1,182 @@
+{
+ "id": "jpmorgan-deposits",
+ "unit": "quarter",
+ "moves": 84,
+ "windows": {
+  "moves": 84,
+  "segments": 4,
+  "validation": [
+   "1984-12-31",
+   "2005-09-30"
+  ],
+  "test": [
+   "2005-12-31",
+   "2026-09-30"
+  ]
+ },
+ "dial": {
+  "sigma": 0.3,
+  "rows": [
+   {
+    "sigma": 0.3,
+    "auc": 0.514583,
+    "leak": 4.99203,
+    "periods": 6
+   },
+   {
+    "sigma": 0.45,
+    "auc": 0.494792,
+    "leak": 2.73097,
+    "periods": 6
+   },
+   {
+    "sigma": 0.6,
+    "auc": 0.472917,
+    "leak": 3.75141,
+    "periods": 6
+   },
+   {
+    "sigma": 0.8,
+    "auc": 0.470833,
+    "leak": 5.27428,
+    "periods": 6
+   },
+   {
+    "sigma": 1.2,
+    "auc": 0.479167,
+    "leak": 4.76549,
+    "periods": 6
+   }
+  ]
+ },
+ "arms": {
+  "instrument": {
+   "sigma": 0.3,
+   "tried": 3,
+   "alive": 0,
+   "foretold": 0,
+   "arrived": null,
+   "periods": []
+  },
+  "wrong": {
+   "sigma": 1.2,
+   "tried": 3,
+   "alive": 0,
+   "foretold": 0,
+   "arrived": null,
+   "periods": []
+  },
+  "searched": {
+   "sigma": 0.3,
+   "tried": 3,
+   "alive": 0,
+   "foretold": 0,
+   "arrived": null,
+   "periods": []
+  },
+  "blind": {
+   "sigma": 0.3,
+   "tried": 3,
+   "alive": 0,
+   "foretold": 0,
+   "arrived": null,
+   "periods": []
+  }
+ },
+ "peaks": [
+  {
+   "period": 8.78598,
+   "early": 3.732,
+   "later": 0.314152,
+   "carried": 0.277423,
+   "phase": 0.5655,
+   "iaaft": 0.585,
+   "block": 0.494,
+   "alive": false
+  },
+  {
+   "period": 5.7628,
+   "early": 2.78577,
+   "later": 1.09275,
+   "carried": -1.08341,
+   "phase": 1,
+   "iaaft": 1,
+   "block": 1,
+   "alive": false
+  },
+  {
+   "period": 2.1508,
+   "early": 2.20253,
+   "later": 0.136396,
+   "carried": 0.0750605,
+   "phase": 0.7135,
+   "iaaft": 0.726,
+   "block": 0.755,
+   "alive": false
+  }
+ ],
+ "rigid": {
+  "chosen": {
+   "W": 3,
+   "gamma": 1
+  },
+  "target": 0.5245523776168044,
+  "test": {
+   "ks": 0.16557273135163142,
+   "nv": [
+    0.5199555555555548,
+    1.0341666666666667,
+    1.0006555555555574
+   ],
+   "minPeakOverBg": 0.9522724505759897,
+   "auc": 0.6066066066066066
+  },
+  "unpinned": {
+   "ks": 0.23267456154447091,
+   "nv": [
+    0.9898999999999964,
+    7.851733333333304,
+    26.499766666666766
+   ],
+   "minPeakOverBg": 0.0100293801461222,
+   "auc": 0.46546546546546547
+  },
+  "verdicts": {
+   "rigid": "HOLDS",
+   "gueKept": "RED",
+   "peaksKept": "RED",
+   "extrapolationKept": "RED",
+   "improvedRigidity": true,
+   "numberVarianceAt20": 1.0006555555555574,
+   "gueNumberVarianceAt20": 0.5245523776168044,
+   "overall": "PARTIAL"
+  },
+  "overall": "PARTIAL"
+ },
+ "counts": {
+  "RISING": 0,
+  "FALLING": 0,
+  "OPEN": 0,
+  "NO READ": 84
+ },
+ "last": "NO READ",
+ "gate": {
+  "bars": 84,
+  "pairs": 252,
+  "silent": 168,
+  "heard": 84,
+  "mismatches": 0
+ },
+ "contradiction": {
+  "of": 504,
+  "refused": 504
+ },
+ "short": {
+  "of": 127,
+  "refused": 127,
+  "answered": 1
+ },
+ "receiptHash": "f781004cc8b081e9a6a9f3a96cdde2a48bf2a6ca599a149a3519eafba13ce871",
+ "bars": "abfed93c686026f8ca8791c654ea4d6fd34f95dec2345065d09ac25eb785402d",
+ "seconds": 7
+}

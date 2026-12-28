@@ -1,0 +1,61 @@
+{
+ "id": "us10y",
+ "kind": "shuffle",
+ "found": [
+  {
+   "b": 0,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 1,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 2,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 3,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 4,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 5,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 6,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 7,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 8,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 9,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 10,
+   "tried": 3,
+   "alive": 0
+  }
+ ]
+}

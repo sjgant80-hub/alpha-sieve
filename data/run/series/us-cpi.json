@@ -1,0 +1,186 @@
+{
+ "id": "us-cpi",
+ "unit": "month",
+ "moves": 640,
+ "windows": {
+  "moves": 640,
+  "segments": 8,
+  "validation": [
+   "1920-03-01",
+   "1973-06-01"
+  ],
+  "test": [
+   "1973-07-01",
+   "2026-11-01"
+  ]
+ },
+ "dial": {
+  "sigma": 1.2,
+  "rows": [
+   {
+    "sigma": 0.3,
+    "auc": 0.520833,
+    "leak": 7.47745,
+    "periods": 6
+   },
+   {
+    "sigma": 0.45,
+    "auc": 0.514583,
+    "leak": 10.4675,
+    "periods": 10
+   },
+   {
+    "sigma": 0.6,
+    "auc": 0.535417,
+    "leak": 10.1004,
+    "periods": 8
+   },
+   {
+    "sigma": 0.8,
+    "auc": 0.538542,
+    "leak": 10.5988,
+    "periods": 6
+   },
+   {
+    "sigma": 1.2,
+    "auc": 0.555208,
+    "leak": 11.6045,
+    "periods": 6
+   }
+  ]
+ },
+ "arms": {
+  "instrument": {
+   "sigma": 1.2,
+   "tried": 3,
+   "alive": 1,
+   "foretold": 0.07509100868790494,
+   "arrived": 0.8312740271060344,
+   "periods": [
+    11.96966617091082
+   ]
+  },
+  "wrong": {
+   "sigma": 0.3,
+   "tried": 3,
+   "alive": 0,
+   "foretold": 0,
+   "arrived": null,
+   "periods": []
+  },
+  "searched": {
+   "sigma": 1.2,
+   "tried": 3,
+   "alive": 1,
+   "foretold": 0.08505870550035073,
+   "arrived": 0.8932703895945047,
+   "periods": [
+    11.960736286032864
+   ]
+  },
+  "blind": {
+   "sigma": 1.2,
+   "tried": 3,
+   "alive": 0,
+   "foretold": 0,
+   "arrived": null,
+   "periods": []
+  }
+ },
+ "peaks": [
+  {
+   "period": 11.9697,
+   "early": 18.6734,
+   "later": 35.8112,
+   "carried": 31.5048,
+   "phase": 0.001,
+   "iaaft": 0.0005,
+   "block": 0.0025,
+   "alive": true
+  },
+  {
+   "period": 2.64251,
+   "early": 8.63969,
+   "later": 2.34165,
+   "carried": -2.23502,
+   "phase": 1,
+   "iaaft": 1,
+   "block": 1,
+   "alive": false
+  },
+  {
+   "period": 2.99998,
+   "early": 7.52809,
+   "later": 2.49043,
+   "carried": 1.6076,
+   "phase": 0.193,
+   "iaaft": 0.226,
+   "block": 0.229,
+   "alive": false
+  }
+ ],
+ "rigid": {
+  "chosen": {
+   "W": 3,
+   "gamma": 1
+  },
+  "target": 0.5245523776168044,
+  "test": {
+   "ks": 0.09771994970405706,
+   "nv": [
+    0.4027888888888881,
+    0.7894555555555578,
+    0.9032333333333334
+   ],
+   "minPeakOverBg": 1.3510548290472455,
+   "auc": 0.6223628691983122
+  },
+  "unpinned": {
+   "ks": 0.2640303217955138,
+   "nv": [
+    0.9304888888888888,
+    9.6238222222222,
+    80.2466666666665
+   ],
+   "minPeakOverBg": 3.5275088446634624,
+   "auc": 0.9071729957805907
+  },
+  "verdicts": {
+   "rigid": "HOLDS",
+   "gueKept": "HOLDS",
+   "peaksKept": "RED",
+   "extrapolationKept": "RED",
+   "improvedRigidity": true,
+   "numberVarianceAt20": 0.9032333333333334,
+   "gueNumberVarianceAt20": 0.5245523776168044,
+   "overall": "PARTIAL"
+  },
+  "overall": "PARTIAL"
+ },
+ "counts": {
+  "RISING": 303,
+  "FALLING": 109,
+  "OPEN": 101,
+  "NO READ": 127
+ },
+ "last": "FALLING",
+ "gate": {
+  "bars": 640,
+  "pairs": 1920,
+  "silent": 184,
+  "heard": 1736,
+  "mismatches": 0
+ },
+ "contradiction": {
+  "of": 3840,
+  "refused": 3840
+ },
+ "short": {
+  "of": 127,
+  "refused": 127,
+  "answered": 1
+ },
+ "receiptHash": "8e0bd870e68f8730eebff1a8069cfea92dbb16ee70fbedab16f62bfbb3ddb42c",
+ "bars": "8caa3f55cd4e9c62f4f2922868daa46c7fa4185125428632af1757f130e7ad0b",
+ "seconds": 39
+}

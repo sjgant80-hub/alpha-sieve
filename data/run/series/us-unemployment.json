@@ -1,0 +1,252 @@
+{
+ "id": "us-unemployment",
+ "unit": "month",
+ "moves": 472,
+ "windows": {
+  "moves": 472,
+  "segments": 8,
+  "validation": [
+   "1948-03-01",
+   "1987-06-01"
+  ],
+  "test": [
+   "1987-07-01",
+   "2026-11-01"
+  ]
+ },
+ "dial": {
+  "sigma": 1.2,
+  "rows": [
+   {
+    "sigma": 0.3,
+    "auc": 0.659375,
+    "leak": 113.901,
+    "periods": 9
+   },
+   {
+    "sigma": 0.45,
+    "auc": 0.667708,
+    "leak": 112.143,
+    "periods": 9
+   },
+   {
+    "sigma": 0.6,
+    "auc": 0.655208,
+    "leak": 120.371,
+    "periods": 10
+   },
+   {
+    "sigma": 0.8,
+    "auc": 0.670833,
+    "leak": 131.553,
+    "periods": 11
+   },
+   {
+    "sigma": 1.2,
+    "auc": 0.68125,
+    "leak": 97.6427,
+    "periods": 11
+   }
+  ]
+ },
+ "arms": {
+  "instrument": {
+   "sigma": 1.2,
+   "tried": 9,
+   "alive": 3,
+   "foretold": 0.3190935243830619,
+   "arrived": 0.6444682356923103,
+   "periods": [
+    6.00236773248409,
+    2.3988876685992273,
+    3.9975274987308267
+   ]
+  },
+  "wrong": {
+   "sigma": 0.3,
+   "tried": 6,
+   "alive": 1,
+   "foretold": 0.05352870081371734,
+   "arrived": 0.5342326329297846,
+   "periods": [
+    3.997002061071233
+   ]
+  },
+  "searched": {
+   "sigma": 1.2,
+   "tried": 9,
+   "alive": 3,
+   "foretold": 0.28472372877526936,
+   "arrived": 0.6114997338195665,
+   "periods": [
+    5.996121139788154,
+    2.3999920382429725,
+    3.9962879490918732
+   ]
+  },
+  "blind": {
+   "sigma": 1.2,
+   "tried": 9,
+   "alive": 0,
+   "foretold": 0,
+   "arrived": null,
+   "periods": []
+  }
+ },
+ "peaks": [
+  {
+   "period": 6.00239,
+   "early": 395.792,
+   "later": 69.8877,
+   "carried": 67.0285,
+   "phase": 0.0005,
+   "iaaft": 0.0005,
+   "block": 0.0015,
+   "alive": true
+  },
+  {
+   "period": 2.39889,
+   "early": 281.163,
+   "later": 36.7028,
+   "carried": 36.2661,
+   "phase": 0.0005,
+   "iaaft": 0.0005,
+   "block": 0.0015,
+   "alive": true
+  },
+  {
+   "period": 3.99752,
+   "early": 209.919,
+   "later": 21.2302,
+   "carried": 20.6719,
+   "phase": 0.0005,
+   "iaaft": 0.0005,
+   "block": 0.0045,
+   "alive": true
+  },
+  {
+   "period": 11.9947,
+   "early": 98.3471,
+   "later": 6.65106,
+   "carried": 4.19465,
+   "phase": 0.171,
+   "iaaft": 0.1675,
+   "block": 0.152,
+   "alive": false
+  },
+  {
+   "period": 3.00021,
+   "early": 28.1329,
+   "later": 8.61707,
+   "carried": 0.719217,
+   "phase": 0.8375,
+   "iaaft": 0.821,
+   "block": 0.85,
+   "alive": false
+  },
+  {
+   "period": 2.01177,
+   "early": 20.0522,
+   "later": 0.423809,
+   "carried": -0.238519,
+   "phase": 1,
+   "iaaft": 1,
+   "block": 1,
+   "alive": false
+  },
+  {
+   "period": 4.1506,
+   "early": 10.8786,
+   "later": 1.78405,
+   "carried": 0.447437,
+   "phase": 0.908,
+   "iaaft": 0.915,
+   "block": 0.937,
+   "alive": false
+  },
+  {
+   "period": 2.75644,
+   "early": 9.92611,
+   "later": 0.541503,
+   "carried": 0.405693,
+   "phase": 0.9015,
+   "iaaft": 0.916,
+   "block": 0.9155,
+   "alive": false
+  },
+  {
+   "period": 2.11785,
+   "early": 8.74121,
+   "later": 0.696301,
+   "carried": -0.692975,
+   "phase": 1,
+   "iaaft": 1,
+   "block": 1,
+   "alive": false
+  }
+ ],
+ "rigid": {
+  "chosen": {
+   "W": 3,
+   "gamma": 1
+  },
+  "target": 0.5245523776168044,
+  "test": {
+   "ks": 0.12442957090119655,
+   "nv": [
+    0.5583999999999989,
+    0.7129333333333363,
+    0.8329333333333369
+   ],
+   "minPeakOverBg": 0.05894399206239164,
+   "auc": 0.2642685851318945
+  },
+  "unpinned": {
+   "ks": 0.193091687137242,
+   "nv": [
+    0.8746222222222219,
+    9.466488888888899,
+    58.12328888888883
+   ],
+   "minPeakOverBg": 1.9161242924153732,
+   "auc": 0.9294964028776979
+  },
+  "verdicts": {
+   "rigid": "HOLDS",
+   "gueKept": "RED",
+   "peaksKept": "RED",
+   "extrapolationKept": "RED",
+   "improvedRigidity": true,
+   "numberVarianceAt20": 0.8329333333333369,
+   "gueNumberVarianceAt20": 0.5245523776168044,
+   "overall": "PARTIAL"
+  },
+  "overall": "PARTIAL"
+ },
+ "counts": {
+  "RISING": 112,
+  "FALLING": 154,
+  "OPEN": 57,
+  "NO READ": 149
+ },
+ "last": "NO READ",
+ "gate": {
+  "bars": 472,
+  "pairs": 1416,
+  "silent": 212,
+  "heard": 1204,
+  "mismatches": 0
+ },
+ "contradiction": {
+  "of": 2832,
+  "refused": 2832
+ },
+ "short": {
+  "of": 127,
+  "refused": 127,
+  "answered": 1
+ },
+ "receiptHash": "5a01d836cc3b4c81f50c68e5e56279a34723e8888b9df5d32c2dacbaeebf6901",
+ "bars": "beae6f02b584188f000c1ad93239a616bb66a5f98e2d6774e31f3461cedff949",
+ "seconds": 101
+}

@@ -1,0 +1,56 @@
+{
+ "id": "de-power",
+ "kind": "walk",
+ "found": [
+  {
+   "b": 11,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 12,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 13,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 14,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 15,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 16,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 17,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 18,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 19,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 20,
+   "tried": 3,
+   "alive": 0
+  }
+ ]
+}

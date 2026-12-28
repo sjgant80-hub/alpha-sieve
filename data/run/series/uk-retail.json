@@ -1,0 +1,228 @@
+{
+ "id": "uk-retail",
+ "unit": "month",
+ "moves": 184,
+ "windows": {
+  "moves": 184,
+  "segments": 4,
+  "validation": [
+   "1996-04-01",
+   "2011-07-01"
+  ],
+  "test": [
+   "2011-08-01",
+   "2026-11-01"
+  ]
+ },
+ "dial": {
+  "sigma": 1.2,
+  "rows": [
+   {
+    "sigma": 0.3,
+    "auc": 0.698958,
+    "leak": 45.8305,
+    "periods": 10
+   },
+   {
+    "sigma": 0.45,
+    "auc": 0.701042,
+    "leak": 336.651,
+    "periods": 10
+   },
+   {
+    "sigma": 0.6,
+    "auc": 0.704167,
+    "leak": 356.667,
+    "periods": 10
+   },
+   {
+    "sigma": 0.8,
+    "auc": 0.704167,
+    "leak": 198.475,
+    "periods": 10
+   },
+   {
+    "sigma": 1.2,
+    "auc": 0.704167,
+    "leak": 93.2204,
+    "periods": 10
+   }
+  ]
+ },
+ "arms": {
+  "instrument": {
+   "sigma": 1.2,
+   "tried": 6,
+   "alive": 4,
+   "foretold": 0.8287069069456671,
+   "arrived": 0.9875233820932663,
+   "periods": [
+    5.993217960294642,
+    2.400422628443684,
+    3.9988720257000736,
+    2.998493835972075
+   ]
+  },
+  "wrong": {
+   "sigma": 0.3,
+   "tried": 5,
+   "alive": 3,
+   "foretold": 0.638458242628716,
+   "arrived": 1.0363560555332263,
+   "periods": [
+    5.995776081272048,
+    3.996598119129702,
+    2.999143241518768
+   ]
+  },
+  "searched": {
+   "sigma": 1.2,
+   "tried": 6,
+   "alive": 4,
+   "foretold": 0.6805811947887229,
+   "arrived": 0.9028782025245908,
+   "periods": [
+    5.978560490045943,
+    2.403077712233906,
+    3.9964739670714025,
+    3.0014094733694954
+   ]
+  },
+  "blind": {
+   "sigma": 1.2,
+   "tried": 6,
+   "alive": 1,
+   "foretold": 0.2109822335870392,
+   "arrived": 0.9506267420715039,
+   "periods": [
+    3.991314096640415
+   ]
+  }
+ },
+ "peaks": [
+  {
+   "period": 5.99323,
+   "early": 476.547,
+   "later": 142.235,
+   "carried": 138.794,
+   "phase": 0.0005,
+   "iaaft": 0.0005,
+   "block": 0.0005,
+   "alive": true
+  },
+  {
+   "period": 2.40043,
+   "early": 313.212,
+   "later": 136.454,
+   "carried": 136.44,
+   "phase": 0.0025,
+   "iaaft": 0.001,
+   "block": 0.0005,
+   "alive": true
+  },
+  {
+   "period": 3.99887,
+   "early": 291.343,
+   "later": 166.628,
+   "carried": 162.347,
+   "phase": 0.0005,
+   "iaaft": 0.0005,
+   "block": 0.0005,
+   "alive": true
+  },
+  {
+   "period": 2.99849,
+   "early": 233.465,
+   "later": 122.095,
+   "carried": 121.93,
+   "phase": 0.0005,
+   "iaaft": 0.0005,
+   "block": 0.0005,
+   "alive": true
+  },
+  {
+   "period": 11.935,
+   "early": 136.493,
+   "later": 25.1877,
+   "carried": 22.8085,
+   "phase": 0.0075,
+   "iaaft": 0.026,
+   "block": 0.0185,
+   "alive": false
+  },
+  {
+   "period": 2.03358,
+   "early": 8.48768,
+   "later": 2.20528,
+   "carried": -2.08525,
+   "phase": 0.9995,
+   "iaaft": 1,
+   "block": 1,
+   "alive": false
+  }
+ ],
+ "rigid": {
+  "chosen": {
+   "W": 3,
+   "gamma": 1
+  },
+  "target": 0.5245523776168044,
+  "test": {
+   "ks": 0.2510758578821522,
+   "nv": [
+    0.6798222222222202,
+    3.518888888888886,
+    2.3806555555555575
+   ],
+   "minPeakOverBg": 0.08558908876251678,
+   "auc": 0.4429657794676806
+  },
+  "unpinned": {
+   "ks": 0.36763161491711543,
+   "nv": [
+    1.389988888888893,
+    10.14305555555552,
+    14.06262222222222
+   ],
+   "minPeakOverBg": 42.776518890857176,
+   "auc": 0.9800380228136882
+  },
+  "verdicts": {
+   "rigid": "RED",
+   "gueKept": "RED",
+   "peaksKept": "RED",
+   "extrapolationKept": "RED",
+   "improvedRigidity": true,
+   "numberVarianceAt20": 2.3806555555555575,
+   "gueNumberVarianceAt20": 0.5245523776168044,
+   "overall": "RED"
+  },
+  "overall": "RED"
+ },
+ "counts": {
+  "RISING": 44,
+  "FALLING": 44,
+  "OPEN": 33,
+  "NO READ": 63
+ },
+ "last": "NO READ",
+ "gate": {
+  "bars": 184,
+  "pairs": 552,
+  "silent": 97,
+  "heard": 455,
+  "mismatches": 0
+ },
+ "contradiction": {
+  "of": 1104,
+  "refused": 1104
+ },
+ "short": {
+  "of": 127,
+  "refused": 127,
+  "answered": 1
+ },
+ "receiptHash": "319bf4103573d33ad0129db25d744b3a1ccf5bb9c0bcd6ab9ec9685c272f44bc",
+ "bars": "04a6e95d3869b0dad6cf4655546b12f8ef6348ae78f02e17aca712d592ee478e",
+ "seconds": 15
+}

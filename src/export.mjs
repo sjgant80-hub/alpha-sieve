@@ -10,7 +10,7 @@
 import { structureW } from '../vendor/fifth-number/src/primecut.mjs';
 import { pack as vault, unpack } from '../vendor/light/vault.mjs';
 import { level } from './spectrum.mjs';
-import { verify } from './receipt.mjs';
+import { strict } from './strict.mjs';
 import { sig } from './round.mjs';
 import { calm } from './calm.mjs';
 
@@ -45,7 +45,7 @@ export const reopen = calm((bytes) => {
   const u = unpack(bytes);
   if (!u.ok) return { why: `this replay cannot be opened: ${u.why}` };
   if (u.entries.map((e) => e.path).join() !== FILES.join()) return { why: 'this is a LIGHT file, and not a replay from this instrument' };
-  const [first, second, third] = u.entries.map((e) => td.decode(e.bytes)), receipt = JSON.parse(first), v = verify(receipt), spectrum = rows(second), line = rows(third);
+  const [first, second, third] = u.entries.map((e) => td.decode(e.bytes)), { receipt, ...v } = strict(first), spectrum = rows(second), line = rows(third);
   if (!v.valid) return { why: `the receipt inside it does not verify: ${v.why}` };
   return (receipt.peaks || []).every((p) => on(spectrum, p)) ? { receipt, curve: spectrum, path: line } : { why: 'the spectrum inside it is not the one its receipt was measured on' };
 });

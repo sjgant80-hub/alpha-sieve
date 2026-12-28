@@ -1,0 +1,3265 @@
+{
+ "v": "alpha-sieve-run/1",
+ "rehearsal": false,
+ "seal": "ef348bb9c935ee45f2203d163b3cfb9fd95d152360cc042156525163786b3239",
+ "rules": {
+  "sigmas": [
+   0.3,
+   0.45,
+   0.6,
+   0.8,
+   1.2
+  ],
+  "cap": 2048,
+  "least": 64,
+  "cycles": 4,
+  "over": 3,
+  "guard": 3,
+  "peaks": 12,
+  "few": 3,
+  "climbs": 24,
+  "ridge": 0.000001,
+  "copies": 40,
+  "draws": 1999,
+  "alpha": 0.01,
+  "first": 199,
+  "hint": 6,
+  "rounds": 8,
+  "flow": 20,
+  "strength": 8,
+  "middle": 0.3333333333333333,
+  "limit": 0.95,
+  "shifts": 40,
+  "seed": 20261228
+ },
+ "bounds": {
+  "chance": 0.001,
+  "factor": 3,
+  "pairs": 3,
+  "tie": 0.01
+ },
+ "rulings": [
+  {
+   "id": 1,
+   "says": "peaks survive phase randomisation",
+   "predicted": "MEASURED",
+   "verdict": "MEASURED",
+   "count": 6,
+   "of": 12,
+   "need": 3,
+   "detail": {}
+  },
+  {
+   "id": 2,
+   "says": "peaks survive IAAFT",
+   "predicted": "MEASURED",
+   "verdict": "MEASURED",
+   "count": 6,
+   "of": 12,
+   "need": 3,
+   "detail": {}
+  },
+  {
+   "id": 3,
+   "says": "peaks survive the block bootstrap",
+   "predicted": "MEASURED",
+   "verdict": "MEASURED",
+   "count": 6,
+   "of": 12,
+   "need": 3,
+   "detail": {}
+  },
+  {
+   "id": 4,
+   "says": "a shuffled series yields no surviving peak",
+   "predicted": "MET",
+   "verdict": "MET",
+   "count": 12,
+   "of": 12,
+   "need": 12,
+   "detail": {
+    "ok": true,
+    "first": 12,
+    "more": 0,
+    "runs": 480,
+    "limit": 13
+   }
+  },
+  {
+   "id": 5,
+   "says": "a matched random walk yields no surviving peak",
+   "predicted": "MET",
+   "verdict": "MET",
+   "count": 12,
+   "of": 12,
+   "need": 12,
+   "detail": {
+    "ok": true,
+    "first": 12,
+    "more": 0,
+    "runs": 480,
+    "limit": 13
+   }
+  },
+  {
+   "id": 6,
+   "says": "what the dial found in the earlier window arrives in the later one",
+   "predicted": "MEASURED",
+   "verdict": "MEASURED",
+   "count": 6,
+   "of": 6,
+   "need": 6,
+   "detail": {
+    "unpaired": 6
+   }
+  },
+  {
+   "id": 7,
+   "says": "against a low-discrepancy search with the same number of looks",
+   "predicted": null,
+   "verdict": "WINS",
+   "count": 4,
+   "of": 6,
+   "need": null,
+   "detail": {
+    "wins": 4,
+    "ties": 2,
+    "losses": 0,
+    "mean": 0.06596504203604901,
+    "unpaired": 6
+   }
+  },
+  {
+   "id": 8,
+   "says": "the seam refuses if and only if the product vanishes",
+   "predicted": "MET",
+   "verdict": "MET",
+   "count": 36573,
+   "of": 36573,
+   "need": 36573,
+   "detail": {
+    "pairs": 36573,
+    "silent": 17544,
+    "heard": 19029,
+    "mismatches": 0,
+    "space": {
+     "pairs": 972,
+     "mismatches": 0,
+     "silent": 489
+    }
+   }
+  },
+  {
+   "id": 9,
+   "says": "the same readers on the same bar give the same verdict and the same hash",
+   "predicted": "MET",
+   "verdict": "MET",
+   "count": 24,
+   "of": 24,
+   "need": 24,
+   "detail": {
+    "of": 24,
+    "same": 24,
+    "bars": 24376
+   }
+  },
+  {
+   "id": 10,
+   "says": "two readers set in contradiction always give NO READ",
+   "predicted": "MET",
+   "verdict": "MET",
+   "count": 73128,
+   "of": 73128,
+   "need": 73128,
+   "detail": {}
+  },
+  {
+   "id": 11,
+   "says": "the receipt rejects a single altered digit",
+   "predicted": "MET",
+   "verdict": "NOT MET",
+   "count": 88110,
+   "of": 88112,
+   "need": 88112,
+   "detail": {}
+  },
+  {
+   "id": 12,
+   "says": "the rigidity layer holds on market series",
+   "predicted": "VOID",
+   "verdict": "VOID",
+   "count": 0,
+   "of": 12,
+   "need": 7,
+   "detail": {}
+  },
+  {
+   "id": 13,
+   "says": "the engine never answers a series too short for its window",
+   "predicted": "MET",
+   "verdict": "MET",
+   "count": 1524,
+   "of": 1524,
+   "need": 1524,
+   "detail": {
+    "of": 1524,
+    "refused": 1524,
+    "answered": 12
+   }
+  }
+ ],
+ "alpha": 0.01,
+ "series": [
+  {
+   "id": "bofa-deposits",
+   "unit": "quarter",
+   "moves": 84,
+   "windows": {
+    "moves": 84,
+    "segments": 4,
+    "validation": [
+     "1984-12-31",
+     "2005-09-30"
+    ],
+    "test": [
+     "2005-12-31",
+     "2026-09-30"
+    ]
+   },
+   "dial": {
+    "sigma": 0.3,
+    "rows": [
+     {
+      "sigma": 0.3,
+      "auc": 0.510417,
+      "leak": 3.29233,
+      "periods": 6
+     },
+     {
+      "sigma": 0.45,
+      "auc": 0.457292,
+      "leak": 2.54663,
+      "periods": 6
+     },
+     {
+      "sigma": 0.6,
+      "auc": 0.461458,
+      "leak": 3.2505,
+      "periods": 6
+     },
+     {
+      "sigma": 0.8,
+      "auc": 0.459375,
+      "leak": 4.24063,
+      "periods": 6
+     },
+     {
+      "sigma": 1.2,
+      "auc": 0.447917,
+      "leak": 3.87622,
+      "periods": 6
+     }
+    ]
+   },
+   "arms": {
+    "instrument": {
+     "sigma": 0.3,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    },
+    "wrong": {
+     "sigma": 1.2,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    },
+    "searched": {
+     "sigma": 0.3,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    },
+    "blind": {
+     "sigma": 0.3,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    }
+   },
+   "peaks": [
+    {
+     "period": 9.77877,
+     "early": 4.16723,
+     "later": 0.481749,
+     "carried": -0.143673,
+     "phase": 0.9635,
+     "iaaft": 0.968,
+     "block": 0.9815,
+     "alive": false
+    },
+    {
+     "period": 2.4147,
+     "early": 3.254,
+     "later": 0.901604,
+     "carried": 0.316666,
+     "phase": 0.5395,
+     "iaaft": 0.558,
+     "block": 0.562,
+     "alive": false
+    },
+    {
+     "period": 2.07343,
+     "early": 3.24812,
+     "later": 3.69583,
+     "carried": 1.75599,
+     "phase": 0.1695,
+     "iaaft": 0.204,
+     "block": 0.1955,
+     "alive": false
+    }
+   ],
+   "rigid": {
+    "chosen": {
+     "W": 3,
+     "gamma": 1
+    },
+    "target": 0.5245523776168044,
+    "test": {
+     "ks": 0.17853979252443375,
+     "nv": [
+      0.44662222222222075,
+      0.9184000000000001,
+      1.2433333333333312
+     ],
+     "minPeakOverBg": 0.23319683040941386,
+     "auc": 0.43843843843843844
+    },
+    "unpinned": {
+     "ks": 0.24119810250253043,
+     "nv": [
+      1.043322222222224,
+      9.46598888888887,
+      34.54795555555561
+     ],
+     "minPeakOverBg": 0.4710483040543079,
+     "auc": 0.5075075075075075
+    },
+    "verdicts": {
+     "rigid": "RED",
+     "gueKept": "RED",
+     "peaksKept": "RED",
+     "extrapolationKept": "RED",
+     "improvedRigidity": true,
+     "numberVarianceAt20": 1.2433333333333312,
+     "gueNumberVarianceAt20": 0.5245523776168044,
+     "overall": "RED"
+    },
+    "overall": "RED"
+   },
+   "counts": {
+    "RISING": 0,
+    "FALLING": 0,
+    "OPEN": 0,
+    "NO READ": 84
+   },
+   "last": "NO READ",
+   "gate": {
+    "bars": 84,
+    "pairs": 252,
+    "silent": 168,
+    "heard": 84,
+    "mismatches": 0
+   },
+   "contradiction": {
+    "of": 504,
+    "refused": 504
+   },
+   "short": {
+    "of": 127,
+    "refused": 127,
+    "answered": 1
+   },
+   "receiptHash": "4c8b9462f0d95ac95f8da6d6356a44461a0599ba7c40dff44c7dba2cda8c0fc0",
+   "bars": "270af9e9f3abd9c5bafa65ef61c87d20f7e4e95968ed08d79154369b26e0281e",
+   "seconds": 15
+  },
+  {
+   "id": "de-power",
+   "unit": "hour",
+   "moves": 2048,
+   "windows": {
+    "moves": 2048,
+    "segments": 8,
+    "validation": [
+     "2026-07-12T07:00:00Z",
+     "2026-10-05T14:00:00Z"
+    ],
+    "test": [
+     "2026-10-05T15:00:00Z",
+     "2026-12-29T22:00:00Z"
+    ]
+   },
+   "dial": {
+    "sigma": 0.8,
+    "rows": [
+     {
+      "sigma": 0.3,
+      "auc": 0.597917,
+      "leak": 174.134,
+      "periods": 10
+     },
+     {
+      "sigma": 0.45,
+      "auc": 0.66875,
+      "leak": 222.408,
+      "periods": 12
+     },
+     {
+      "sigma": 0.6,
+      "auc": 0.664583,
+      "leak": 204.649,
+      "periods": 13
+     },
+     {
+      "sigma": 0.8,
+      "auc": 0.673958,
+      "leak": 207.567,
+      "periods": 18
+     },
+     {
+      "sigma": 1.2,
+      "auc": 0.660417,
+      "leak": 224.736,
+      "periods": 18
+     }
+    ]
+   },
+   "arms": {
+    "instrument": {
+     "sigma": 0.8,
+     "tried": 11,
+     "alive": 1,
+     "foretold": 0.1709518851484685,
+     "arrived": 0.5887384354336597,
+     "periods": [
+      11.997547801228134
+     ]
+    },
+    "wrong": {
+     "sigma": 0.3,
+     "tried": 11,
+     "alive": 1,
+     "foretold": 0.11283259049148382,
+     "arrived": 3.3386972462235924,
+     "periods": [
+      7.9958805177893275
+     ]
+    },
+    "searched": {
+     "sigma": 0.8,
+     "tried": 9,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    },
+    "blind": {
+     "sigma": 0.8,
+     "tried": 11,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    }
+   },
+   "peaks": [
+    {
+     "period": 11.9975,
+     "early": 1002.56,
+     "later": 250.441,
+     "carried": 227.069,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.0035,
+     "alive": true
+    },
+    {
+     "period": 23.9802,
+     "early": 426.039,
+     "later": 40.201,
+     "carried": 0.307144,
+     "phase": 0.9965,
+     "iaaft": 0.994,
+     "block": 0.9955,
+     "alive": false
+    },
+    {
+     "period": 5.9989,
+     "early": 119.645,
+     "later": 18.7905,
+     "carried": -0.271365,
+     "phase": 1,
+     "iaaft": 0.9995,
+     "block": 1,
+     "alive": false
+    },
+    {
+     "period": 3.99979,
+     "early": 25.131,
+     "later": 7.44317,
+     "carried": -3.46885,
+     "phase": 1,
+     "iaaft": 1,
+     "block": 1,
+     "alive": false
+    },
+    {
+     "period": 7.98816,
+     "early": 24.6598,
+     "later": 110.386,
+     "carried": 3.374,
+     "phase": 0.9885,
+     "iaaft": 0.9855,
+     "block": 0.98,
+     "alive": false
+    },
+    {
+     "period": 2.39875,
+     "early": 17.2409,
+     "later": 6.3712,
+     "carried": 3.11446,
+     "phase": 0.3155,
+     "iaaft": 0.3985,
+     "block": 0.613,
+     "alive": false
+    },
+    {
+     "period": 2.66671,
+     "early": 16.4601,
+     "later": 3.51228,
+     "carried": -0.284319,
+     "phase": 1,
+     "iaaft": 1,
+     "block": 1,
+     "alive": false
+    },
+    {
+     "period": 2.18142,
+     "early": 13.769,
+     "later": 5.51083,
+     "carried": 1.1304,
+     "phase": 0.8995,
+     "iaaft": 0.909,
+     "block": 0.95,
+     "alive": false
+    },
+    {
+     "period": 2.98814,
+     "early": 10.7543,
+     "later": 0.870868,
+     "carried": 0.865419,
+     "phase": 0.9225,
+     "iaaft": 0.943,
+     "block": 0.938,
+     "alive": false
+    },
+    {
+     "period": 83.9134,
+     "early": 10.8083,
+     "later": 5.58747,
+     "carried": 5.51165,
+     "phase": 0.0685,
+     "iaaft": 0.1085,
+     "block": 0.195,
+     "alive": false
+    },
+    {
+     "period": 11.188,
+     "early": 10.444,
+     "later": 5.18857,
+     "carried": -0.0191928,
+     "phase": 0.9995,
+     "iaaft": 0.999,
+     "block": 1,
+     "alive": false
+    }
+   ],
+   "rigid": {
+    "chosen": {
+     "W": 3,
+     "gamma": 1
+    },
+    "target": 0.5245523776168044,
+    "test": {
+     "ks": 0.12917127733361689,
+     "nv": [
+      0.5361222222222224,
+      0.9993222222222248,
+      1.1798222222222206
+     ],
+     "minPeakOverBg": 0.7685273720535954,
+     "auc": 0.40503432494279173
+    },
+    "unpinned": {
+     "ks": 0.31913888131869844,
+     "nv": [
+      1.5974555555555554,
+      23.88595555555551,
+      171.59328888888902
+     ],
+     "minPeakOverBg": 82.92974534630736,
+     "auc": 0.9996730957829356
+    },
+    "verdicts": {
+     "rigid": "RED",
+     "gueKept": "RED",
+     "peaksKept": "RED",
+     "extrapolationKept": "RED",
+     "improvedRigidity": true,
+     "numberVarianceAt20": 1.1798222222222206,
+     "gueNumberVarianceAt20": 0.5245523776168044,
+     "overall": "RED"
+    },
+    "overall": "RED"
+   },
+   "counts": {
+    "RISING": 738,
+    "FALLING": 326,
+    "OPEN": 276,
+    "NO READ": 708
+   },
+   "last": "RISING",
+   "gate": {
+    "bars": 2048,
+    "pairs": 6144,
+    "silent": 949,
+    "heard": 5195,
+    "mismatches": 0
+   },
+   "contradiction": {
+    "of": 12288,
+    "refused": 12288
+   },
+   "short": {
+    "of": 127,
+    "refused": 127,
+    "answered": 1
+   },
+   "receiptHash": "9ffc0192463164b9fa0e58ec0133bcfd9eedea9c18ab454e0d7a8948d7c2091b",
+   "bars": "f211bd7d3d10ac6cba154eee27d093de2d6ba0824e3b82f6dbcdd0d41fc89f9a",
+   "seconds": 143
+  },
+  {
+   "id": "henry-hub",
+   "unit": "day",
+   "moves": 2048,
+   "windows": {
+    "moves": 2048,
+    "segments": 8,
+    "validation": [
+     "2010-09-03",
+     "2018-10-10"
+    ],
+    "test": [
+     "2018-10-11",
+     "2026-12-22"
+    ]
+   },
+   "dial": {
+    "sigma": 1.2,
+    "rows": [
+     {
+      "sigma": 0.3,
+      "auc": 0.522917,
+      "leak": 10.1617,
+      "periods": 6
+     },
+     {
+      "sigma": 0.45,
+      "auc": 0.517708,
+      "leak": 11.2087,
+      "periods": 7
+     },
+     {
+      "sigma": 0.6,
+      "auc": 0.542708,
+      "leak": 9.55148,
+      "periods": 8
+     },
+     {
+      "sigma": 0.8,
+      "auc": 0.54375,
+      "leak": 10.5167,
+      "periods": 7
+     },
+     {
+      "sigma": 1.2,
+      "auc": 0.546875,
+      "leak": 11.2072,
+      "periods": 6
+     }
+    ]
+   },
+   "arms": {
+    "instrument": {
+     "sigma": 1.2,
+     "tried": 3,
+     "alive": 1,
+     "foretold": 0.005719306493875524,
+     "arrived": 1.2938581930204105,
+     "periods": [
+      7.000441663126241
+     ]
+    },
+    "wrong": {
+     "sigma": 0.3,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    },
+    "searched": {
+     "sigma": 1.2,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    },
+    "blind": {
+     "sigma": 1.2,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    }
+   },
+   "peaks": [
+    {
+     "period": 7.00044,
+     "early": 31.7572,
+     "later": 7.72664,
+     "carried": 6.79728,
+     "phase": 0.0035,
+     "iaaft": 0.0015,
+     "block": 0.006,
+     "alive": true
+    },
+    {
+     "period": 2.30132,
+     "early": 13.1545,
+     "later": 0.952684,
+     "carried": -0.947713,
+     "phase": 0.9985,
+     "iaaft": 0.996,
+     "block": 0.9975,
+     "alive": false
+    },
+    {
+     "period": 11.1264,
+     "early": 10.2372,
+     "later": 0.666499,
+     "carried": -0.254622,
+     "phase": 0.9815,
+     "iaaft": 0.983,
+     "block": 0.981,
+     "alive": false
+    }
+   ],
+   "rigid": {
+    "chosen": {
+     "W": 3,
+     "gamma": 1
+    },
+    "target": 0.5245523776168044,
+    "test": {
+     "ks": 0.1011551423416156,
+     "nv": [
+      0.4571555555555564,
+      0.9044888888888866,
+      1.4899888888888928
+     ],
+     "minPeakOverBg": 3.105060523492141,
+     "auc": 0.8857142857142857
+    },
+    "unpinned": {
+     "ks": 0.3090543092413505,
+     "nv": [
+      3.746788888888885,
+      42.620399999999954,
+      253.58666666666667
+     ],
+     "minPeakOverBg": 77.64736869511589,
+     "auc": 1
+    },
+    "verdicts": {
+     "rigid": "RED",
+     "gueKept": "RED",
+     "peaksKept": "RED",
+     "extrapolationKept": "RED",
+     "improvedRigidity": true,
+     "numberVarianceAt20": 1.4899888888888928,
+     "gueNumberVarianceAt20": 0.5245523776168044,
+     "overall": "RED"
+    },
+    "overall": "RED"
+   },
+   "counts": {
+    "RISING": 334,
+    "FALLING": 444,
+    "OPEN": 55,
+    "NO READ": 1215
+   },
+   "last": "NO READ",
+   "gate": {
+    "bars": 2048,
+    "pairs": 6144,
+    "silent": 2301,
+    "heard": 3843,
+    "mismatches": 0
+   },
+   "contradiction": {
+    "of": 12288,
+    "refused": 12288
+   },
+   "short": {
+    "of": 127,
+    "refused": 127,
+    "answered": 1
+   },
+   "receiptHash": "12ff5a8cc5473bc00234dbb0cdd35a30d524e45be4641641ad17ef9976c6167e",
+   "bars": "132f7c7473c3584d27e95f857c68f79ac45a160897f10c52d006fedabd9dcf56",
+   "seconds": 148
+  },
+  {
+   "id": "jpmorgan-deposits",
+   "unit": "quarter",
+   "moves": 84,
+   "windows": {
+    "moves": 84,
+    "segments": 4,
+    "validation": [
+     "1984-12-31",
+     "2005-09-30"
+    ],
+    "test": [
+     "2005-12-31",
+     "2026-09-30"
+    ]
+   },
+   "dial": {
+    "sigma": 0.3,
+    "rows": [
+     {
+      "sigma": 0.3,
+      "auc": 0.514583,
+      "leak": 4.99203,
+      "periods": 6
+     },
+     {
+      "sigma": 0.45,
+      "auc": 0.494792,
+      "leak": 2.73097,
+      "periods": 6
+     },
+     {
+      "sigma": 0.6,
+      "auc": 0.472917,
+      "leak": 3.75141,
+      "periods": 6
+     },
+     {
+      "sigma": 0.8,
+      "auc": 0.470833,
+      "leak": 5.27428,
+      "periods": 6
+     },
+     {
+      "sigma": 1.2,
+      "auc": 0.479167,
+      "leak": 4.76549,
+      "periods": 6
+     }
+    ]
+   },
+   "arms": {
+    "instrument": {
+     "sigma": 0.3,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    },
+    "wrong": {
+     "sigma": 1.2,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    },
+    "searched": {
+     "sigma": 0.3,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    },
+    "blind": {
+     "sigma": 0.3,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    }
+   },
+   "peaks": [
+    {
+     "period": 8.78598,
+     "early": 3.732,
+     "later": 0.314152,
+     "carried": 0.277423,
+     "phase": 0.5655,
+     "iaaft": 0.585,
+     "block": 0.494,
+     "alive": false
+    },
+    {
+     "period": 5.7628,
+     "early": 2.78577,
+     "later": 1.09275,
+     "carried": -1.08341,
+     "phase": 1,
+     "iaaft": 1,
+     "block": 1,
+     "alive": false
+    },
+    {
+     "period": 2.1508,
+     "early": 2.20253,
+     "later": 0.136396,
+     "carried": 0.0750605,
+     "phase": 0.7135,
+     "iaaft": 0.726,
+     "block": 0.755,
+     "alive": false
+    }
+   ],
+   "rigid": {
+    "chosen": {
+     "W": 3,
+     "gamma": 1
+    },
+    "target": 0.5245523776168044,
+    "test": {
+     "ks": 0.16557273135163142,
+     "nv": [
+      0.5199555555555548,
+      1.0341666666666667,
+      1.0006555555555574
+     ],
+     "minPeakOverBg": 0.9522724505759897,
+     "auc": 0.6066066066066066
+    },
+    "unpinned": {
+     "ks": 0.23267456154447091,
+     "nv": [
+      0.9898999999999964,
+      7.851733333333304,
+      26.499766666666766
+     ],
+     "minPeakOverBg": 0.0100293801461222,
+     "auc": 0.46546546546546547
+    },
+    "verdicts": {
+     "rigid": "HOLDS",
+     "gueKept": "RED",
+     "peaksKept": "RED",
+     "extrapolationKept": "RED",
+     "improvedRigidity": true,
+     "numberVarianceAt20": 1.0006555555555574,
+     "gueNumberVarianceAt20": 0.5245523776168044,
+     "overall": "PARTIAL"
+    },
+    "overall": "PARTIAL"
+   },
+   "counts": {
+    "RISING": 0,
+    "FALLING": 0,
+    "OPEN": 0,
+    "NO READ": 84
+   },
+   "last": "NO READ",
+   "gate": {
+    "bars": 84,
+    "pairs": 252,
+    "silent": 168,
+    "heard": 84,
+    "mismatches": 0
+   },
+   "contradiction": {
+    "of": 504,
+    "refused": 504
+   },
+   "short": {
+    "of": 127,
+    "refused": 127,
+    "answered": 1
+   },
+   "receiptHash": "f781004cc8b081e9a6a9f3a96cdde2a48bf2a6ca599a149a3519eafba13ce871",
+   "bars": "abfed93c686026f8ca8791c654ea4d6fd34f95dec2345065d09ac25eb785402d",
+   "seconds": 7
+  },
+  {
+   "id": "uk-retail",
+   "unit": "month",
+   "moves": 184,
+   "windows": {
+    "moves": 184,
+    "segments": 4,
+    "validation": [
+     "1996-04-01",
+     "2011-07-01"
+    ],
+    "test": [
+     "2011-08-01",
+     "2026-11-01"
+    ]
+   },
+   "dial": {
+    "sigma": 1.2,
+    "rows": [
+     {
+      "sigma": 0.3,
+      "auc": 0.698958,
+      "leak": 45.8305,
+      "periods": 10
+     },
+     {
+      "sigma": 0.45,
+      "auc": 0.701042,
+      "leak": 336.651,
+      "periods": 10
+     },
+     {
+      "sigma": 0.6,
+      "auc": 0.704167,
+      "leak": 356.667,
+      "periods": 10
+     },
+     {
+      "sigma": 0.8,
+      "auc": 0.704167,
+      "leak": 198.475,
+      "periods": 10
+     },
+     {
+      "sigma": 1.2,
+      "auc": 0.704167,
+      "leak": 93.2204,
+      "periods": 10
+     }
+    ]
+   },
+   "arms": {
+    "instrument": {
+     "sigma": 1.2,
+     "tried": 6,
+     "alive": 4,
+     "foretold": 0.8287069069456671,
+     "arrived": 0.9875233820932663,
+     "periods": [
+      5.993217960294642,
+      2.400422628443684,
+      3.9988720257000736,
+      2.998493835972075
+     ]
+    },
+    "wrong": {
+     "sigma": 0.3,
+     "tried": 5,
+     "alive": 3,
+     "foretold": 0.638458242628716,
+     "arrived": 1.0363560555332263,
+     "periods": [
+      5.995776081272048,
+      3.996598119129702,
+      2.999143241518768
+     ]
+    },
+    "searched": {
+     "sigma": 1.2,
+     "tried": 6,
+     "alive": 4,
+     "foretold": 0.6805811947887229,
+     "arrived": 0.9028782025245908,
+     "periods": [
+      5.978560490045943,
+      2.403077712233906,
+      3.9964739670714025,
+      3.0014094733694954
+     ]
+    },
+    "blind": {
+     "sigma": 1.2,
+     "tried": 6,
+     "alive": 1,
+     "foretold": 0.2109822335870392,
+     "arrived": 0.9506267420715039,
+     "periods": [
+      3.991314096640415
+     ]
+    }
+   },
+   "peaks": [
+    {
+     "period": 5.99323,
+     "early": 476.547,
+     "later": 142.235,
+     "carried": 138.794,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.0005,
+     "alive": true
+    },
+    {
+     "period": 2.40043,
+     "early": 313.212,
+     "later": 136.454,
+     "carried": 136.44,
+     "phase": 0.0025,
+     "iaaft": 0.001,
+     "block": 0.0005,
+     "alive": true
+    },
+    {
+     "period": 3.99887,
+     "early": 291.343,
+     "later": 166.628,
+     "carried": 162.347,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.0005,
+     "alive": true
+    },
+    {
+     "period": 2.99849,
+     "early": 233.465,
+     "later": 122.095,
+     "carried": 121.93,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.0005,
+     "alive": true
+    },
+    {
+     "period": 11.935,
+     "early": 136.493,
+     "later": 25.1877,
+     "carried": 22.8085,
+     "phase": 0.0075,
+     "iaaft": 0.026,
+     "block": 0.0185,
+     "alive": false
+    },
+    {
+     "period": 2.03358,
+     "early": 8.48768,
+     "later": 2.20528,
+     "carried": -2.08525,
+     "phase": 0.9995,
+     "iaaft": 1,
+     "block": 1,
+     "alive": false
+    }
+   ],
+   "rigid": {
+    "chosen": {
+     "W": 3,
+     "gamma": 1
+    },
+    "target": 0.5245523776168044,
+    "test": {
+     "ks": 0.2510758578821522,
+     "nv": [
+      0.6798222222222202,
+      3.518888888888886,
+      2.3806555555555575
+     ],
+     "minPeakOverBg": 0.08558908876251678,
+     "auc": 0.4429657794676806
+    },
+    "unpinned": {
+     "ks": 0.36763161491711543,
+     "nv": [
+      1.389988888888893,
+      10.14305555555552,
+      14.06262222222222
+     ],
+     "minPeakOverBg": 42.776518890857176,
+     "auc": 0.9800380228136882
+    },
+    "verdicts": {
+     "rigid": "RED",
+     "gueKept": "RED",
+     "peaksKept": "RED",
+     "extrapolationKept": "RED",
+     "improvedRigidity": true,
+     "numberVarianceAt20": 2.3806555555555575,
+     "gueNumberVarianceAt20": 0.5245523776168044,
+     "overall": "RED"
+    },
+    "overall": "RED"
+   },
+   "counts": {
+    "RISING": 44,
+    "FALLING": 44,
+    "OPEN": 33,
+    "NO READ": 63
+   },
+   "last": "NO READ",
+   "gate": {
+    "bars": 184,
+    "pairs": 552,
+    "silent": 97,
+    "heard": 455,
+    "mismatches": 0
+   },
+   "contradiction": {
+    "of": 1104,
+    "refused": 1104
+   },
+   "short": {
+    "of": 127,
+    "refused": 127,
+    "answered": 1
+   },
+   "receiptHash": "319bf4103573d33ad0129db25d744b3a1ccf5bb9c0bcd6ab9ec9685c272f44bc",
+   "bars": "04a6e95d3869b0dad6cf4655546b12f8ef6348ae78f02e17aca712d592ee478e",
+   "seconds": 15
+  },
+  {
+   "id": "us-cpi",
+   "unit": "month",
+   "moves": 640,
+   "windows": {
+    "moves": 640,
+    "segments": 8,
+    "validation": [
+     "1920-03-01",
+     "1973-06-01"
+    ],
+    "test": [
+     "1973-07-01",
+     "2026-11-01"
+    ]
+   },
+   "dial": {
+    "sigma": 1.2,
+    "rows": [
+     {
+      "sigma": 0.3,
+      "auc": 0.520833,
+      "leak": 7.47745,
+      "periods": 6
+     },
+     {
+      "sigma": 0.45,
+      "auc": 0.514583,
+      "leak": 10.4675,
+      "periods": 10
+     },
+     {
+      "sigma": 0.6,
+      "auc": 0.535417,
+      "leak": 10.1004,
+      "periods": 8
+     },
+     {
+      "sigma": 0.8,
+      "auc": 0.538542,
+      "leak": 10.5988,
+      "periods": 6
+     },
+     {
+      "sigma": 1.2,
+      "auc": 0.555208,
+      "leak": 11.6045,
+      "periods": 6
+     }
+    ]
+   },
+   "arms": {
+    "instrument": {
+     "sigma": 1.2,
+     "tried": 3,
+     "alive": 1,
+     "foretold": 0.07509100868790494,
+     "arrived": 0.8312740271060344,
+     "periods": [
+      11.96966617091082
+     ]
+    },
+    "wrong": {
+     "sigma": 0.3,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    },
+    "searched": {
+     "sigma": 1.2,
+     "tried": 3,
+     "alive": 1,
+     "foretold": 0.08505870550035073,
+     "arrived": 0.8932703895945047,
+     "periods": [
+      11.960736286032864
+     ]
+    },
+    "blind": {
+     "sigma": 1.2,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    }
+   },
+   "peaks": [
+    {
+     "period": 11.9697,
+     "early": 18.6734,
+     "later": 35.8112,
+     "carried": 31.5048,
+     "phase": 0.001,
+     "iaaft": 0.0005,
+     "block": 0.0025,
+     "alive": true
+    },
+    {
+     "period": 2.64251,
+     "early": 8.63969,
+     "later": 2.34165,
+     "carried": -2.23502,
+     "phase": 1,
+     "iaaft": 1,
+     "block": 1,
+     "alive": false
+    },
+    {
+     "period": 2.99998,
+     "early": 7.52809,
+     "later": 2.49043,
+     "carried": 1.6076,
+     "phase": 0.193,
+     "iaaft": 0.226,
+     "block": 0.229,
+     "alive": false
+    }
+   ],
+   "rigid": {
+    "chosen": {
+     "W": 3,
+     "gamma": 1
+    },
+    "target": 0.5245523776168044,
+    "test": {
+     "ks": 0.09771994970405706,
+     "nv": [
+      0.4027888888888881,
+      0.7894555555555578,
+      0.9032333333333334
+     ],
+     "minPeakOverBg": 1.3510548290472455,
+     "auc": 0.6223628691983122
+    },
+    "unpinned": {
+     "ks": 0.2640303217955138,
+     "nv": [
+      0.9304888888888888,
+      9.6238222222222,
+      80.2466666666665
+     ],
+     "minPeakOverBg": 3.5275088446634624,
+     "auc": 0.9071729957805907
+    },
+    "verdicts": {
+     "rigid": "HOLDS",
+     "gueKept": "HOLDS",
+     "peaksKept": "RED",
+     "extrapolationKept": "RED",
+     "improvedRigidity": true,
+     "numberVarianceAt20": 0.9032333333333334,
+     "gueNumberVarianceAt20": 0.5245523776168044,
+     "overall": "PARTIAL"
+    },
+    "overall": "PARTIAL"
+   },
+   "counts": {
+    "RISING": 303,
+    "FALLING": 109,
+    "OPEN": 101,
+    "NO READ": 127
+   },
+   "last": "FALLING",
+   "gate": {
+    "bars": 640,
+    "pairs": 1920,
+    "silent": 184,
+    "heard": 1736,
+    "mismatches": 0
+   },
+   "contradiction": {
+    "of": 3840,
+    "refused": 3840
+   },
+   "short": {
+    "of": 127,
+    "refused": 127,
+    "answered": 1
+   },
+   "receiptHash": "8e0bd870e68f8730eebff1a8069cfea92dbb16ee70fbedab16f62bfbb3ddb42c",
+   "bars": "8caa3f55cd4e9c62f4f2922868daa46c7fa4185125428632af1757f130e7ad0b",
+   "seconds": 39
+  },
+  {
+   "id": "us-housing-starts",
+   "unit": "month",
+   "moves": 400,
+   "windows": {
+    "moves": 400,
+    "segments": 8,
+    "validation": [
+     "1960-04-01",
+     "1993-07-01"
+    ],
+    "test": [
+     "1993-08-01",
+     "2026-11-01"
+    ]
+   },
+   "dial": {
+    "sigma": 0.6,
+    "rows": [
+     {
+      "sigma": 0.3,
+      "auc": 0.620833,
+      "leak": 245.877,
+      "periods": 8
+     },
+     {
+      "sigma": 0.45,
+      "auc": 0.61875,
+      "leak": 143.163,
+      "periods": 9
+     },
+     {
+      "sigma": 0.6,
+      "auc": 0.641667,
+      "leak": 107.127,
+      "periods": 10
+     },
+     {
+      "sigma": 0.8,
+      "auc": 0.627083,
+      "leak": 79.0192,
+      "periods": 10
+     },
+     {
+      "sigma": 1.2,
+      "auc": 0.620833,
+      "leak": 73.856,
+      "periods": 10
+     }
+    ]
+   },
+   "arms": {
+    "instrument": {
+     "sigma": 0.6,
+     "tried": 7,
+     "alive": 2,
+     "foretold": 0.3681917313548363,
+     "arrived": 0.57314257070518,
+     "periods": [
+      12.008011998529872,
+      5.997638651799266
+     ]
+    },
+    "wrong": {
+     "sigma": 0.3,
+     "tried": 6,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    },
+    "searched": {
+     "sigma": 0.6,
+     "tried": 7,
+     "alive": 2,
+     "foretold": 0.32160048173317707,
+     "arrived": 0.5395323252938118,
+     "periods": [
+      12.023306456359245,
+      5.993897191143102
+     ]
+    },
+    "blind": {
+     "sigma": 0.6,
+     "tried": 7,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    }
+   },
+   "peaks": [
+    {
+     "period": 12.008,
+     "early": 409.409,
+     "later": 195.193,
+     "carried": 190.579,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.0005,
+     "alive": true
+    },
+    {
+     "period": 5.99764,
+     "early": 279.697,
+     "later": 62.9061,
+     "carried": 62.901,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.001,
+     "alive": true
+    },
+    {
+     "period": 2.39959,
+     "early": 32.1869,
+     "later": 4.51045,
+     "carried": 4.49986,
+     "phase": 0.0245,
+     "iaaft": 0.024,
+     "block": 0.1025,
+     "alive": false
+    },
+    {
+     "period": 3.98884,
+     "early": 28.5202,
+     "later": 5.13444,
+     "carried": 1.37119,
+     "phase": 0.583,
+     "iaaft": 0.583,
+     "block": 0.589,
+     "alive": false
+    },
+    {
+     "period": 2.86829,
+     "early": 12.1207,
+     "later": 1.07846,
+     "carried": 0.194955,
+     "phase": 0.9165,
+     "iaaft": 0.9075,
+     "block": 0.924,
+     "alive": false
+    },
+    {
+     "period": 2.9982,
+     "early": 9.46741,
+     "later": 6.3743,
+     "carried": 6.28612,
+     "phase": 0.0015,
+     "iaaft": 0.0005,
+     "block": 0.0215,
+     "alive": false
+    },
+    {
+     "period": 2.18696,
+     "early": 8.73934,
+     "later": 1.74046,
+     "carried": 0.0731587,
+     "phase": 0.9705,
+     "iaaft": 0.963,
+     "block": 0.965,
+     "alive": false
+    }
+   ],
+   "rigid": {
+    "chosen": {
+     "W": 3,
+     "gamma": 1
+    },
+    "target": 0.5245523776168044,
+    "test": {
+     "ks": 0.12623666774713327,
+     "nv": [
+      0.451155555555553,
+      0.8633222222222233,
+      0.7984000000000012
+     ],
+     "minPeakOverBg": 0.21783088457310756,
+     "auc": 0.28534923339011925
+    },
+    "unpinned": {
+     "ks": 0.18372571423245798,
+     "nv": [
+      0.6097222222222201,
+      3.309099999999999,
+      11.336655555555545
+     ],
+     "minPeakOverBg": 6.524914104557872,
+     "auc": 0.9838160136286201
+    },
+    "verdicts": {
+     "rigid": "HOLDS",
+     "gueKept": "RED",
+     "peaksKept": "RED",
+     "extrapolationKept": "RED",
+     "improvedRigidity": true,
+     "numberVarianceAt20": 0.7984000000000012,
+     "gueNumberVarianceAt20": 0.5245523776168044,
+     "overall": "PARTIAL"
+    },
+    "overall": "PARTIAL"
+   },
+   "counts": {
+    "RISING": 178,
+    "FALLING": 90,
+    "OPEN": 36,
+    "NO READ": 96
+   },
+   "last": "FALLING",
+   "gate": {
+    "bars": 400,
+    "pairs": 1200,
+    "silent": 113,
+    "heard": 1087,
+    "mismatches": 0
+   },
+   "contradiction": {
+    "of": 2400,
+    "refused": 2400
+   },
+   "short": {
+    "of": 127,
+    "refused": 127,
+    "answered": 1
+   },
+   "receiptHash": "506e7ddad8308711b455795c1e189c1e012df5be274550207eeb15fa5f88acf4",
+   "bars": "239f9d561bc79be808929ce9dac18fa35a4cea1858d8a78713c629374e9f65d8",
+   "seconds": 37
+  },
+  {
+   "id": "us-unemployment",
+   "unit": "month",
+   "moves": 472,
+   "windows": {
+    "moves": 472,
+    "segments": 8,
+    "validation": [
+     "1948-03-01",
+     "1987-06-01"
+    ],
+    "test": [
+     "1987-07-01",
+     "2026-11-01"
+    ]
+   },
+   "dial": {
+    "sigma": 1.2,
+    "rows": [
+     {
+      "sigma": 0.3,
+      "auc": 0.659375,
+      "leak": 113.901,
+      "periods": 9
+     },
+     {
+      "sigma": 0.45,
+      "auc": 0.667708,
+      "leak": 112.143,
+      "periods": 9
+     },
+     {
+      "sigma": 0.6,
+      "auc": 0.655208,
+      "leak": 120.371,
+      "periods": 10
+     },
+     {
+      "sigma": 0.8,
+      "auc": 0.670833,
+      "leak": 131.553,
+      "periods": 11
+     },
+     {
+      "sigma": 1.2,
+      "auc": 0.68125,
+      "leak": 97.6427,
+      "periods": 11
+     }
+    ]
+   },
+   "arms": {
+    "instrument": {
+     "sigma": 1.2,
+     "tried": 9,
+     "alive": 3,
+     "foretold": 0.3190935243830619,
+     "arrived": 0.6444682356923103,
+     "periods": [
+      6.00236773248409,
+      2.3988876685992273,
+      3.9975274987308267
+     ]
+    },
+    "wrong": {
+     "sigma": 0.3,
+     "tried": 6,
+     "alive": 1,
+     "foretold": 0.05352870081371734,
+     "arrived": 0.5342326329297846,
+     "periods": [
+      3.997002061071233
+     ]
+    },
+    "searched": {
+     "sigma": 1.2,
+     "tried": 9,
+     "alive": 3,
+     "foretold": 0.28472372877526936,
+     "arrived": 0.6114997338195665,
+     "periods": [
+      5.996121139788154,
+      2.3999920382429725,
+      3.9962879490918732
+     ]
+    },
+    "blind": {
+     "sigma": 1.2,
+     "tried": 9,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    }
+   },
+   "peaks": [
+    {
+     "period": 6.00239,
+     "early": 395.792,
+     "later": 69.8877,
+     "carried": 67.0285,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.0015,
+     "alive": true
+    },
+    {
+     "period": 2.39889,
+     "early": 281.163,
+     "later": 36.7028,
+     "carried": 36.2661,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.0015,
+     "alive": true
+    },
+    {
+     "period": 3.99752,
+     "early": 209.919,
+     "later": 21.2302,
+     "carried": 20.6719,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.0045,
+     "alive": true
+    },
+    {
+     "period": 11.9947,
+     "early": 98.3471,
+     "later": 6.65106,
+     "carried": 4.19465,
+     "phase": 0.171,
+     "iaaft": 0.1675,
+     "block": 0.152,
+     "alive": false
+    },
+    {
+     "period": 3.00021,
+     "early": 28.1329,
+     "later": 8.61707,
+     "carried": 0.719217,
+     "phase": 0.8375,
+     "iaaft": 0.821,
+     "block": 0.85,
+     "alive": false
+    },
+    {
+     "period": 2.01177,
+     "early": 20.0522,
+     "later": 0.423809,
+     "carried": -0.238519,
+     "phase": 1,
+     "iaaft": 1,
+     "block": 1,
+     "alive": false
+    },
+    {
+     "period": 4.1506,
+     "early": 10.8786,
+     "later": 1.78405,
+     "carried": 0.447437,
+     "phase": 0.908,
+     "iaaft": 0.915,
+     "block": 0.937,
+     "alive": false
+    },
+    {
+     "period": 2.75644,
+     "early": 9.92611,
+     "later": 0.541503,
+     "carried": 0.405693,
+     "phase": 0.9015,
+     "iaaft": 0.916,
+     "block": 0.9155,
+     "alive": false
+    },
+    {
+     "period": 2.11785,
+     "early": 8.74121,
+     "later": 0.696301,
+     "carried": -0.692975,
+     "phase": 1,
+     "iaaft": 1,
+     "block": 1,
+     "alive": false
+    }
+   ],
+   "rigid": {
+    "chosen": {
+     "W": 3,
+     "gamma": 1
+    },
+    "target": 0.5245523776168044,
+    "test": {
+     "ks": 0.12442957090119655,
+     "nv": [
+      0.5583999999999989,
+      0.7129333333333363,
+      0.8329333333333369
+     ],
+     "minPeakOverBg": 0.05894399206239164,
+     "auc": 0.2642685851318945
+    },
+    "unpinned": {
+     "ks": 0.193091687137242,
+     "nv": [
+      0.8746222222222219,
+      9.466488888888899,
+      58.12328888888883
+     ],
+     "minPeakOverBg": 1.9161242924153732,
+     "auc": 0.9294964028776979
+    },
+    "verdicts": {
+     "rigid": "HOLDS",
+     "gueKept": "RED",
+     "peaksKept": "RED",
+     "extrapolationKept": "RED",
+     "improvedRigidity": true,
+     "numberVarianceAt20": 0.8329333333333369,
+     "gueNumberVarianceAt20": 0.5245523776168044,
+     "overall": "PARTIAL"
+    },
+    "overall": "PARTIAL"
+   },
+   "counts": {
+    "RISING": 112,
+    "FALLING": 154,
+    "OPEN": 57,
+    "NO READ": 149
+   },
+   "last": "NO READ",
+   "gate": {
+    "bars": 472,
+    "pairs": 1416,
+    "silent": 212,
+    "heard": 1204,
+    "mismatches": 0
+   },
+   "contradiction": {
+    "of": 2832,
+    "refused": 2832
+   },
+   "short": {
+    "of": 127,
+    "refused": 127,
+    "answered": 1
+   },
+   "receiptHash": "5a01d836cc3b4c81f50c68e5e56279a34723e8888b9df5d32c2dacbaeebf6901",
+   "bars": "beae6f02b584188f000c1ad93239a616bb66a5f98e2d6774e31f3461cedff949",
+   "seconds": 101
+  },
+  {
+   "id": "us10y",
+   "unit": "day",
+   "moves": 2048,
+   "windows": {
+    "moves": 2048,
+    "segments": 8,
+    "validation": [
+     "2010-08-05",
+     "2018-10-10"
+    ],
+    "test": [
+     "2018-10-11",
+     "2026-12-22"
+    ]
+   },
+   "dial": {
+    "sigma": 1.2,
+    "rows": [
+     {
+      "sigma": 0.3,
+      "auc": 0.498958,
+      "leak": 7.14511,
+      "periods": 6
+     },
+     {
+      "sigma": 0.45,
+      "auc": 0.471875,
+      "leak": 7.78253,
+      "periods": 6
+     },
+     {
+      "sigma": 0.6,
+      "auc": 0.463542,
+      "leak": 7.04833,
+      "periods": 6
+     },
+     {
+      "sigma": 0.8,
+      "auc": 0.483333,
+      "leak": 8.93696,
+      "periods": 6
+     },
+     {
+      "sigma": 1.2,
+      "auc": 0.501042,
+      "leak": 10.4761,
+      "periods": 7
+     }
+    ]
+   },
+   "arms": {
+    "instrument": {
+     "sigma": 1.2,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    },
+    "wrong": {
+     "sigma": 0.3,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    },
+    "searched": {
+     "sigma": 1.2,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    },
+    "blind": {
+     "sigma": 1.2,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    }
+   },
+   "peaks": [
+    {
+     "period": 4.04704,
+     "early": 9.09736,
+     "later": 2.40962,
+     "carried": -2.20808,
+     "phase": 1,
+     "iaaft": 1,
+     "block": 1,
+     "alive": false
+    },
+    {
+     "period": 2.06929,
+     "early": 9.07103,
+     "later": 1.58026,
+     "carried": -0.473445,
+     "phase": 0.996,
+     "iaaft": 0.9965,
+     "block": 0.993,
+     "alive": false
+    },
+    {
+     "period": 14.43,
+     "early": 9.07962,
+     "later": 0.544096,
+     "carried": 0.232794,
+     "phase": 0.662,
+     "iaaft": 0.6385,
+     "block": 0.666,
+     "alive": false
+    }
+   ],
+   "rigid": {
+    "chosen": {
+     "W": 3,
+     "gamma": 1
+    },
+    "target": 0.5245523776168044,
+    "test": {
+     "ks": 0.13169144353422635,
+     "nv": [
+      0.5999555555555566,
+      1.0286222222222228,
+      1.2792888888888923
+     ],
+     "minPeakOverBg": 0.5357659800047906,
+     "auc": 0.5239904634182685
+    },
+    "unpinned": {
+     "ks": 0.30510569911196583,
+     "nv": [
+      1.2255555555555653,
+      24.72509999999997,
+      268.99715555555446
+     ],
+     "minPeakOverBg": 0.15646890981586775,
+     "auc": 0.4440470868722992
+    },
+    "verdicts": {
+     "rigid": "RED",
+     "gueKept": "RED",
+     "peaksKept": "RED",
+     "extrapolationKept": "RED",
+     "improvedRigidity": true,
+     "numberVarianceAt20": 1.2792888888888923,
+     "gueNumberVarianceAt20": 0.5245523776168044,
+     "overall": "RED"
+    },
+    "overall": "RED"
+   },
+   "counts": {
+    "RISING": 0,
+    "FALLING": 0,
+    "OPEN": 0,
+    "NO READ": 2048
+   },
+   "last": "NO READ",
+   "gate": {
+    "bars": 2048,
+    "pairs": 6144,
+    "silent": 4436,
+    "heard": 1708,
+    "mismatches": 0
+   },
+   "contradiction": {
+    "of": 12288,
+    "refused": 12288
+   },
+   "short": {
+    "of": 127,
+    "refused": 127,
+    "answered": 1
+   },
+   "receiptHash": "e0773aeeb62e97068241076378f2bd8202edc9bc26ac6b0d7c3b71feaebf2820",
+   "bars": "601fbc042d6291c5194457c35cdb513b189a211749b547820b96d9fe38ee452c",
+   "seconds": 145
+  },
+  {
+   "id": "usdjpy",
+   "unit": "day",
+   "moves": 2048,
+   "windows": {
+    "moves": 2048,
+    "segments": 8,
+    "validation": [
+     "2010-08-03",
+     "2018-10-02"
+    ],
+    "test": [
+     "2018-10-03",
+     "2026-12-18"
+    ]
+   },
+   "dial": {
+    "sigma": 0.3,
+    "rows": [
+     {
+      "sigma": 0.3,
+      "auc": 0.505208,
+      "leak": 7.07577,
+      "periods": 6
+     },
+     {
+      "sigma": 0.45,
+      "auc": 0.457292,
+      "leak": 8.61926,
+      "periods": 7
+     },
+     {
+      "sigma": 0.6,
+      "auc": 0.453125,
+      "leak": 6.6173,
+      "periods": 6
+     },
+     {
+      "sigma": 0.8,
+      "auc": 0.445833,
+      "leak": 10.4634,
+      "periods": 7
+     },
+     {
+      "sigma": 1.2,
+      "auc": 0.442708,
+      "leak": 8.08135,
+      "periods": 7
+     }
+    ]
+   },
+   "arms": {
+    "instrument": {
+     "sigma": 0.3,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    },
+    "wrong": {
+     "sigma": 1.2,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    },
+    "searched": {
+     "sigma": 0.3,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    },
+    "blind": {
+     "sigma": 0.3,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    }
+   },
+   "peaks": [
+    {
+     "period": 2.7321,
+     "early": 11.8098,
+     "later": 0.269382,
+     "carried": 0.265899,
+     "phase": 0.602,
+     "iaaft": 0.6,
+     "block": 0.5815,
+     "alive": false
+    },
+    {
+     "period": 9.09066,
+     "early": 9.46099,
+     "later": 0.939933,
+     "carried": -0.229088,
+     "phase": 0.974,
+     "iaaft": 0.974,
+     "block": 0.969,
+     "alive": false
+    },
+    {
+     "period": 7.14903,
+     "early": 9.06637,
+     "later": 0.693823,
+     "carried": 0.676145,
+     "phase": 0.455,
+     "iaaft": 0.46,
+     "block": 0.437,
+     "alive": false
+    }
+   ],
+   "rigid": {
+    "chosen": {
+     "W": 3,
+     "gamma": 1
+    },
+    "target": 0.5245523776168044,
+    "test": {
+     "ks": 0.18648555095807928,
+     "nv": [
+      0.7307888888888912,
+      1.5184888888888863,
+      1.7281222222222195
+     ],
+     "minPeakOverBg": 0.31775909949991565,
+     "auc": 0.6004311626523937
+    },
+    "unpinned": {
+     "ks": 0.2761969987414356,
+     "nv": [
+      1.3266222222222228,
+      8.843055555555535,
+      75.5459888888889
+     ],
+     "minPeakOverBg": 0.5854573299487288,
+     "auc": 0.43146000594707107
+    },
+    "verdicts": {
+     "rigid": "RED",
+     "gueKept": "RED",
+     "peaksKept": "RED",
+     "extrapolationKept": "RED",
+     "improvedRigidity": true,
+     "numberVarianceAt20": 1.7281222222222195,
+     "gueNumberVarianceAt20": 0.5245523776168044,
+     "overall": "RED"
+    },
+    "overall": "RED"
+   },
+   "counts": {
+    "RISING": 0,
+    "FALLING": 0,
+    "OPEN": 0,
+    "NO READ": 2048
+   },
+   "last": "NO READ",
+   "gate": {
+    "bars": 2048,
+    "pairs": 6144,
+    "silent": 4171,
+    "heard": 1973,
+    "mismatches": 0
+   },
+   "contradiction": {
+    "of": 12288,
+    "refused": 12288
+   },
+   "short": {
+    "of": 127,
+    "refused": 127,
+    "answered": 1
+   },
+   "receiptHash": "724c5ecacf56e998e1c54aa67d14537ff192133475d82ef324240c230abebf3a",
+   "bars": "53906f174b70cbbfaa19f33ed6a906f6556fd185d13658094d5a317c73a230bb",
+   "seconds": 142
+  },
+  {
+   "id": "wells-deposits",
+   "unit": "quarter",
+   "moves": 84,
+   "windows": {
+    "moves": 84,
+    "segments": 4,
+    "validation": [
+     "1984-12-31",
+     "2005-09-30"
+    ],
+    "test": [
+     "2005-12-31",
+     "2026-09-30"
+    ]
+   },
+   "dial": {
+    "sigma": 0.3,
+    "rows": [
+     {
+      "sigma": 0.3,
+      "auc": 0.489583,
+      "leak": 5.6939,
+      "periods": 6
+     },
+     {
+      "sigma": 0.45,
+      "auc": 0.4625,
+      "leak": 4.43336,
+      "periods": 6
+     },
+     {
+      "sigma": 0.6,
+      "auc": 0.455208,
+      "leak": 3.81514,
+      "periods": 6
+     },
+     {
+      "sigma": 0.8,
+      "auc": 0.4625,
+      "leak": 7.06758,
+      "periods": 6
+     },
+     {
+      "sigma": 1.2,
+      "auc": 0.471875,
+      "leak": 7.36552,
+      "periods": 6
+     }
+    ]
+   },
+   "arms": {
+    "instrument": {
+     "sigma": 0.3,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    },
+    "wrong": {
+     "sigma": 1.2,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    },
+    "searched": {
+     "sigma": 0.3,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    },
+    "blind": {
+     "sigma": 0.3,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    }
+   },
+   "peaks": [
+    {
+     "period": 3.20135,
+     "early": 1.87027,
+     "later": 0.636329,
+     "carried": 0.229026,
+     "phase": 0.622,
+     "iaaft": 0.609,
+     "block": 0.6985,
+     "alive": false
+    },
+    {
+     "period": 10.1961,
+     "early": 1.40063,
+     "later": 1.41029,
+     "carried": 0.280168,
+     "phase": 0.566,
+     "iaaft": 0.567,
+     "block": 0.6565,
+     "alive": false
+    },
+    {
+     "period": 2.81712,
+     "early": 1.23522,
+     "later": 2.92195,
+     "carried": -0.615339,
+     "phase": 0.983,
+     "iaaft": 0.972,
+     "block": 0.9895,
+     "alive": false
+    }
+   ],
+   "rigid": {
+    "chosen": {
+     "W": 3,
+     "gamma": 1
+    },
+    "target": 0.5245523776168044,
+    "test": {
+     "ks": 0.13432916740131517,
+     "nv": [
+      0.41665555555555495,
+      0.896655555555556,
+      1.5066666666666688
+     ],
+     "minPeakOverBg": 0.23324917709658693,
+     "auc": 0.49852507374631266
+    },
+    "unpinned": {
+     "ks": 0.27095157216199633,
+     "nv": [
+      2.945555555555549,
+      27.026488888888963,
+      128.46643333333338
+     ],
+     "minPeakOverBg": 0.6489002809894481,
+     "auc": 0.7256637168141593
+    },
+    "verdicts": {
+     "rigid": "RED",
+     "gueKept": "RED",
+     "peaksKept": "RED",
+     "extrapolationKept": "RED",
+     "improvedRigidity": true,
+     "numberVarianceAt20": 1.5066666666666688,
+     "gueNumberVarianceAt20": 0.5245523776168044,
+     "overall": "RED"
+    },
+    "overall": "RED"
+   },
+   "counts": {
+    "RISING": 0,
+    "FALLING": 0,
+    "OPEN": 0,
+    "NO READ": 84
+   },
+   "last": "NO READ",
+   "gate": {
+    "bars": 84,
+    "pairs": 252,
+    "silent": 168,
+    "heard": 84,
+    "mismatches": 0
+   },
+   "contradiction": {
+    "of": 504,
+    "refused": 504
+   },
+   "short": {
+    "of": 127,
+    "refused": 127,
+    "answered": 1
+   },
+   "receiptHash": "22552a55adf0d169cc3354a1714901a8d633c6283f72d3511f19be75251dcc66",
+   "bars": "a8b439ea04fd1c9bbc8e804a4a4ccaaf8880523e4f58e5595f97693deb492523",
+   "seconds": 9
+  },
+  {
+   "id": "wti",
+   "unit": "day",
+   "moves": 2048,
+   "windows": {
+    "moves": 2048,
+    "segments": 8,
+    "validation": [
+     "2010-06-09",
+     "2018-10-10"
+    ],
+    "test": [
+     "2018-10-11",
+     "2026-12-22"
+    ]
+   },
+   "dial": {
+    "sigma": 0.3,
+    "rows": [
+     {
+      "sigma": 0.3,
+      "auc": 0.480208,
+      "leak": 5.63509,
+      "periods": 6
+     },
+     {
+      "sigma": 0.45,
+      "auc": 0.467708,
+      "leak": 7.97735,
+      "periods": 6
+     },
+     {
+      "sigma": 0.6,
+      "auc": 0.472917,
+      "leak": 7.22118,
+      "periods": 6
+     },
+     {
+      "sigma": 0.8,
+      "auc": 0.461458,
+      "leak": 7.74248,
+      "periods": 6
+     },
+     {
+      "sigma": 1.2,
+      "auc": 0.467708,
+      "leak": 8.33657,
+      "periods": 6
+     }
+    ]
+   },
+   "arms": {
+    "instrument": {
+     "sigma": 0.3,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    },
+    "wrong": {
+     "sigma": 1.2,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    },
+    "searched": {
+     "sigma": 0.3,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    },
+    "blind": {
+     "sigma": 0.3,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    }
+   },
+   "peaks": [
+    {
+     "period": 5.48065,
+     "early": 10.5056,
+     "later": 0.102439,
+     "carried": -0.000895196,
+     "phase": 0.8855,
+     "iaaft": 0.8925,
+     "block": 0.886,
+     "alive": false
+    },
+    {
+     "period": 4.68262,
+     "early": 9.96994,
+     "later": 3.76763,
+     "carried": 0.097764,
+     "phase": 0.7705,
+     "iaaft": 0.774,
+     "block": 0.738,
+     "alive": false
+    },
+    {
+     "period": 20.2918,
+     "early": 8.20671,
+     "later": 2.67062,
+     "carried": 1.13711,
+     "phase": 0.368,
+     "iaaft": 0.354,
+     "block": 0.3215,
+     "alive": false
+    }
+   ],
+   "rigid": {
+    "chosen": {
+     "W": 3,
+     "gamma": 1
+    },
+    "target": 0.5245523776168044,
+    "test": {
+     "ks": 0.14074519414559383,
+     "nv": [
+      0.618433333333334,
+      1.095555555555554,
+      1.3824333333333345
+     ],
+     "minPeakOverBg": 0.5639153109999471,
+     "auc": 0.5643601190476191
+    },
+    "unpinned": {
+     "ks": 0.2836078343586343,
+     "nv": [
+      0.9281222222222237,
+      12.978788888888891,
+      183.15532222222205
+     ],
+     "minPeakOverBg": 0.6524088085046403,
+     "auc": 0.5069940476190476
+    },
+    "verdicts": {
+     "rigid": "RED",
+     "gueKept": "RED",
+     "peaksKept": "RED",
+     "extrapolationKept": "RED",
+     "improvedRigidity": true,
+     "numberVarianceAt20": 1.3824333333333345,
+     "gueNumberVarianceAt20": 0.5245523776168044,
+     "overall": "RED"
+    },
+    "overall": "RED"
+   },
+   "counts": {
+    "RISING": 0,
+    "FALLING": 0,
+    "OPEN": 0,
+    "NO READ": 2048
+   },
+   "last": "NO READ",
+   "gate": {
+    "bars": 2048,
+    "pairs": 6144,
+    "silent": 4574,
+    "heard": 1570,
+    "mismatches": 0
+   },
+   "contradiction": {
+    "of": 12288,
+    "refused": 12288
+   },
+   "short": {
+    "of": 127,
+    "refused": 127,
+    "answered": 1
+   },
+   "receiptHash": "7c9d5d923e8ea170fea575decf4df967a77ba8907fe0d549e6a4491452212b61",
+   "bars": "bc3f854f9020cff28b89fec2ebacfba93340878c370e4db808a15a0452062dbf",
+   "seconds": 143
+  }
+ ],
+ "noise": [
+  {
+   "id": "de-power",
+   "shuffle": {
+    "first": 0,
+    "runs": 40,
+    "alarms": 0
+   },
+   "walk": {
+    "first": 0,
+    "runs": 40,
+    "alarms": 0
+   }
+  },
+  {
+   "id": "wti",
+   "shuffle": {
+    "first": 0,
+    "runs": 40,
+    "alarms": 0
+   },
+   "walk": {
+    "first": 0,
+    "runs": 40,
+    "alarms": 0
+   }
+  },
+  {
+   "id": "henry-hub",
+   "shuffle": {
+    "first": 0,
+    "runs": 40,
+    "alarms": 0
+   },
+   "walk": {
+    "first": 0,
+    "runs": 40,
+    "alarms": 0
+   }
+  },
+  {
+   "id": "usdjpy",
+   "shuffle": {
+    "first": 0,
+    "runs": 40,
+    "alarms": 0
+   },
+   "walk": {
+    "first": 0,
+    "runs": 40,
+    "alarms": 0
+   }
+  },
+  {
+   "id": "us10y",
+   "shuffle": {
+    "first": 0,
+    "runs": 40,
+    "alarms": 0
+   },
+   "walk": {
+    "first": 0,
+    "runs": 40,
+    "alarms": 0
+   }
+  },
+  {
+   "id": "us-unemployment",
+   "shuffle": {
+    "first": 0,
+    "runs": 40,
+    "alarms": 0
+   },
+   "walk": {
+    "first": 0,
+    "runs": 40,
+    "alarms": 0
+   }
+  },
+  {
+   "id": "us-housing-starts",
+   "shuffle": {
+    "first": 0,
+    "runs": 40,
+    "alarms": 0
+   },
+   "walk": {
+    "first": 0,
+    "runs": 40,
+    "alarms": 0
+   }
+  },
+  {
+   "id": "us-cpi",
+   "shuffle": {
+    "first": 0,
+    "runs": 40,
+    "alarms": 0
+   },
+   "walk": {
+    "first": 0,
+    "runs": 40,
+    "alarms": 0
+   }
+  },
+  {
+   "id": "uk-retail",
+   "shuffle": {
+    "first": 0,
+    "runs": 40,
+    "alarms": 0
+   },
+   "walk": {
+    "first": 0,
+    "runs": 40,
+    "alarms": 0
+   }
+  },
+  {
+   "id": "jpmorgan-deposits",
+   "shuffle": {
+    "first": 0,
+    "runs": 40,
+    "alarms": 0
+   },
+   "walk": {
+    "first": 0,
+    "runs": 40,
+    "alarms": 0
+   }
+  },
+  {
+   "id": "wells-deposits",
+   "shuffle": {
+    "first": 0,
+    "runs": 40,
+    "alarms": 0
+   },
+   "walk": {
+    "first": 0,
+    "runs": 40,
+    "alarms": 0
+   }
+  },
+  {
+   "id": "bofa-deposits",
+   "shuffle": {
+    "first": 0,
+    "runs": 40,
+    "alarms": 0
+   },
+   "walk": {
+    "first": 0,
+    "runs": 40,
+    "alarms": 0
+   }
+  }
+ ],
+ "filings": [
+  {
+   "id": "fdic-2024",
+   "pages": 33,
+   "readers": {
+    "macro": [
+     3,
+     1
+    ],
+    "flow": [
+     3,
+     0
+    ],
+    "risk": [
+     2,
+     0
+    ]
+   },
+   "verdict": "RISING",
+   "pairs": [
+    {
+     "who": [
+      "macro",
+      "flow"
+     ],
+     "silent": false,
+     "refuses": false
+    },
+    {
+     "who": [
+      "macro",
+      "risk"
+     ],
+     "silent": false,
+     "refuses": false
+    },
+    {
+     "who": [
+      "flow",
+      "risk"
+     ],
+     "silent": false,
+     "refuses": false
+    }
+   ],
+   "why": [],
+   "receiptHash": "7c243b6f28a549bd91b766db80b899bce3d84f36365b63dc0b5c5d01b3aa91d4"
+  },
+  {
+   "id": "fed-2024",
+   "pages": 65,
+   "readers": {
+    "macro": [
+     1,
+     3
+    ],
+    "flow": [
+     0,
+     0
+    ],
+    "risk": [
+     2,
+     0
+    ]
+   },
+   "verdict": "NO READ",
+   "pairs": [
+    {
+     "who": [
+      "macro",
+      "flow"
+     ],
+     "silent": true,
+     "refuses": true
+    },
+    {
+     "who": [
+      "macro",
+      "risk"
+     ],
+     "silent": false,
+     "refuses": false
+    },
+    {
+     "who": [
+      "flow",
+      "risk"
+     ],
+     "silent": true,
+     "refuses": true
+    }
+   ],
+   "why": [
+    {
+     "who": [
+      "macro",
+      "flow"
+     ],
+     "why": "empty"
+    },
+    {
+     "who": [
+      "flow",
+      "risk"
+     ],
+     "why": "empty"
+    }
+   ],
+   "receiptHash": "5fec8d4e278b415bbac2c9a9deaae587054b1b3333c4afbbe1b09e63c1d5c77d"
+  },
+  {
+   "id": "fdic-2025",
+   "pages": 168,
+   "readers": {
+    "macro": [
+     3,
+     1
+    ],
+    "flow": [
+     0,
+     3
+    ],
+    "risk": [
+     2,
+     0
+    ]
+   },
+   "verdict": "NO READ",
+   "pairs": [
+    {
+     "who": [
+      "macro",
+      "flow"
+     ],
+     "silent": false,
+     "refuses": false
+    },
+    {
+     "who": [
+      "macro",
+      "risk"
+     ],
+     "silent": false,
+     "refuses": false
+    },
+    {
+     "who": [
+      "flow",
+      "risk"
+     ],
+     "silent": true,
+     "refuses": true
+    }
+   ],
+   "why": [
+    {
+     "who": [
+      "flow",
+      "risk"
+     ],
+     "why": "opposed"
+    }
+   ],
+   "receiptHash": "9fae6a8a7e27f74cfec3f26f3f048536da2a71d38f96fe45dc338ed36cf6cc80"
+  }
+ ],
+ "limits": [
+  {
+   "what": "drifting",
+   "strength": 0.125,
+   "moves": 512,
+   "period": 23,
+   "runs": 40,
+   "any": 2,
+   "near": 2
+  },
+  {
+   "what": "drifting",
+   "strength": 0.25,
+   "moves": 512,
+   "period": 23,
+   "runs": 40,
+   "any": 0,
+   "near": 0
+  },
+  {
+   "what": "drifting",
+   "strength": 0.5,
+   "moves": 512,
+   "period": 23,
+   "runs": 40,
+   "any": 6,
+   "near": 6
+  },
+  {
+   "what": "drifting",
+   "strength": 1,
+   "moves": 512,
+   "period": 23,
+   "runs": 40,
+   "any": 11,
+   "near": 11
+  },
+  {
+   "what": "drifting",
+   "strength": 2,
+   "moves": 512,
+   "period": 23,
+   "runs": 40,
+   "any": 15,
+   "near": 14
+  },
+  {
+   "what": "planted",
+   "strength": 0.005,
+   "moves": 512,
+   "period": 23,
+   "runs": 40,
+   "any": 0,
+   "near": 0
+  },
+  {
+   "what": "planted",
+   "strength": 0.01,
+   "moves": 512,
+   "period": 23,
+   "runs": 40,
+   "any": 0,
+   "near": 0
+  },
+  {
+   "what": "planted",
+   "strength": 0.02,
+   "moves": 512,
+   "period": 23,
+   "runs": 40,
+   "any": 0,
+   "near": 0
+  },
+  {
+   "what": "planted",
+   "strength": 0.05,
+   "moves": 512,
+   "period": 23,
+   "runs": 40,
+   "any": 11,
+   "near": 11
+  },
+  {
+   "what": "planted",
+   "strength": 0.1,
+   "moves": 512,
+   "period": 23,
+   "runs": 40,
+   "any": 27,
+   "near": 27
+  }
+ ],
+ "again": [
+  {
+   "id": "bofa-deposits",
+   "by": "chrome",
+   "runtime": "Chrome/159.0.0.0",
+   "receiptHash": "4c8b9462f0d95ac95f8da6d6356a44461a0599ba7c40dff44c7dba2cda8c0fc0",
+   "bars": "270af9e9f3abd9c5bafa65ef61c87d20f7e4e95968ed08d79154369b26e0281e"
+  },
+  {
+   "id": "bofa-deposits",
+   "by": "second",
+   "runtime": "node v25.7.0",
+   "receiptHash": "4c8b9462f0d95ac95f8da6d6356a44461a0599ba7c40dff44c7dba2cda8c0fc0",
+   "bars": "270af9e9f3abd9c5bafa65ef61c87d20f7e4e95968ed08d79154369b26e0281e"
+  },
+  {
+   "id": "de-power",
+   "by": "chrome",
+   "runtime": "Chrome/159.0.0.0",
+   "receiptHash": "9ffc0192463164b9fa0e58ec0133bcfd9eedea9c18ab454e0d7a8948d7c2091b",
+   "bars": "f211bd7d3d10ac6cba154eee27d093de2d6ba0824e3b82f6dbcdd0d41fc89f9a"
+  },
+  {
+   "id": "de-power",
+   "by": "second",
+   "runtime": "node v25.7.0",
+   "receiptHash": "9ffc0192463164b9fa0e58ec0133bcfd9eedea9c18ab454e0d7a8948d7c2091b",
+   "bars": "f211bd7d3d10ac6cba154eee27d093de2d6ba0824e3b82f6dbcdd0d41fc89f9a"
+  },
+  {
+   "id": "henry-hub",
+   "by": "chrome",
+   "runtime": "Chrome/159.0.0.0",
+   "receiptHash": "12ff5a8cc5473bc00234dbb0cdd35a30d524e45be4641641ad17ef9976c6167e",
+   "bars": "132f7c7473c3584d27e95f857c68f79ac45a160897f10c52d006fedabd9dcf56"
+  },
+  {
+   "id": "henry-hub",
+   "by": "second",
+   "runtime": "node v25.7.0",
+   "receiptHash": "12ff5a8cc5473bc00234dbb0cdd35a30d524e45be4641641ad17ef9976c6167e",
+   "bars": "132f7c7473c3584d27e95f857c68f79ac45a160897f10c52d006fedabd9dcf56"
+  },
+  {
+   "id": "jpmorgan-deposits",
+   "by": "chrome",
+   "runtime": "Chrome/159.0.0.0",
+   "receiptHash": "f781004cc8b081e9a6a9f3a96cdde2a48bf2a6ca599a149a3519eafba13ce871",
+   "bars": "abfed93c686026f8ca8791c654ea4d6fd34f95dec2345065d09ac25eb785402d"
+  },
+  {
+   "id": "jpmorgan-deposits",
+   "by": "second",
+   "runtime": "node v25.7.0",
+   "receiptHash": "f781004cc8b081e9a6a9f3a96cdde2a48bf2a6ca599a149a3519eafba13ce871",
+   "bars": "abfed93c686026f8ca8791c654ea4d6fd34f95dec2345065d09ac25eb785402d"
+  },
+  {
+   "id": "uk-retail",
+   "by": "chrome",
+   "runtime": "Chrome/159.0.0.0",
+   "receiptHash": "319bf4103573d33ad0129db25d744b3a1ccf5bb9c0bcd6ab9ec9685c272f44bc",
+   "bars": "04a6e95d3869b0dad6cf4655546b12f8ef6348ae78f02e17aca712d592ee478e"
+  },
+  {
+   "id": "uk-retail",
+   "by": "second",
+   "runtime": "node v25.7.0",
+   "receiptHash": "319bf4103573d33ad0129db25d744b3a1ccf5bb9c0bcd6ab9ec9685c272f44bc",
+   "bars": "04a6e95d3869b0dad6cf4655546b12f8ef6348ae78f02e17aca712d592ee478e"
+  },
+  {
+   "id": "us-cpi",
+   "by": "chrome",
+   "runtime": "Chrome/159.0.0.0",
+   "receiptHash": "8e0bd870e68f8730eebff1a8069cfea92dbb16ee70fbedab16f62bfbb3ddb42c",
+   "bars": "8caa3f55cd4e9c62f4f2922868daa46c7fa4185125428632af1757f130e7ad0b"
+  },
+  {
+   "id": "us-cpi",
+   "by": "second",
+   "runtime": "node v25.7.0",
+   "receiptHash": "8e0bd870e68f8730eebff1a8069cfea92dbb16ee70fbedab16f62bfbb3ddb42c",
+   "bars": "8caa3f55cd4e9c62f4f2922868daa46c7fa4185125428632af1757f130e7ad0b"
+  },
+  {
+   "id": "us-housing-starts",
+   "by": "chrome",
+   "runtime": "Chrome/159.0.0.0",
+   "receiptHash": "506e7ddad8308711b455795c1e189c1e012df5be274550207eeb15fa5f88acf4",
+   "bars": "239f9d561bc79be808929ce9dac18fa35a4cea1858d8a78713c629374e9f65d8"
+  },
+  {
+   "id": "us-housing-starts",
+   "by": "second",
+   "runtime": "node v25.7.0",
+   "receiptHash": "506e7ddad8308711b455795c1e189c1e012df5be274550207eeb15fa5f88acf4",
+   "bars": "239f9d561bc79be808929ce9dac18fa35a4cea1858d8a78713c629374e9f65d8"
+  },
+  {
+   "id": "us-unemployment",
+   "by": "chrome",
+   "runtime": "Chrome/159.0.0.0",
+   "receiptHash": "5a01d836cc3b4c81f50c68e5e56279a34723e8888b9df5d32c2dacbaeebf6901",
+   "bars": "beae6f02b584188f000c1ad93239a616bb66a5f98e2d6774e31f3461cedff949"
+  },
+  {
+   "id": "us-unemployment",
+   "by": "second",
+   "runtime": "node v25.7.0",
+   "receiptHash": "5a01d836cc3b4c81f50c68e5e56279a34723e8888b9df5d32c2dacbaeebf6901",
+   "bars": "beae6f02b584188f000c1ad93239a616bb66a5f98e2d6774e31f3461cedff949"
+  },
+  {
+   "id": "us10y",
+   "by": "chrome",
+   "runtime": "Chrome/159.0.0.0",
+   "receiptHash": "e0773aeeb62e97068241076378f2bd8202edc9bc26ac6b0d7c3b71feaebf2820",
+   "bars": "601fbc042d6291c5194457c35cdb513b189a211749b547820b96d9fe38ee452c"
+  },
+  {
+   "id": "us10y",
+   "by": "second",
+   "runtime": "node v25.7.0",
+   "receiptHash": "e0773aeeb62e97068241076378f2bd8202edc9bc26ac6b0d7c3b71feaebf2820",
+   "bars": "601fbc042d6291c5194457c35cdb513b189a211749b547820b96d9fe38ee452c"
+  },
+  {
+   "id": "usdjpy",
+   "by": "chrome",
+   "runtime": "Chrome/159.0.0.0",
+   "receiptHash": "724c5ecacf56e998e1c54aa67d14537ff192133475d82ef324240c230abebf3a",
+   "bars": "53906f174b70cbbfaa19f33ed6a906f6556fd185d13658094d5a317c73a230bb"
+  },
+  {
+   "id": "usdjpy",
+   "by": "second",
+   "runtime": "node v25.7.0",
+   "receiptHash": "724c5ecacf56e998e1c54aa67d14537ff192133475d82ef324240c230abebf3a",
+   "bars": "53906f174b70cbbfaa19f33ed6a906f6556fd185d13658094d5a317c73a230bb"
+  },
+  {
+   "id": "wells-deposits",
+   "by": "chrome",
+   "runtime": "Chrome/159.0.0.0",
+   "receiptHash": "22552a55adf0d169cc3354a1714901a8d633c6283f72d3511f19be75251dcc66",
+   "bars": "a8b439ea04fd1c9bbc8e804a4a4ccaaf8880523e4f58e5595f97693deb492523"
+  },
+  {
+   "id": "wells-deposits",
+   "by": "second",
+   "runtime": "node v25.7.0",
+   "receiptHash": "22552a55adf0d169cc3354a1714901a8d633c6283f72d3511f19be75251dcc66",
+   "bars": "a8b439ea04fd1c9bbc8e804a4a4ccaaf8880523e4f58e5595f97693deb492523"
+  },
+  {
+   "id": "wti",
+   "by": "chrome",
+   "runtime": "Chrome/159.0.0.0",
+   "receiptHash": "7c9d5d923e8ea170fea575decf4df967a77ba8907fe0d549e6a4491452212b61",
+   "bars": "bc3f854f9020cff28b89fec2ebacfba93340878c370e4db808a15a0452062dbf"
+  },
+  {
+   "id": "wti",
+   "by": "second",
+   "runtime": "node v25.7.0",
+   "receiptHash": "7c9d5d923e8ea170fea575decf4df967a77ba8907fe0d549e6a4491452212b61",
+   "bars": "bc3f854f9020cff28b89fec2ebacfba93340878c370e4db808a15a0452062dbf"
+  }
+ ],
+ "gate": {
+  "pairs": 36573,
+  "silent": 17544,
+  "heard": 19029,
+  "mismatches": 0,
+  "space": {
+   "pairs": 972,
+   "mismatches": 0,
+   "silent": 489
+  }
+ },
+ "repeat": {
+  "of": 24,
+  "same": 24,
+  "bars": 24376
+ },
+ "contradiction": {
+  "of": 73128,
+  "refused": 73128
+ },
+ "digits": {
+  "of": 88112,
+  "rejected": 88110
+ },
+ "short": {
+  "of": 1524,
+  "refused": 1524,
+  "answered": 12
+ }
+}

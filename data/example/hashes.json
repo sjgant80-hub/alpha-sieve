@@ -1,0 +1,27 @@
+{
+ "file": "data/series/gb-power.csv",
+ "signer": "55a2682320ab317b",
+ "rungs": {
+  "laptop": {
+   "receiptHash": "98b55640b94cf251e00364f89c765327832ee887ad4a05f7728fbd570d05d573",
+   "moves": 2048,
+   "draws": 1999,
+   "alive": 2,
+   "sigma": 1.2
+  },
+  "phone": {
+   "receiptHash": "2e14251c81188307610f8c119641243c84eef22786a7fc52147f3a134c015b9e",
+   "moves": 1024,
+   "draws": 999,
+   "alive": 1,
+   "sigma": 0.8
+  },
+  "node": {
+   "receiptHash": "a5496d97a05458f0e78b061d9a1e3e8137a20583f26b78b83e1fb52381ac1233",
+   "moves": 512,
+   "draws": 499,
+   "alive": 0,
+   "sigma": 0.3
+  }
+ }
+}

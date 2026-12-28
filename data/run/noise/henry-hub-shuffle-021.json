@@ -1,0 +1,56 @@
+{
+ "id": "henry-hub",
+ "kind": "shuffle",
+ "found": [
+  {
+   "b": 21,
+   "tried": 4,
+   "alive": 0
+  },
+  {
+   "b": 22,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 23,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 24,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 25,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 26,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 27,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 28,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 29,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 30,
+   "tried": 5,
+   "alive": 0
+  }
+ ]
+}

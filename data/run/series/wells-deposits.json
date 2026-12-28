@@ -1,0 +1,182 @@
+{
+ "id": "wells-deposits",
+ "unit": "quarter",
+ "moves": 84,
+ "windows": {
+  "moves": 84,
+  "segments": 4,
+  "validation": [
+   "1984-12-31",
+   "2005-09-30"
+  ],
+  "test": [
+   "2005-12-31",
+   "2026-09-30"
+  ]
+ },
+ "dial": {
+  "sigma": 0.3,
+  "rows": [
+   {
+    "sigma": 0.3,
+    "auc": 0.489583,
+    "leak": 5.6939,
+    "periods": 6
+   },
+   {
+    "sigma": 0.45,
+    "auc": 0.4625,
+    "leak": 4.43336,
+    "periods": 6
+   },
+   {
+    "sigma": 0.6,
+    "auc": 0.455208,
+    "leak": 3.81514,
+    "periods": 6
+   },
+   {
+    "sigma": 0.8,
+    "auc": 0.4625,
+    "leak": 7.06758,
+    "periods": 6
+   },
+   {
+    "sigma": 1.2,
+    "auc": 0.471875,
+    "leak": 7.36552,
+    "periods": 6
+   }
+  ]
+ },
+ "arms": {
+  "instrument": {
+   "sigma": 0.3,
+   "tried": 3,
+   "alive": 0,
+   "foretold": 0,
+   "arrived": null,
+   "periods": []
+  },
+  "wrong": {
+   "sigma": 1.2,
+   "tried": 3,
+   "alive": 0,
+   "foretold": 0,
+   "arrived": null,
+   "periods": []
+  },
+  "searched": {
+   "sigma": 0.3,
+   "tried": 3,
+   "alive": 0,
+   "foretold": 0,
+   "arrived": null,
+   "periods": []
+  },
+  "blind": {
+   "sigma": 0.3,
+   "tried": 3,
+   "alive": 0,
+   "foretold": 0,
+   "arrived": null,
+   "periods": []
+  }
+ },
+ "peaks": [
+  {
+   "period": 3.20135,
+   "early": 1.87027,
+   "later": 0.636329,
+   "carried": 0.229026,
+   "phase": 0.622,
+   "iaaft": 0.609,
+   "block": 0.6985,
+   "alive": false
+  },
+  {
+   "period": 10.1961,
+   "early": 1.40063,
+   "later": 1.41029,
+   "carried": 0.280168,
+   "phase": 0.566,
+   "iaaft": 0.567,
+   "block": 0.6565,
+   "alive": false
+  },
+  {
+   "period": 2.81712,
+   "early": 1.23522,
+   "later": 2.92195,
+   "carried": -0.615339,
+   "phase": 0.983,
+   "iaaft": 0.972,
+   "block": 0.9895,
+   "alive": false
+  }
+ ],
+ "rigid": {
+  "chosen": {
+   "W": 3,
+   "gamma": 1
+  },
+  "target": 0.5245523776168044,
+  "test": {
+   "ks": 0.13432916740131517,
+   "nv": [
+    0.41665555555555495,
+    0.896655555555556,
+    1.5066666666666688
+   ],
+   "minPeakOverBg": 0.23324917709658693,
+   "auc": 0.49852507374631266
+  },
+  "unpinned": {
+   "ks": 0.27095157216199633,
+   "nv": [
+    2.945555555555549,
+    27.026488888888963,
+    128.46643333333338
+   ],
+   "minPeakOverBg": 0.6489002809894481,
+   "auc": 0.7256637168141593
+  },
+  "verdicts": {
+   "rigid": "RED",
+   "gueKept": "RED",
+   "peaksKept": "RED",
+   "extrapolationKept": "RED",
+   "improvedRigidity": true,
+   "numberVarianceAt20": 1.5066666666666688,
+   "gueNumberVarianceAt20": 0.5245523776168044,
+   "overall": "RED"
+  },
+  "overall": "RED"
+ },
+ "counts": {
+  "RISING": 0,
+  "FALLING": 0,
+  "OPEN": 0,
+  "NO READ": 84
+ },
+ "last": "NO READ",
+ "gate": {
+  "bars": 84,
+  "pairs": 252,
+  "silent": 168,
+  "heard": 84,
+  "mismatches": 0
+ },
+ "contradiction": {
+  "of": 504,
+  "refused": 504
+ },
+ "short": {
+  "of": 127,
+  "refused": 127,
+  "answered": 1
+ },
+ "receiptHash": "22552a55adf0d169cc3354a1714901a8d633c6283f72d3511f19be75251dcc66",
+ "bars": "a8b439ea04fd1c9bbc8e804a4a4ccaaf8880523e4f58e5595f97693deb492523",
+ "seconds": 9
+}

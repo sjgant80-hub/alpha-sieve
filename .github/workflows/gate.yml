@@ -16,11 +16,40 @@ jobs:
         run: node --test test/*.test.mjs
       - name: nothing sealed has changed
         run: node scripts/seal.mjs --check
+      - name: every borrowed organ is byte for byte the commit it names
+        run: node scripts/vendor.mjs --check
+      - name: the page, its offline worker and the verifier are the build of their sources
+        run: node scripts/make-page.mjs --check
       - name: the committed gate record lists every gated file, each CLEAN
         run: node scripts/gates.mjs --record
+      - name: the digits the sealed run let through are refused now
+        run: node scripts/after.mjs --check
       - name: the gated files, for the mutation gate below
         id: list
         run: echo "files=$(node scripts/gates.mjs --list)" >> "$GITHUB_OUTPUT"
+  chrome:
+    # the page as a stranger uses it, with Chrome's own log of the network kept: one request by the page, a worker or the
+    # offline worker to anywhere but its own address fails the build, and so does any step of the walk.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        as: ['', '--phone']
+    name: Chrome, network recorded ${{ matrix.as }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: walk the page and read the network log
+        run: node scripts/check-page.mjs ${{ matrix.as }} --out walk.json
+        env: { KC_CHROME_ARGS: '--no-sandbox --enable-unsafe-swiftshader' }
+      - name: a returning visitor is on one release at a time, with the network on, slow and off
+        if: matrix.as == ''
+        run: node scripts/check-release.mjs
+        env: { KC_CHROME_ARGS: '--no-sandbox --enable-unsafe-swiftshader' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "walk${{ matrix.as }}", path: walk.json }
   mutation:
     needs: gate
     runs-on: ubuntu-latest

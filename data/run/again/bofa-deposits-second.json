@@ -1,0 +1,7 @@
+{
+ "id": "bofa-deposits",
+ "by": "second",
+ "runtime": "node v25.7.0",
+ "receiptHash": "4c8b9462f0d95ac95f8da6d6356a44461a0599ba7c40dff44c7dba2cda8c0fc0",
+ "bars": "270af9e9f3abd9c5bafa65ef61c87d20f7e4e95968ed08d79154369b26e0281e"
+}

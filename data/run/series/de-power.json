@@ -1,0 +1,266 @@
+{
+ "id": "de-power",
+ "unit": "hour",
+ "moves": 2048,
+ "windows": {
+  "moves": 2048,
+  "segments": 8,
+  "validation": [
+   "2026-07-12T07:00:00Z",
+   "2026-10-05T14:00:00Z"
+  ],
+  "test": [
+   "2026-10-05T15:00:00Z",
+   "2026-12-29T22:00:00Z"
+  ]
+ },
+ "dial": {
+  "sigma": 0.8,
+  "rows": [
+   {
+    "sigma": 0.3,
+    "auc": 0.597917,
+    "leak": 174.134,
+    "periods": 10
+   },
+   {
+    "sigma": 0.45,
+    "auc": 0.66875,
+    "leak": 222.408,
+    "periods": 12
+   },
+   {
+    "sigma": 0.6,
+    "auc": 0.664583,
+    "leak": 204.649,
+    "periods": 13
+   },
+   {
+    "sigma": 0.8,
+    "auc": 0.673958,
+    "leak": 207.567,
+    "periods": 18
+   },
+   {
+    "sigma": 1.2,
+    "auc": 0.660417,
+    "leak": 224.736,
+    "periods": 18
+   }
+  ]
+ },
+ "arms": {
+  "instrument": {
+   "sigma": 0.8,
+   "tried": 11,
+   "alive": 1,
+   "foretold": 0.1709518851484685,
+   "arrived": 0.5887384354336597,
+   "periods": [
+    11.997547801228134
+   ]
+  },
+  "wrong": {
+   "sigma": 0.3,
+   "tried": 11,
+   "alive": 1,
+   "foretold": 0.11283259049148382,
+   "arrived": 3.3386972462235924,
+   "periods": [
+    7.9958805177893275
+   ]
+  },
+  "searched": {
+   "sigma": 0.8,
+   "tried": 9,
+   "alive": 0,
+   "foretold": 0,
+   "arrived": null,
+   "periods": []
+  },
+  "blind": {
+   "sigma": 0.8,
+   "tried": 11,
+   "alive": 0,
+   "foretold": 0,
+   "arrived": null,
+   "periods": []
+  }
+ },
+ "peaks": [
+  {
+   "period": 11.9975,
+   "early": 1002.56,
+   "later": 250.441,
+   "carried": 227.069,
+   "phase": 0.0005,
+   "iaaft": 0.0005,
+   "block": 0.0035,
+   "alive": true
+  },
+  {
+   "period": 23.9802,
+   "early": 426.039,
+   "later": 40.201,
+   "carried": 0.307144,
+   "phase": 0.9965,
+   "iaaft": 0.994,
+   "block": 0.9955,
+   "alive": false
+  },
+  {
+   "period": 5.9989,
+   "early": 119.645,
+   "later": 18.7905,
+   "carried": -0.271365,
+   "phase": 1,
+   "iaaft": 0.9995,
+   "block": 1,
+   "alive": false
+  },
+  {
+   "period": 3.99979,
+   "early": 25.131,
+   "later": 7.44317,
+   "carried": -3.46885,
+   "phase": 1,
+   "iaaft": 1,
+   "block": 1,
+   "alive": false
+  },
+  {
+   "period": 7.98816,
+   "early": 24.6598,
+   "later": 110.386,
+   "carried": 3.374,
+   "phase": 0.9885,
+   "iaaft": 0.9855,
+   "block": 0.98,
+   "alive": false
+  },
+  {
+   "period": 2.39875,
+   "early": 17.2409,
+   "later": 6.3712,
+   "carried": 3.11446,
+   "phase": 0.3155,
+   "iaaft": 0.3985,
+   "block": 0.613,
+   "alive": false
+  },
+  {
+   "period": 2.66671,
+   "early": 16.4601,
+   "later": 3.51228,
+   "carried": -0.284319,
+   "phase": 1,
+   "iaaft": 1,
+   "block": 1,
+   "alive": false
+  },
+  {
+   "period": 2.18142,
+   "early": 13.769,
+   "later": 5.51083,
+   "carried": 1.1304,
+   "phase": 0.8995,
+   "iaaft": 0.909,
+   "block": 0.95,
+   "alive": false
+  },
+  {
+   "period": 2.98814,
+   "early": 10.7543,
+   "later": 0.870868,
+   "carried": 0.865419,
+   "phase": 0.9225,
+   "iaaft": 0.943,
+   "block": 0.938,
+   "alive": false
+  },
+  {
+   "period": 83.9134,
+   "early": 10.8083,
+   "later": 5.58747,
+   "carried": 5.51165,
+   "phase": 0.0685,
+   "iaaft": 0.1085,
+   "block": 0.195,
+   "alive": false
+  },
+  {
+   "period": 11.188,
+   "early": 10.444,
+   "later": 5.18857,
+   "carried": -0.0191928,
+   "phase": 0.9995,
+   "iaaft": 0.999,
+   "block": 1,
+   "alive": false
+  }
+ ],
+ "rigid": {
+  "chosen": {
+   "W": 3,
+   "gamma": 1
+  },
+  "target": 0.5245523776168044,
+  "test": {
+   "ks": 0.12917127733361689,
+   "nv": [
+    0.5361222222222224,
+    0.9993222222222248,
+    1.1798222222222206
+   ],
+   "minPeakOverBg": 0.7685273720535954,
+   "auc": 0.40503432494279173
+  },
+  "unpinned": {
+   "ks": 0.31913888131869844,
+   "nv": [
+    1.5974555555555554,
+    23.88595555555551,
+    171.59328888888902
+   ],
+   "minPeakOverBg": 82.92974534630736,
+   "auc": 0.9996730957829356
+  },
+  "verdicts": {
+   "rigid": "RED",
+   "gueKept": "RED",
+   "peaksKept": "RED",
+   "extrapolationKept": "RED",
+   "improvedRigidity": true,
+   "numberVarianceAt20": 1.1798222222222206,
+   "gueNumberVarianceAt20": 0.5245523776168044,
+   "overall": "RED"
+  },
+  "overall": "RED"
+ },
+ "counts": {
+  "RISING": 738,
+  "FALLING": 326,
+  "OPEN": 276,
+  "NO READ": 708
+ },
+ "last": "RISING",
+ "gate": {
+  "bars": 2048,
+  "pairs": 6144,
+  "silent": 949,
+  "heard": 5195,
+  "mismatches": 0
+ },
+ "contradiction": {
+  "of": 12288,
+  "refused": 12288
+ },
+ "short": {
+  "of": 127,
+  "refused": 127,
+  "answered": 1
+ },
+ "receiptHash": "9ffc0192463164b9fa0e58ec0133bcfd9eedea9c18ab454e0d7a8948d7c2091b",
+ "bars": "f211bd7d3d10ac6cba154eee27d093de2d6ba0824e3b82f6dbcdd0d41fc89f9a",
+ "seconds": 143
+}

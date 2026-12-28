@@ -1,0 +1,228 @@
+{
+ "id": "us-housing-starts",
+ "unit": "month",
+ "moves": 400,
+ "windows": {
+  "moves": 400,
+  "segments": 8,
+  "validation": [
+   "1960-04-01",
+   "1993-07-01"
+  ],
+  "test": [
+   "1993-08-01",
+   "2026-11-01"
+  ]
+ },
+ "dial": {
+  "sigma": 0.6,
+  "rows": [
+   {
+    "sigma": 0.3,
+    "auc": 0.620833,
+    "leak": 245.877,
+    "periods": 8
+   },
+   {
+    "sigma": 0.45,
+    "auc": 0.61875,
+    "leak": 143.163,
+    "periods": 9
+   },
+   {
+    "sigma": 0.6,
+    "auc": 0.641667,
+    "leak": 107.127,
+    "periods": 10
+   },
+   {
+    "sigma": 0.8,
+    "auc": 0.627083,
+    "leak": 79.0192,
+    "periods": 10
+   },
+   {
+    "sigma": 1.2,
+    "auc": 0.620833,
+    "leak": 73.856,
+    "periods": 10
+   }
+  ]
+ },
+ "arms": {
+  "instrument": {
+   "sigma": 0.6,
+   "tried": 7,
+   "alive": 2,
+   "foretold": 0.3681917313548363,
+   "arrived": 0.57314257070518,
+   "periods": [
+    12.008011998529872,
+    5.997638651799266
+   ]
+  },
+  "wrong": {
+   "sigma": 0.3,
+   "tried": 6,
+   "alive": 0,
+   "foretold": 0,
+   "arrived": null,
+   "periods": []
+  },
+  "searched": {
+   "sigma": 0.6,
+   "tried": 7,
+   "alive": 2,
+   "foretold": 0.32160048173317707,
+   "arrived": 0.5395323252938118,
+   "periods": [
+    12.023306456359245,
+    5.993897191143102
+   ]
+  },
+  "blind": {
+   "sigma": 0.6,
+   "tried": 7,
+   "alive": 0,
+   "foretold": 0,
+   "arrived": null,
+   "periods": []
+  }
+ },
+ "peaks": [
+  {
+   "period": 12.008,
+   "early": 409.409,
+   "later": 195.193,
+   "carried": 190.579,
+   "phase": 0.0005,
+   "iaaft": 0.0005,
+   "block": 0.0005,
+   "alive": true
+  },
+  {
+   "period": 5.99764,
+   "early": 279.697,
+   "later": 62.9061,
+   "carried": 62.901,
+   "phase": 0.0005,
+   "iaaft": 0.0005,
+   "block": 0.001,
+   "alive": true
+  },
+  {
+   "period": 2.39959,
+   "early": 32.1869,
+   "later": 4.51045,
+   "carried": 4.49986,
+   "phase": 0.0245,
+   "iaaft": 0.024,
+   "block": 0.1025,
+   "alive": false
+  },
+  {
+   "period": 3.98884,
+   "early": 28.5202,
+   "later": 5.13444,
+   "carried": 1.37119,
+   "phase": 0.583,
+   "iaaft": 0.583,
+   "block": 0.589,
+   "alive": false
+  },
+  {
+   "period": 2.86829,
+   "early": 12.1207,
+   "later": 1.07846,
+   "carried": 0.194955,
+   "phase": 0.9165,
+   "iaaft": 0.9075,
+   "block": 0.924,
+   "alive": false
+  },
+  {
+   "period": 2.9982,
+   "early": 9.46741,
+   "later": 6.3743,
+   "carried": 6.28612,
+   "phase": 0.0015,
+   "iaaft": 0.0005,
+   "block": 0.0215,
+   "alive": false
+  },
+  {
+   "period": 2.18696,
+   "early": 8.73934,
+   "later": 1.74046,
+   "carried": 0.0731587,
+   "phase": 0.9705,
+   "iaaft": 0.963,
+   "block": 0.965,
+   "alive": false
+  }
+ ],
+ "rigid": {
+  "chosen": {
+   "W": 3,
+   "gamma": 1
+  },
+  "target": 0.5245523776168044,
+  "test": {
+   "ks": 0.12623666774713327,
+   "nv": [
+    0.451155555555553,
+    0.8633222222222233,
+    0.7984000000000012
+   ],
+   "minPeakOverBg": 0.21783088457310756,
+   "auc": 0.28534923339011925
+  },
+  "unpinned": {
+   "ks": 0.18372571423245798,
+   "nv": [
+    0.6097222222222201,
+    3.309099999999999,
+    11.336655555555545
+   ],
+   "minPeakOverBg": 6.524914104557872,
+   "auc": 0.9838160136286201
+  },
+  "verdicts": {
+   "rigid": "HOLDS",
+   "gueKept": "RED",
+   "peaksKept": "RED",
+   "extrapolationKept": "RED",
+   "improvedRigidity": true,
+   "numberVarianceAt20": 0.7984000000000012,
+   "gueNumberVarianceAt20": 0.5245523776168044,
+   "overall": "PARTIAL"
+  },
+  "overall": "PARTIAL"
+ },
+ "counts": {
+  "RISING": 178,
+  "FALLING": 90,
+  "OPEN": 36,
+  "NO READ": 96
+ },
+ "last": "FALLING",
+ "gate": {
+  "bars": 400,
+  "pairs": 1200,
+  "silent": 113,
+  "heard": 1087,
+  "mismatches": 0
+ },
+ "contradiction": {
+  "of": 2400,
+  "refused": 2400
+ },
+ "short": {
+  "of": 127,
+  "refused": 127,
+  "answered": 1
+ },
+ "receiptHash": "506e7ddad8308711b455795c1e189c1e012df5be274550207eeb15fa5f88acf4",
+ "bars": "239f9d561bc79be808929ce9dac18fa35a4cea1858d8a78713c629374e9f65d8",
+ "seconds": 37
+}

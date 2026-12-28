@@ -1,0 +1,211 @@
+{
+ "id": "us-housing-starts",
+ "kind": "shuffle",
+ "found": [
+  {
+   "b": 0,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 1,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 2,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 3,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 4,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 5,
+   "tried": 4,
+   "alive": 0
+  },
+  {
+   "b": 6,
+   "tried": 4,
+   "alive": 0
+  },
+  {
+   "b": 7,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 8,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 9,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 10,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 11,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 12,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 13,
+   "tried": 4,
+   "alive": 0
+  },
+  {
+   "b": 14,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 15,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 16,
+   "tried": 4,
+   "alive": 0
+  },
+  {
+   "b": 17,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 18,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 19,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 20,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 21,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 22,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 23,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 24,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 25,
+   "tried": 4,
+   "alive": 0
+  },
+  {
+   "b": 26,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 27,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 28,
+   "tried": 5,
+   "alive": 0
+  },
+  {
+   "b": 29,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 30,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 31,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 32,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 33,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 34,
+   "tried": 6,
+   "alive": 0
+  },
+  {
+   "b": 35,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 36,
+   "tried": 5,
+   "alive": 0
+  },
+  {
+   "b": 37,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 38,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 39,
+   "tried": 3,
+   "alive": 0
+  },
+  {
+   "b": 40,
+   "tried": 3,
+   "alive": 0
+  }
+ ]
+}

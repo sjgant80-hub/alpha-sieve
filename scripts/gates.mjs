@@ -15,10 +15,12 @@ export const GATED = [
   ...['instrument', 'receipt'].map((n) => [`src/${n}.mjs`, ['test/instrument.test.mjs']]),
   ['src/rulings.mjs', ['test/rulings.test.mjs']],
   ...['drop', 'ladder', 'cost'].map((n) => [`src/${n}.mjs`, ['test/desk.test.mjs']]),
+  ['src/strict.mjs', ['test/strict.test.mjs']],
   ['src/export.mjs', ['test/export.test.mjs']],
   ['genome/cell.mjs', ['test/genome.test.mjs']],
 ];
 export const NOTHING_TO_MUTATE = {
+  'page/**, scripts/**': 'they draw, print, build and run, and decide nothing a reading rests on; the walkthrough in Chrome presses every control, and test/page, test/paper and test/verify hold what they make to the record',
   'src/rules.mjs, src/round.mjs': 'a frozen table of numbers and one rounding call: nothing in them is a decision; the tests pin both',
   'genome/io.mjs, judge.mjs, lane.mjs, health.mjs, tombstone.mjs': "the estate genome's hook template, byte for byte; gated in estate-genome",
   'vendor/house/**': 'the house kit and its ship gate, byte for byte; gated in house-standard',

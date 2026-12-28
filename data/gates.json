@@ -1,0 +1,177 @@
+{
+ "witness": "v0.6",
+ "total": 418,
+ "killed": 418,
+ "clean": true,
+ "files": {
+  "src/calm.mjs": {
+   "total": 4,
+   "killed": 4,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/moves.mjs": {
+   "total": 7,
+   "killed": 7,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/clock.mjs": {
+   "total": 4,
+   "killed": 4,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/wall.mjs": {
+   "total": 3,
+   "killed": 3,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/fourier.mjs": {
+   "total": 12,
+   "killed": 12,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/nulls.mjs": {
+   "total": 27,
+   "killed": 27,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/spectrum.mjs": {
+   "total": 17,
+   "killed": 17,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/carry.mjs": {
+   "total": 6,
+   "killed": 6,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/trial.mjs": {
+   "total": 5,
+   "killed": 5,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/dial.mjs": {
+   "total": 2,
+   "killed": 2,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/control.mjs": {
+   "total": 4,
+   "killed": 4,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/rigid.mjs": {
+   "total": 5,
+   "killed": 5,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/gate.mjs": {
+   "total": 3,
+   "killed": 3,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/readers.mjs": {
+   "total": 15,
+   "killed": 15,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/when.mjs": {
+   "total": 25,
+   "killed": 25,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/table.mjs": {
+   "total": 33,
+   "killed": 33,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/series.mjs": {
+   "total": 57,
+   "killed": 57,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/filing.mjs": {
+   "total": 22,
+   "killed": 22,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/instrument.mjs": {
+   "total": 9,
+   "killed": 9,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/receipt.mjs": {
+   "total": 50,
+   "killed": 50,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/rulings.mjs": {
+   "total": 42,
+   "killed": 42,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/drop.mjs": {
+   "total": 28,
+   "killed": 28,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/ladder.mjs": {
+   "total": 5,
+   "killed": 5,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/cost.mjs": {
+   "total": 3,
+   "killed": 3,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/strict.mjs": {
+   "total": 6,
+   "killed": 6,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/export.mjs": {
+   "total": 12,
+   "killed": 12,
+   "ignored": 0,
+   "clean": true
+  },
+  "genome/cell.mjs": {
+   "total": 12,
+   "killed": 12,
+   "ignored": 0,
+   "clean": true
+  }
+ },
+ "nothingToMutate": {
+  "page/**, scripts/**": "they draw, print, build and run, and decide nothing a reading rests on; the walkthrough in Chrome presses every control, and test/page, test/paper and test/verify hold what they make to the record",
+  "src/rules.mjs, src/round.mjs": "a frozen table of numbers and one rounding call: nothing in them is a decision; the tests pin both",
+  "genome/io.mjs, judge.mjs, lane.mjs, health.mjs, tombstone.mjs": "the estate genome's hook template, byte for byte; gated in estate-genome",
+  "vendor/house/**": "the house kit and its ship gate, byte for byte; gated in house-standard",
+  "vendor/light/**": "LIGHT (pinned by SHA-256 in vendor/light/SOURCE.json, held by test/light.test.mjs) and its store shim, byte for byte; the shim is mutation-gated in house-standard, the codec in konomi-tongue"
+ }
+}

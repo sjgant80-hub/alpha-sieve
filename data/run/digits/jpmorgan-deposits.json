@@ -1,0 +1,10 @@
+{
+ "id": "jpmorgan-deposits",
+ "digits": 72488,
+ "of": 72488,
+ "rejected": 72486,
+ "accepted": [
+  91698,
+  91699
+ ]
+}

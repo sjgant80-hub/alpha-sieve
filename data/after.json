@@ -1,0 +1,94 @@
+{
+ "what": "ruling 11's own digits, changed again after the run and given to the check the page uses now",
+ "of": 88112,
+ "rejected": 88112,
+ "strict": "befbaf4b4173897e41248bb67063420a586b1cc571e8817b1b6ebed8e58f921c",
+ "receipts": {
+  "bofa-deposits": "0cd34253744cc2d9dd6afc510155c5384ae3ea500a566a2195303966417b47bf",
+  "de-power": "b139b4aea2f90e81a4dfecea5786f38782e22f38ce5d537ca141ee0ea0d7916a",
+  "henry-hub": "a44737a8b73d07ec7de66f0abd732d6e1e895ed308d1e42c3c5c60e9df224ae0",
+  "jpmorgan-deposits": "747f983b263fff91cc6bf7365c76a0ed224b5e7d855fa16067ba093b61c45aa5",
+  "uk-retail": "01d33873e261861064a379b23fcd16f8846b541a1bde28a0da29fb34c0e0f05a",
+  "us-cpi": "ad0323331facabe7cfe293e4e5654452dcc243047d102dcbde00735c211e8137",
+  "us-housing-starts": "bfa9ad802594cbcea8054b14dde95dd9be1d6410bd802264fd132d0704df4ba4",
+  "us-unemployment": "a6ad4d912687004321844328f008b2dc778406254a44d62a8fde1fbc21a970ef",
+  "us10y": "3d7886e06d9abfa8c5330fb1d2eeab23c763fb0458d6f4f19d1d57f260a63086",
+  "usdjpy": "8fd841280f6f286c754c8da617083f2d712469359500a5accfab8201066e08bb",
+  "wells-deposits": "884c63b2a118675b4729a7f9ee924412da8243de6ef3e645ed8edb05ad0a64a0",
+  "wti": "08734fad598d46c0ebf109765148c9c1884a960daa479b22f49e94d2d6984fbb"
+ },
+ "series": [
+  {
+   "id": "bofa-deposits",
+   "of": 1451,
+   "rejected": 1451,
+   "accepted": []
+  },
+  {
+   "id": "de-power",
+   "of": 1336,
+   "rejected": 1336,
+   "accepted": []
+  },
+  {
+   "id": "henry-hub",
+   "of": 1459,
+   "rejected": 1459,
+   "accepted": []
+  },
+  {
+   "id": "jpmorgan-deposits",
+   "of": 72488,
+   "rejected": 72488,
+   "accepted": []
+  },
+  {
+   "id": "uk-retail",
+   "of": 1374,
+   "rejected": 1374,
+   "accepted": []
+  },
+  {
+   "id": "us-cpi",
+   "of": 1457,
+   "rejected": 1457,
+   "accepted": []
+  },
+  {
+   "id": "us-housing-starts",
+   "of": 1366,
+   "rejected": 1366,
+   "accepted": []
+  },
+  {
+   "id": "us-unemployment",
+   "of": 1345,
+   "rejected": 1345,
+   "accepted": []
+  },
+  {
+   "id": "us10y",
+   "of": 1459,
+   "rejected": 1459,
+   "accepted": []
+  },
+  {
+   "id": "usdjpy",
+   "of": 1463,
+   "rejected": 1463,
+   "accepted": []
+  },
+  {
+   "id": "wells-deposits",
+   "of": 1454,
+   "rejected": 1454,
+   "accepted": []
+  },
+  {
+   "id": "wti",
+   "of": 1460,
+   "rejected": 1460,
+   "accepted": []
+  }
+ ]
+}

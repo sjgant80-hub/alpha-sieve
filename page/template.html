@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="/*CSP*/">
+<title>Alpha Sieve: the instrument that says “I can't tell”, and proves why</title>
+<meta name="description" content="Drop in prices, ticks, a macro series or a company filing. It finds the cycles in one window, tries them in a later one, and says NO READ when its readers cancel out. Everything runs in your browser.">
+<meta name="theme-color" content="#02070c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+/*CSS*/
+</style>
+<script type="importmap">/*MAP*/</script>
+<!--@preload-->
+<meta name="build" content="<!--@build-->">
+</head>
+<body>
+<main>
+<section class="hero scope blank" id="instrument" aria-label="The instrument">
+<div class="in">
+  <header class="top">
+    <a class="mark" href="#instrument"><i></i>Alpha Sieve</a>
+    <span class="lamp-chip" id="net">counting what leaves</span><span class="lamp-chip" id="off">not yet offline</span>
+    <nav aria-label="On this page"><a href="#start">Start here</a><a href="#run">The sealed run</a><a href="#how">How it works</a><a href="#desk">For a desk</a><a href="#failed">What failed</a></nav>
+  </header>
+  <div class="say">
+    <h1>The instrument that says <em>“I can’t tell”</em>, and proves why.</h1>
+    <p class="sub">Drop in prices, ticks, a macro series or a filing. It finds the cycles in one window, tries them in a <b>later</b> one against thousands of scrambled copies, and when two of its readers cancel it says <b>NO READ</b>.</p>
+  </div>
+  <div class="glass">
+    <div class="deck">
+      <div class="group">
+        <button class="key-btn go" id="open" type="button"><span class="wide">Drop or choose your file</span><span class="slim">Choose your file</span></button><input type="file" id="file" tabindex="-1" aria-label="Your file: CSV, ticks, Excel, Word, PDF, a receipt or a replay" accept=".csv,.tsv,.txt,.xlsx,.docx,.pdf,.htm,.html,.json,.sieve">
+        <select id="example" aria-label="Use a worked example"><option value="">Or use a worked example</option><!--@examples--></select>
+        <button class="key-btn" id="noise" type="button" disabled title="Shuffle this series and read it again: nothing should live">Feed it noise</button>
+      </div>
+      <div class="group right" role="group" aria-label="Save">
+        <button class="key-btn" id="save-receipt" type="button" disabled>Signed receipt</button><button class="key-btn" id="save-replay" type="button" disabled>Replay</button><button class="key-btn" id="save-png" type="button" disabled>PNG</button><button class="key-btn" id="save-csv" type="button" disabled>CSV</button><a class="key-btn" id="save-verify" href="verify.mjs" download>verify.mjs</a>
+      </div>
+    </div>
+    <div class="tell" id="tell" role="status">This reading shipped with the page</div>
+    <div class="pick" id="pick"><label for="column">Column</label><select id="column"></select><label for="taken">Moves</label><select id="taken"><option value="auto">chosen from the numbers</option><option value="log">log returns</option><option value="diff">differences</option><option value="asis">already moves</option></select><span id="picked"></span></div>
+    <div class="board">
+      <div class="sky">
+        <div class="pane see">
+          <div class="capt"><h2 id="title"><!--@title--></h2><span id="from"><!--@from--></span></div>
+          <div class="hold" data-empty=""><canvas id="spectrum" tabindex="0" role="img" aria-label="The spectrum: height above background at every period, in the earlier and the later window, with every cycle's trial. Arrow keys step through the cycles."></canvas></div>
+          <div class="lines" id="lines"></div>
+          <div class="read" id="peak"></div>
+        </div>
+        <div class="pane time"><canvas id="time" tabindex="0" role="img" aria-label="The series through both windows with the wall between them, and the gate's verdict at every later bar. Arrow keys move along the bars."></canvas></div>
+      </div>
+      <aside class="side" aria-label="The gate">
+        <div class="pane lit"><div class="lamp"><canvas id="crystal" role="img" aria-label="The verdict lamp. Sixteen faces are the units the readers sit on, sixteen are where their products land: lit when a pair is heard, red when it cancels to zero."></canvas></div>
+        <div class="verdict" aria-live="polite"><p class="word" id="word"><!--@word--></p><p id="why"><!--@why--></p><div class="where" id="where"><!--@where--></div></div></div>
+        <div class="pane readers"><!--@readers--></div>
+        <div class="pane dial"><div class="dh"><b>The dial, σ</b><span id="dialsay"><!--@dialsay--></span></div><div class="stops"><!--@stops--></div></div>
+      </aside>
+    </div>
+    <div class="read" id="bar" style="padding-block:0"></div>
+  </div>
+</div>
+</section>
+<!--@below-->
+</main>
+<div class="drop-now" id="dropnow" aria-hidden="true">Let go. It is read here, on this machine.</div>
+<script type="application/json" id="first"><!--@first--></script>
+<script type="module">
+/*APP*/
+</script>
+</body>
+</html>

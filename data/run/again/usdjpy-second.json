@@ -1,0 +1,7 @@
+{
+ "id": "usdjpy",
+ "by": "second",
+ "runtime": "node v25.7.0",
+ "receiptHash": "724c5ecacf56e998e1c54aa67d14537ff192133475d82ef324240c230abebf3a",
+ "bars": "53906f174b70cbbfaa19f33ed6a906f6556fd185d13658094d5a317c73a230bb"
+}

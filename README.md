@@ -15,14 +15,37 @@ There is no order path: no broker, no keys, nothing that places, sizes or routes
 ## The sealed run
 
 `CLAIMS.md` was written, hashed into `SEAL.json` and pushed before any sealed series was read. It fixes twelve real
-series, the two windows, the dial's rule, 1,999 copies of each null, every bound, and thirteen rulings with a prediction
-for each. The record is `data/run.json`, and the page works every ruling out from it again.
+series, the two windows, the dial's rule, 1,999 copies of each null, every bound, and thirteen rulings, twelve of them
+with a prediction. The record is `data/run.json`, and the page works every ruling out from it again.
+
+<!-- rulings -->
+| | Ruling | Predicted | Count | Verdict |
+|---|---|---|---|---|
+| 1 | Cycles outlive copies with the same spectrum | MEASURED | 6 of 12 | **MEASURED** |
+| 2 | Cycles outlive copies with the same values too | MEASURED | 6 of 12 | **MEASURED** |
+| 3 | Cycles outlive real moves, reshuffled in blocks | MEASURED | 6 of 12 | **MEASURED** |
+| 4 | A shuffled series yields nothing | MET | 12 of 12 | **MET** |
+| 5 | A matched random walk yields nothing | MET | 12 of 12 | **MET** |
+| 6 | What the dial found earlier arrives later, at its size | MEASURED | 6 of 6 | **MEASURED** |
+| 7 | Against a low-discrepancy search with as many looks | none, as sealed | 4 of 6 | **WINS** |
+| 8 | It refuses if and only if the product is zero | MET | 36,573 of 36,573 | **MET** |
+| 9 | The same bar gives the same verdict and the same hash | MET | 24 of 24 | **MET** |
+| 10 | Two readers set against each other: always NO READ | MET | 73,128 of 73,128 | **MET** |
+| 11 | A receipt rejects one altered digit | MET | 88,110 of 88,112 | **NOT MET** |
+| 12 | The rigidity layer holds on market series | VOID | 0 of 12 | **VOID** |
+| 13 | It never answers a series too short for its window | MET | 1,524 of 1,524 | **MET** |
+<!-- /rulings -->
+
+What did not hold is on the page and in `paper/alpha-sieve-paper.pdf`, each with its cause and the fix the next round makes.
 
 ## Run it yourself
 
 ```
 node --test test/*.test.mjs                  # the tests
 node scripts/seal.mjs --check                # nothing sealed has moved
+node scripts/vendor.mjs --check              # every borrowed file is byte for byte the commit it names
+node scripts/check-page.mjs                  # the page walked in Chrome with the network recorded
+node verify.mjs receipt.json data.csv        # any receipt, checked offline and made again from its data
 node scripts/run.mjs series us-payrolls --rehearse out   # one reading, on a development series
 ```
 

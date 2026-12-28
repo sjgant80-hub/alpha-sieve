@@ -1,0 +1,100 @@
+// check-page.mjs — opens the built page in Chrome with every network request recorded, uses it as a stranger would, and
+// fails on the first thing that is wrong. CI runs it on every push; the same script walks the live address. The record is
+// Chrome's own network log, which sees every process: the page, its workers and the offline worker. Requests Chrome makes
+// for itself carry no page as their origin, and are counted apart.
+//   node scripts/check-page.mjs [https://… | nothing for this folder] [--phone] [--quick] [--out <file>]
+import { writeFileSync, mkdtempSync, mkdirSync, rmSync, readFileSync, readdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { openChrome, serve } from '../vendor/konomi-colony/scripts/chrome.mjs';
+import { excel, word, ACCOUNTS } from '../test/kit.mjs';
+
+const args = process.argv.slice(2), flag = (f) => args.includes(f), live = args.find((a) => /^https?:/.test(a)), phone = flag('--phone'), quick = flag('--quick'), out = args.includes('--out') ? args[args.indexOf('--out') + 1] : null;
+const server = live ? null : await serve(process.cwd()), at = live || `${server.url}/index.html`, origin = new URL(at).origin, home = mkdtempSync(join(tmpdir(), 'sieve-walk-')), log = [], net = join(home, 'net.json'), saves = join(home, 'saves');
+mkdirSync(saves);
+const size = phone ? { width: 390, height: 844, scale: 2, mobile: true, touch: true } : { width: 1440, height: 900, scale: 1 }, chrome = await openChrome({ args: ['--disable-gpu', `--log-net-log=${net}`], width: size.width, height: size.height });
+
+const step = (name, ok, more = '') => { log.push({ name, ok: Boolean(ok), more }); console.log(`${ok ? '  pass ' : '  FAIL '} ${name}${more ? `: ${more}` : ''}`); if (!ok) throw new Error(name); };
+const files = () => readdirSync(saves).filter((f) => !f.endsWith('.crdownload')), t0 = Date.now(), since = () => ((Date.now() - t0) / 1000).toFixed(0);
+
+/** requests(log) → every request the page, its workers or its offline worker started, from Chrome's own log of the network */
+function requests(text) {
+  const from = text.indexOf('"logEventTypes":') + 16, start = JSON.parse(text.slice(from, text.indexOf('}', from) + 1)).URL_REQUEST_START_JOB, all = new Map();
+  for (const line of text.split('\n')) { if (!line.includes('"initiator"')) continue; let e; try { e = JSON.parse(line.trim().replace(/,$/, '')); } catch { continue; } if (e.type === start && e.params && e.params.url) all.set(e.source.id, [e.params.initiator, e.params.url]); }
+  const mine = [...all.values()].filter(([by, url]) => by === origin || new URL(url).origin === origin);
+  return { own: mine.length, away: mine.map(([, url]) => url).filter((url) => new URL(url).origin !== origin), chromes: all.size - mine.length };
+}
+
+let page = null;
+const quit = async () => { if (page) { const p = page; page = null; await p.sleep(400); await p.send('Browser.close').catch(() => {}); await new Promise((r) => setTimeout(r, 2500)); } };   // asked, not killed, so that the network log is whole
+try {
+  const p = page = await chrome.page('about:blank', size);
+  await p.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: saves }).catch(() => p.send('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: saves }));
+  await p.send('Page.navigate', { url: at });
+  const drawn = async () => { const from = Date.now(); while (Date.now() - from < 30000) { if (await p.eval("(document.getElementById('spectrum') || {}).width > 300 && Boolean(globalThis.__sieve)").catch(() => false)) return ((Date.now() - from) / 1000).toFixed(1); await p.sleep(50); } return null; };
+  const say = () => p.eval("document.getElementById('tell').innerText"), until = async (re, ms, name) => { const from = Date.now(); let s = ''; while (Date.now() - from < ms) { s = await say(); if (re.test(s)) return s; await p.sleep(200); } throw new Error(`${name}: after ${ms / 1000} s the page still says “${s}”`); };
+  const hush = "document.getElementById('tell').textContent = ''";   // so that the next message read is the answer to what is done next
+  const drop = (name, body) => p.eval(`(() => { ${hush}; const b = Uint8Array.from(atob('${Buffer.from(body).toString('base64')}'), (c) => c.charCodeAt(0)), d = new DataTransfer(); d.items.add(new File([b], ${JSON.stringify(name)})); dispatchEvent(new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true })); return 1; })()`);
+  const pick = (id) => p.eval(`(() => { ${hush}; const e = document.getElementById('example'); e.value = '${id}'; e.dispatchEvent(new Event('change')); return 1; })()`), click = (id) => p.eval(`(${hush}, document.getElementById('${id}').click(), 1)`);
+  const press = async (id, want) => { const before = files().length; await p.eval(`document.getElementById('${id}').click(), 1`); for (let i = 0; i < 50 && files().length <= before; i++) await p.sleep(100); const f = files().find((x) => x.endsWith(want)); step(`${id} saves a file`, f, f); return join(saves, f); };
+  const word_ = () => p.eval("document.getElementById('word').innerText"), DONE = /copies tried in|Refused|Not read|Read in|verifies/;
+
+  const open = await drawn(); step('the first screen has a verdict and a spectrum before anything is pressed', open !== null && /RISING|FALLING|OPEN|NO READ/.test(await word_()), `${await word_()}, drawn ${open} s after opening`);
+  step('no sideways scroll', await p.eval('document.documentElement.scrollWidth <= innerWidth'));
+  if (phone) { step('a phone gets the phone rung', await p.eval("__sieve.level.id === 'phone'")); await p.eval('__sieve.ready'); await pick('gb-power'); }
+  const first = await until(/copies tried in/, 170000, 'the opening reading'); step('this machine makes the reading again, and it is the one the page shipped with', /The same receipt, digit for digit/.test(first), first);
+
+  const receipt = await press('save-receipt', 'receipt.json'), replay = await press('save-replay', '.sieve'); await press('save-png', '.png'); await press('save-csv', 'spectrum.csv');
+  const checked = spawnSync(process.execPath, [resolve('verify.mjs'), receipt], { encoding: 'utf8' }); step('the saved receipt verifies offline', checked.status === 0, checked.stdout.trim().split('\n').pop());
+  const whole = quick ? null : spawnSync(process.execPath, [resolve('verify.mjs'), receipt, resolve('data/series/gb-power.csv')], { encoding: 'utf8' }); if (whole) step('and the verifier repeats the whole reading from the data', whole.status === 0 && /same hash/.test(whole.stdout));
+  const touched = JSON.parse(readFileSync(receipt, 'utf8')); touched.peaks[0].carried += 1; await drop('touched.json', JSON.stringify(touched)); step('a touched receipt is refused on the page', /does not verify/.test(await until(/verif/, 20000, 'a touched receipt')));
+  await drop('relabelled.json', readFileSync(receipt, 'utf8').replace('ML-DSA-44', 'ML-DSA-54')); step('and so is one whose signature was given another name, which the sealed run let through', /does not verify. signature label/.test(await until(/verif/, 20000, 'a relabelled receipt')));
+  await drop('receipt.json', readFileSync(receipt, 'utf8')); step('the untouched one is taken', /This receipt verifies/.test(await until(/This receipt verifies|Not read/, 20000, 'a receipt')));
+
+  // a stranger's own files: made here, and nothing like the ones the page ships with
+  const days = Array.from({ length: 400 }, (_, i) => new Date(Date.UTC(2025, 0, 1 + i)).toISOString().slice(0, 10)), level = (i) => (100 + 6 * Math.sin((2 * Math.PI * i) / 20) + 1.5 * Math.sin(i * i * 0.7)).toFixed(3), lives = "__sieve.S.receipt.peaks.some((x) => x.alive && Math.abs(x.period - 20) < 0.5)";
+  await drop('mine.csv', `Date;Close\n${days.map((d, i) => `${d};${level(i)}`).join('\n')}`); const mine = await until(DONE, 170000, 'my own file'); step('my own semicolon file is read, and a planted 20-day cycle lives', /copies tried/.test(mine) && await p.eval(lives), await p.eval("document.getElementById('title').innerText"));
+  await click('noise'); const noise = await until(/order destroyed|Not read/, 170000, 'noise'); step('fed noise, nothing lives and the lamp says NO READ', await word_() === 'NO READ' && await p.eval('__sieve.S.receipt.forward.alive === 0'), noise.slice(0, 60));
+  await drop('short.csv', `date,price\n${days.slice(0, 50).map((d, i) => `${d},${level(i)}`).join('\n')}`); await until(/Refused/, 20000, 'a short file'); step('fifty rows are refused, and it says how many it needs', /TOO SHORT/.test(await word_()) && /needs 128/.test(await p.eval("document.getElementById('why').innerText")));
+  await drop('junk.csv', 'hello,world\nthis is,not data'); step('a file with nothing in it is refused in words', /Not read/.test(await until(/Not read/, 20000, 'junk')), await say());
+  if (!quick) {
+    const chosen = join(home, 'chosen.xlsx'); writeFileSync(chosen, excel(days.map((d, i) => [Date.parse(d) / 864e5 + 25569, level(i)]))); await p.send('DOM.enable'); const { root } = await p.send('DOM.getDocument'), { nodeId } = await p.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#file' });
+    await p.eval(`(${hush}, 1)`); await p.send('DOM.setFileInputFiles', { nodeId, files: [chosen] }); step('an Excel sheet picked with the button is read, its day numbers as dates, and the same cycle lives', /copies tried/.test(await until(DONE, 170000, 'an Excel sheet')) && await p.eval(lives), await p.eval("document.getElementById('from').innerText"));
+    let price = 100; const ticks = Array.from({ length: 9000 }, (_, i) => { price += Math.sin(i * 1.7) * 0.02 + 0.03 * Math.sin((2 * Math.PI * i) / 300); return `${new Date(Date.UTC(2025, 5, 2, 8) + i * 1370 + ((i * 7919) % 900)).toISOString()},${price.toFixed(4)},${1 + (i * 31) % 40},${i % 3 ? 'B' : 'S'}`; });
+    await drop('trades.csv', `time,price,size,side\n${ticks.join('\n')}`); step('nine thousand ticks are made into bars and read', /copies tried/.test(await until(DONE, 170000, 'ticks')) && await p.eval('__sieve.S.receipt.series.volume !== null'), await p.eval("document.getElementById('from').innerText"));
+    await drop('accounts.docx', word(ACCOUNTS)); step('a Word filing is read', /Read in/.test(await until(/Read in|Not read/, 60000, 'a Word filing')) && await word_() === 'RISING', await word_());
+    await drop('accounts.html', `<html><body>${ACCOUNTS.map((x) => (typeof x === 'string' ? `<p>${x}</p>` : `<table><tr>${x.map((c) => `<td>${c}</td>`).join('')}</tr></table>`)).join('')}</body></html>`); step('and the same filing saved as a web page says the same', /Read in/.test(await until(/Read in|Not read/, 60000, 'a web filing')) && await word_() === 'RISING');
+    await pick('fdic-2024'); step('a real filing is read, line by line', /Read in/.test(await until(/Read in|Not read/, 90000, 'the filing')) && await p.eval('__sieve.S.receipt.lines.length > 3'), `${await word_()} from ${await p.eval('__sieve.S.receipt.lines.length')} lines of ${await p.eval('__sieve.S.receipt.pages.count')} pages`);
+  }
+
+  // three series asked for in one breath, and noise pressed twice: the last thing asked for is the thing on the screen
+  await p.eval(`(() => { ${hush}; const e = document.getElementById('example'); for (const id of ['us-payrolls', 'gb-power', 'frost-deposits']) { e.value = id; e.dispatchEvent(new Event('change')); } return 1; })()`); await until(DONE, 170000, 'three at once'); await p.sleep(1500);
+  step('asked for three series at once, the last one is the one shown', await p.eval("__sieve.S.receipt.file.name === 'frost-deposits.csv' && document.getElementById('from').innerText.includes('frost-deposits.csv')"));
+  await p.eval(`(${hush}, document.getElementById('noise').click(), document.getElementById('noise').click(), 1)`); await until(/order destroyed|Not read/, 170000, 'noise twice'); await p.sleep(800); step('noise pressed twice gives one answer', await p.eval("__sieve.S.busy === false && __sieve.S.receipt.file.shuffled > 0"));
+  const record = await p.eval("fetch('./data/run.json').then((r) => r.json()).then((r) => r.rehearsal)"); if (!record && !phone) { await p.eval(`(${hush}, document.querySelector('[data-open="jpmorgan-deposits"]').click(), 1)`); const sealed = await until(DONE, 170000, 'a sealed series'); step('a sealed series, read here, gives the receipt the sealed run made', /digit for digit, as the one the sealed run made/.test(sealed), sealed); }
+
+  // the dial by hand, the bars, the rest of the page
+  await drop('mine.csv', `Date;Close\n${days.map((d, i) => `${d};${level(i)}`).join('\n')}`); await until(DONE, 170000, 'my own file again'); await p.eval(`(${hush}, [...document.querySelectorAll('.stop')].find((b) => !b.classList.contains('set')).click(), 1)`); await until(/held by hand/, 170000, 'the dial by hand'); step('a dial held by hand is shown and cannot be saved as a receipt', await p.eval("document.getElementById('save-receipt').disabled && !__sieve.S.receipt.signature"));
+  await p.eval("document.getElementById('time').focus(), document.getElementById('time').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })), 1"); step('each later bar has its own receipt', /its own receipt [0-9a-f]{12}/.test(await p.eval("document.getElementById('bar').innerText")));
+  await p.eval("document.getElementById('again').click(), 1"); await p.sleep(1200); step('the thirteen rulings come out the same from the record', /All thirteen come out the same/.test(await p.eval("document.getElementById('againsay').textContent")));
+  await p.eval("document.getElementById('duel').click(), 1"); for (let i = 0; i < 100 && !/On this machine/.test(await p.eval("document.getElementById('duelsay').textContent")); i++) await p.sleep(200); step('the win and the loss both run here', /better.*0\.0063 against 0\.0048/.test(await p.eval("document.getElementById('duelsay').textContent")));
+  const was = await p.eval("document.getElementById('costnow').textContent"); await p.eval("(() => { const i = document.querySelector('[data-desk=seats]'); i.value = 12; i.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()"); step('the cost case follows the desk', await p.eval("document.getElementById('costnow').textContent") !== was);
+  await press('save-cost', 'cost.csv');
+  for (const id of await p.eval("[...document.querySelectorAll('details.honest')].map((d) => d.id)")) await p.eval(`location.hash = '#${id}', 1`); await p.sleep(400); step('every expander opens from its own address', await p.eval("[...document.querySelectorAll('details.honest')].every((d) => d.open)")); step('still no sideways scroll with everything open', await p.eval('document.documentElement.scrollWidth <= innerWidth'));
+
+  // offline, as somebody who has been here before
+  await p.eval('navigator.serviceWorker.ready.then(() => 1)', 90000); await p.offline(true); await p.send('Page.navigate', { url: at }); await p.sleep(300); const back = await drawn(); step('with the network off the page opens', back !== null && /RISING|FALLING|OPEN|NO READ/.test(await word_()), `drawn ${back} s after opening`); await p.eval('__sieve.ready.then(() => 1, () => 1)', 1000).catch(() => {});
+  await drop('mine.csv', `Date;Close\n${days.map((d, i) => `${d};${level(i)}`).join('\n')}`); step('and reads a new file', /copies tried/.test(await until(DONE, 170000, 'offline'))); await p.offline(false);
+
+  // a leak tried on purpose: the page's own policy has to refuse it before it is a request at all
+  step('the browser refuses a request to anywhere else', /^refused/.test(await p.eval("fetch('https://example.com/leak').then(() => 'got out', () => 'refused')")));
+  const wrong = p.log.filter((l) => l.kind === 'error' && !/ERR_INTERNET_DISCONNECTED|net::ERR_FAILED|example\.com\/leak/.test(l.text)); step('nothing in the console but the two lines about what was tried on purpose: the network off, and the leak', wrong.length === 0, wrong.map((l) => l.text).join(' | ').slice(0, 400));
+  await quit();
+  const { own, away, chromes } = requests(readFileSync(net, 'utf8')); step('the network log holds no request to anywhere but this address', away.length === 0 && own > 20, away.length ? away.join(' ') : `${own} requests by the page and its workers, every one to ${new URL(at).host}; ${chromes} by Chrome for itself`);
+  console.log(`\nall ${log.length} steps passed on ${at}, ${phone ? 'as a phone' : 'as a laptop'}, in ${since()} s`);
+} catch (e) { console.error(`\nFAILED after ${log.filter((l) => l.ok).length} steps: ${e.message}`); process.exitCode = 1; } finally {
+  if (out) writeFileSync(out, JSON.stringify({ at: live ? at : 'this folder', as: phone ? 'phone' : 'laptop', when: new Date().toISOString().slice(0, 10), passed: process.exitCode !== 1, steps: log }, null, 1) + '\n');
+  await quit(); await chrome.close(); if (server) server.close();
+  for (let i = 0; i < 30; i++) { try { rmSync(home, { recursive: true, force: true }); break; } catch { await new Promise((r) => setTimeout(r, 500)); if (i === 29) console.error(`left behind: ${home}`); } }
+}

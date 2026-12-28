@@ -2,10 +2,15 @@
 // take: text for the series reader, pages of lines for the filing reader.
 //   kind(bytes)       → { kind: 'table' | 'web' | 'pdf' | 'word' | 'excel' | 'replay' | 'receipt' } or { kind: null, why }
 //   text(bytes)       → the text, whichever way it was written down (UTF-8, UTF-16 as Excel saves it, or Windows-1252)
-//   book(sheets)      → the text of the sheet with the most numbers in it, as a table the series reader takes
-//   sheet(cells)      → one sheet as a table, with Excel's day numbers written as dates
-//   pages(document)   → a Word document as one page of lines, a table row to a line
-import { cellIndex } from '../vendor/seed-laptop/office.mjs';
+//   excel(bytes)      → { ok, text }: the sheet with the most numbers in it, as a table the series reader takes
+//   word(bytes)       → { ok, pages }: a Word document as one page of lines, a table row to a line, in the order it is printed
+//                       either one answers { ok: false, why } for a file it cannot read, and never rejects
+//   book(sheets)      → the text of the fullest sheet        sheet(cells) → one sheet, Excel's day numbers written as dates
+//   pages(document)   → the lines of { paragraphs, tables, order }
+import { cellIndex, docx, xlsx } from '../vendor/seed-laptop/office.mjs';
+import { entries, read } from '../vendor/seed-laptop/zip.mjs';
+import { tree, local } from '../vendor/seed-laptop/xml.mjs';
+import { inflateRaw } from '../vendor/docdec/inflate.mjs';
 import { calm } from './calm.mjs';
 
 const MARKS = [
@@ -57,7 +62,28 @@ export const sheet = calm((cells) => {
 const numbers = (cells) => Object.values(cells).filter((v) => typeof v === 'number').length;
 export const book = calm((sheets) => sheet(sheets.reduce((best, s) => (numbers(s.cells) > numbers(best.cells) ? s : best)).cells));
 
-export const pages = calm(({ paragraphs, tables }) => {
-  const row = (cells) => cells.map((c) => c.replace(/\s+/g, ' ').trim()).filter((c) => c !== '').join(' ');
-  return [{ n: 1, state: 'text', lines: [...paragraphs.flatMap((p) => p.split('\n')), ...tables.flatMap((t) => t.map(row))].map((l) => l.replace(/\s+/g, ' ').trim()).filter((l) => l !== '') }];
+export const pages = calm(({ paragraphs, tables, order }) => {
+  const said = paragraphs.map((p) => p.split('\n')), set = tables.map((t) => t.map((cells) => cells.join(' ')));
+  return [{ n: 1, state: 'text', lines: order.flatMap((what) => (what === 'p' ? said : set).shift()).map((l) => l.replace(/\s+/g, ' ').trim()).filter((l) => l !== '') }];
+});
+
+// the Office reader takes its unpacker as bytes or nothing; the document reader's own says more than that
+const unpack = (raw, size) => inflateRaw(raw, size).bytes;
+const safely = (f) => async (bytes) => { try { return await f(bytes); } catch { return { ok: false, why: 'this file could not be opened' }; } };
+
+export const excel = safely(async (bytes) => {
+  const x = await xlsx(bytes, unpack);
+  if (!x.ok) return x;
+  const table = book(x.sheets);
+  return table === null || table === '' ? { ok: false, why: 'there is nothing on any sheet of this workbook' } : { ok: true, text: table };
+});
+
+export const word = safely(async (bytes) => {
+  const d = await docx(bytes, unpack);
+  if (!d.ok) return d;
+  // the reader hands over the paragraphs and then the tables; a statement's title has to stay above its own table
+  const part = await read(bytes, entries(bytes).entries.find((e) => e.name === 'word/document.xml'), unpack), order = [];
+  const visit = (node) => { for (const k of node.kids) { const what = local(k.name); if (what === 'p' || what === 'tbl') order.push(what); else if (k.kids) visit(k); } };
+  visit(tree(new TextDecoder().decode(part.bytes)).root);
+  return { ok: true, pages: pages({ ...d, order }) };
 });

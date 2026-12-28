@@ -1,0 +1,166 @@
+[
+ {
+  "id": "fdic-2024",
+  "pages": 33,
+  "readers": {
+   "macro": [
+    3,
+    1
+   ],
+   "flow": [
+    3,
+    0
+   ],
+   "risk": [
+    2,
+    0
+   ]
+  },
+  "verdict": "RISING",
+  "pairs": [
+   {
+    "who": [
+     "macro",
+     "flow"
+    ],
+    "silent": false,
+    "refuses": false
+   },
+   {
+    "who": [
+     "macro",
+     "risk"
+    ],
+    "silent": false,
+    "refuses": false
+   },
+   {
+    "who": [
+     "flow",
+     "risk"
+    ],
+    "silent": false,
+    "refuses": false
+   }
+  ],
+  "why": [],
+  "receiptHash": "7c243b6f28a549bd91b766db80b899bce3d84f36365b63dc0b5c5d01b3aa91d4"
+ },
+ {
+  "id": "fed-2024",
+  "pages": 65,
+  "readers": {
+   "macro": [
+    1,
+    3
+   ],
+   "flow": [
+    0,
+    0
+   ],
+   "risk": [
+    2,
+    0
+   ]
+  },
+  "verdict": "NO READ",
+  "pairs": [
+   {
+    "who": [
+     "macro",
+     "flow"
+    ],
+    "silent": true,
+    "refuses": true
+   },
+   {
+    "who": [
+     "macro",
+     "risk"
+    ],
+    "silent": false,
+    "refuses": false
+   },
+   {
+    "who": [
+     "flow",
+     "risk"
+    ],
+    "silent": true,
+    "refuses": true
+   }
+  ],
+  "why": [
+   {
+    "who": [
+     "macro",
+     "flow"
+    ],
+    "why": "empty"
+   },
+   {
+    "who": [
+     "flow",
+     "risk"
+    ],
+    "why": "empty"
+   }
+  ],
+  "receiptHash": "5fec8d4e278b415bbac2c9a9deaae587054b1b3333c4afbbe1b09e63c1d5c77d"
+ },
+ {
+  "id": "fdic-2025",
+  "pages": 168,
+  "readers": {
+   "macro": [
+    3,
+    1
+   ],
+   "flow": [
+    0,
+    3
+   ],
+   "risk": [
+    2,
+    0
+   ]
+  },
+  "verdict": "NO READ",
+  "pairs": [
+   {
+    "who": [
+     "macro",
+     "flow"
+    ],
+    "silent": false,
+    "refuses": false
+   },
+   {
+    "who": [
+     "macro",
+     "risk"
+    ],
+    "silent": false,
+    "refuses": false
+   },
+   {
+    "who": [
+     "flow",
+     "risk"
+    ],
+    "silent": true,
+    "refuses": true
+   }
+  ],
+  "why": [
+   {
+    "who": [
+     "flow",
+     "risk"
+    ],
+    "why": "opposed"
+   }
+  ],
+  "receiptHash": "9fae6a8a7e27f74cfec3f26f3f048536da2a71d38f96fe45dc338ed36cf6cc80"
+ }
+]
