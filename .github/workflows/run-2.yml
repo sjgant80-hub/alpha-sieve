@@ -1,0 +1,126 @@
+name: round two, the run
+# Round two's sealed run, made in public on GitHub's own machines from the commit that a tag names. scripts/run2.mjs refuses
+# unless SEAL-2.json is committed there and every file under it has the bytes it froze. One machine for each series, with a
+# signing key of its own that is gone when the machine is; every reading once more on Windows; then the record and its
+# eighteen rulings. The log and the record stay here for anybody to read.
+#   run-2                 the sealed run, made once
+#   run-2-rehearsal-*     a small one of the same shape on series already seen, with the tests and the mutation gates of the
+#                         kernels that are about to be sealed
+on:
+  push:
+    tags: ['run-2', 'run-2-rehearsal-*']
+permissions:
+  contents: read
+env:
+  TAG: ${{ github.ref_name }}
+  KC_CHROME_ARGS: '--no-sandbox --enable-unsafe-swiftshader'
+jobs:
+  groups:
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+      how: ${{ steps.list.outputs.how }}
+      out: ${{ steps.list.outputs.out }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: what there is to do, and the seal it is done under
+        id: list
+        run: |
+          if [ "$TAG" = run-2 ]; then node scripts/seal.mjs --check; sha256sum SEAL-2.json; how=''; out=data/run-2; else how='--rehearse rehearsal'; out=rehearsal; fi
+          echo "how=$how" >> "$GITHUB_OUTPUT"
+          echo "out=$out" >> "$GITHUB_OUTPUT"
+          echo "list=$(node scripts/all2.mjs --list $how)" >> "$GITHUB_OUTPUT"
+  part:
+    needs: groups
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON(needs.groups.outputs.list) }}
+    name: ${{ matrix.group }}
+    env:
+      GROUP: ${{ matrix.group }}
+      HOW: ${{ needs.groups.outputs.how }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: every part of it
+        run: |
+          head -c 32 /dev/urandom > "$RUNNER_TEMP/key"
+          AS_KEY="$RUNNER_TEMP/key" node scripts/all2.mjs --only "$GROUP" --at 4 $HOW
+      - uses: actions/upload-artifact@v4
+        with: { name: "part-${{ matrix.group }}", path: "${{ needs.groups.outputs.out }}", if-no-files-found: error, retention-days: 90 }
+  windows:
+    needs: groups
+    runs-on: windows-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: every reading once more, on another system
+        shell: bash
+        env: { HOW: "${{ needs.groups.outputs.how }}" }
+        run: node scripts/all2.mjs --only windows --at 4 $HOW
+      - uses: actions/upload-artifact@v4
+        with: { name: part-windows, path: "${{ needs.groups.outputs.out }}", if-no-files-found: error, retention-days: 90 }
+  record:
+    needs: [groups, part, windows]
+    runs-on: ubuntu-latest
+    env:
+      HOW: ${{ needs.groups.outputs.how }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "part-*", merge-multiple: true, path: "${{ needs.groups.outputs.out }}" }
+      - name: the record, and the eighteen rulings worked out from it
+        run: |
+          node scripts/run2.mjs merge $HOW | tee table.txt
+          { echo '```'; cat table.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p whole && cp -r "${{ needs.groups.outputs.out }}" whole/parts && if [ -f data/run-2.json ]; then cp data/run-2.json whole/; fi
+          sha256sum $(find whole -name 'run*.json')
+      - uses: actions/upload-artifact@v4
+        with: { name: record, path: whole, if-no-files-found: error, retention-days: 90 }
+  tests:
+    if: github.ref_name != 'run-2'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: every test of a kernel
+        run: node --test $(ls test/*.test.mjs | grep -v -E '(page|paper|verify)\.test')
+  gates:
+    if: github.ref_name != 'run-2'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        file: [calendar, even, pulse, storm, receipt2, rulings2, strict]
+    name: mutation gate · ${{ matrix.file }}
+    env:
+      FILE: ${{ matrix.file }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: |
+          git clone --quiet --depth 1 --branch v0.6 https://github.com/sjgant80-hub/witness.git .witness
+          node scripts/gates.mjs --witness .witness/witness.mjs --only "src/$FILE.mjs"
+  after:
+    # round one's altered digits, altered again and given to the check the page uses now
+    if: github.ref_name != 'run-2'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: node scripts/after.mjs && node scripts/after.mjs --check
+      - uses: actions/upload-artifact@v4
+        with: { name: after, path: data/after.json, if-no-files-found: error, retention-days: 30 }

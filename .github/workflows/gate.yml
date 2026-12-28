@@ -2,7 +2,10 @@ name: gate
 # Built from the house standard: tests (the page build and the ship gate among them), the seal, a mutation witness
 # that must be CLEAN on every gated file with the counts committed in data/gates.json, the estate genome's birth check,
 # and the quantum gate, which re-scans every build for a lock a quantum computer breaks.
-on: [push, pull_request, workflow_dispatch]
+on:
+  push: { branches: ['**'] }                   # a tag starts round two's run, in run-2.yml, and not this
+  pull_request:
+  workflow_dispatch:
 jobs:
   gate:
     runs-on: ubuntu-latest

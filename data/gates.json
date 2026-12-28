@@ -1,7 +1,7 @@
 {
  "witness": "v0.6",
- "total": 421,
- "killed": 421,
+ "total": 538,
+ "killed": 538,
  "clean": true,
  "files": {
   "src/calm.mjs": {
@@ -130,6 +130,42 @@
    "ignored": 0,
    "clean": true
   },
+  "src/calendar.mjs": {
+   "total": 4,
+   "killed": 4,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/even.mjs": {
+   "total": 14,
+   "killed": 14,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/pulse.mjs": {
+   "total": 19,
+   "killed": 19,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/storm.mjs": {
+   "total": 5,
+   "killed": 5,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/receipt2.mjs": {
+   "total": 30,
+   "killed": 30,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/rulings2.mjs": {
+   "total": 42,
+   "killed": 42,
+   "ignored": 0,
+   "clean": true
+  },
   "src/drop.mjs": {
    "total": 28,
    "killed": 28,
@@ -149,8 +185,8 @@
    "clean": true
   },
   "src/strict.mjs": {
-   "total": 6,
-   "killed": 6,
+   "total": 9,
+   "killed": 9,
    "ignored": 0,
    "clean": true
   },
@@ -169,7 +205,7 @@
  },
  "nothingToMutate": {
   "page/**, scripts/**": "they draw, print, build and run, and decide nothing a reading rests on; the walkthrough in Chrome presses every control, and test/page, test/paper and test/verify hold what they make to the record",
-  "src/rules.mjs, src/round.mjs": "a frozen table of numbers and one rounding call: nothing in them is a decision; the tests pin both",
+  "src/rules.mjs, src/rules2.mjs, src/round.mjs": "two frozen tables of numbers and one rounding call: nothing in them is a decision; the tests pin all three",
   "genome/io.mjs, judge.mjs, lane.mjs, health.mjs, tombstone.mjs": "the estate genome's hook template, byte for byte; gated in estate-genome",
   "vendor/house/**": "the house kit and its ship gate, byte for byte; gated in house-standard",
   "vendor/light/**": "LIGHT (pinned by SHA-256 in vendor/light/SOURCE.json, held by test/light.test.mjs) and its store shim, byte for byte; the shim is mutation-gated in house-standard, the codec in konomi-tongue"

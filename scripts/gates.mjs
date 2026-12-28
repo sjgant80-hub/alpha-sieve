@@ -14,6 +14,11 @@ export const GATED = [
   ...['when', 'table', 'series', 'filing'].map((n) => [`src/${n}.mjs`, ['test/load.test.mjs']]),
   ...['instrument', 'receipt'].map((n) => [`src/${n}.mjs`, ['test/instrument.test.mjs']]),
   ['src/rulings.mjs', ['test/rulings.test.mjs']],
+  ...['calendar', 'even'].map((n) => [`src/${n}.mjs`, ['test/even.test.mjs']]),
+  ['src/pulse.mjs', ['test/pulse.test.mjs']],
+  ['src/storm.mjs', ['test/storm.test.mjs']],
+  ['src/receipt2.mjs', ['test/receipt2.test.mjs']],
+  ['src/rulings2.mjs', ['test/rulings2.test.mjs']],
   ...['drop', 'ladder', 'cost'].map((n) => [`src/${n}.mjs`, ['test/desk.test.mjs']]),
   ['src/strict.mjs', ['test/strict.test.mjs']],
   ['src/export.mjs', ['test/export.test.mjs']],
@@ -21,7 +26,7 @@ export const GATED = [
 ];
 export const NOTHING_TO_MUTATE = {
   'page/**, scripts/**': 'they draw, print, build and run, and decide nothing a reading rests on; the walkthrough in Chrome presses every control, and test/page, test/paper and test/verify hold what they make to the record',
-  'src/rules.mjs, src/round.mjs': 'a frozen table of numbers and one rounding call: nothing in them is a decision; the tests pin both',
+  'src/rules.mjs, src/rules2.mjs, src/round.mjs': 'two frozen tables of numbers and one rounding call: nothing in them is a decision; the tests pin all three',
   'genome/io.mjs, judge.mjs, lane.mjs, health.mjs, tombstone.mjs': "the estate genome's hook template, byte for byte; gated in estate-genome",
   'vendor/house/**': 'the house kit and its ship gate, byte for byte; gated in house-standard',
   'vendor/light/**': 'LIGHT (pinned by SHA-256 in vendor/light/SOURCE.json, held by test/light.test.mjs) and its store shim, byte for byte; the shim is mutation-gated in house-standard, the codec in konomi-tongue',
