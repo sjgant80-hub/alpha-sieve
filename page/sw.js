@@ -24,12 +24,13 @@ self.addEventListener('activate', (e) => e.waitUntil((async () => {
   await self.clients.claim();
 })()));
 
-// one question to the network for each file, however many workers want it at once
+// one question to the network for each file, however many workers want it at once, within one opening of the page
 function ask(key) {
   if (!going.has(key)) { going.set(key, fetch(key, { cache: 'no-cache' })); later(30000).then(() => going.delete(key)); }
   return going.get(key).then((r) => r.clone());
 }
 async function page() {
+  going.clear();   // each opening asks afresh: an answer left over from the visit before can be of the release before
   const fresh = fetch(HOME[0], { cache: 'no-cache' }).then((r) => (r.ok ? r : null), () => null), r = (await Promise.race([fresh, later(4000)])) || (await kept(HOME[0])) || (await fresh);
   if (!r) return Response.error();
   release = (await print(r)) === PAGE ? 'same' : 'newer';

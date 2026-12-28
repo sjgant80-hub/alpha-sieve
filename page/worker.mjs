@@ -25,6 +25,7 @@ const load = ({ text, name, choice, noise, rule }) => {
 };
 
 const ASKS = {
+  here() { return {}; },                                                    // every kernel it needs has loaded
   // the series and its two windows, before anything is worked out: enough to draw with
   look(q) {
     const s = load(q);

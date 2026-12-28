@@ -2,14 +2,14 @@
 // network first. If the page that comes back is the one kept here, everything else comes from the kept set, at once. If it
 // is newer, everything else comes from the network until the new set has been kept. No visit runs a new page on old
 // kernels. Every file is checked against the build as it is kept, and nothing outside this folder is ever asked for.
-const VERSION = 'alpha-sieve-3c6a1db42a290c18-2b216e0a', PAGE = '2b216e0ac2495646';
+const VERSION = 'alpha-sieve-85cd100ce7d474ae-8bc9ba02', PAGE = '8bc9ba02895d922a';
 const SHELL = {
   'verify.mjs': '1cb2924a0015c78e',
   'manifest.webmanifest': 'b07c7167fd8decf6',
   'page/costs.mjs': '136d7dd1af007385',
   'page/draw.mjs': 'e9673e9842cc5eda',
   'page/tell.mjs': '0b56d616e1222cf9',
-  'page/worker.mjs': 'c8a8c6dcb03c97b9',
+  'page/worker.mjs': 'c30a2c2fc8031a9b',
   'src/calm.mjs': 'd763fc91db6254d1',
   'src/carry.mjs': 'c4eb8e90e1d18891',
   'src/clock.mjs': '24fa758f46690727',
@@ -127,12 +127,13 @@ self.addEventListener('activate', (e) => e.waitUntil((async () => {
   await self.clients.claim();
 })()));
 
-// one question to the network for each file, however many workers want it at once
+// one question to the network for each file, however many workers want it at once, within one opening of the page
 function ask(key) {
   if (!going.has(key)) { going.set(key, fetch(key, { cache: 'no-cache' })); later(30000).then(() => going.delete(key)); }
   return going.get(key).then((r) => r.clone());
 }
 async function page() {
+  going.clear();   // each opening asks afresh: an answer left over from the visit before can be of the release before
   const fresh = fetch(HOME[0], { cache: 'no-cache' }).then((r) => (r.ok ? r : null), () => null), r = (await Promise.race([fresh, later(4000)])) || (await kept(HOME[0])) || (await fresh);
   if (!r) return Response.error();
   release = (await print(r)) === PAGE ? 'same' : 'newer';

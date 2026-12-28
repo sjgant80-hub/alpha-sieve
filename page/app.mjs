@@ -345,8 +345,11 @@ show(first.receipt, first.curve, first.path, { still: true }); tell('This readin
 reveal(document); light(document);
 const outside = () => performance.getEntriesByType('resource').filter((e) => /^(https?|wss?):/.test(e.name) && new URL(e.name).origin !== location.origin).length;
 const watch = () => { const n = outside(); $('net').className = `lamp-chip ${n ? 'bad' : 'on'}`; say('net', n ? `${n} requests went elsewhere` : 'nothing has left this machine'); }; watch(); setInterval(watch, 2000);
-// a newer release is asked for at once: left to itself the browser waits for the page to fall quiet, and a reading on a slow machine is not quiet
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('./sw.js').then((r) => { if (r.active && navigator.onLine) r.update().catch(() => 0); return navigator.serviceWorker.ready; }).then(() => { $('off').className = 'lamp-chip on'; say('off', 'works offline now'); }).catch(() => say('off', 'online only here'));
+hire();
+// The offline worker comes last. Once every worker of this visit has loaded its kernels, a newer release is asked for: not
+// before, so that no visit is handed from one release to the next while it loads, and not left to the browser, which waits
+// for the page to fall quiet when a reading on a slow machine is not quiet.
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) Promise.all(crew.map((_, i) => ask(i, { ask: 'here' }))).then(() => navigator.serviceWorker.register('./sw.js')).then((r) => { if (r.active && navigator.onLine) r.update().catch(() => 0); return navigator.serviceWorker.ready; }).then(() => { $('off').className = 'lamp-chip on'; say('off', 'works offline now'); }).catch(() => say('off', 'online only here'));
 const start = async () => {
   const turn = S.turn, r = await ask(0, { ask: 'reopen', bytes: await get('./data/example/gb-power.sieve') }).catch((e) => ({ why: e.message }));
   if (turn !== S.turn) return; if (!r.receipt) return fault(r.why || 'the shipped reading could not be opened');
