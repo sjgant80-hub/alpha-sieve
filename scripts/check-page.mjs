@@ -3,18 +3,17 @@
 // Chrome's own network log, which sees every process: the page, its workers and the offline worker. Requests Chrome makes
 // for itself carry no page as their origin, and are counted apart.
 //   node scripts/check-page.mjs [https://… | nothing for this folder] [--phone] [--quick] [--out <file>]
-import { writeFileSync, mkdtempSync, mkdirSync, rmSync, readFileSync, readdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { openChrome, serve } from '../vendor/konomi-colony/scripts/chrome.mjs';
+import { open as openChrome, serve } from './chrome.mjs';
 import { excel, word, ACCOUNTS } from '../test/kit.mjs';
 import { entries, read as unzip } from '../vendor/seed-laptop/zip.mjs';
 
 const args = process.argv.slice(2), flag = (f) => args.includes(f), live = args.find((a) => /^https?:/.test(a)), phone = flag('--phone'), quick = flag('--quick'), out = args.includes('--out') ? args[args.indexOf('--out') + 1] : null;
-const server = live ? null : await serve(process.cwd()), at = live || `${server.url}/index.html`, origin = new URL(at).origin, home = mkdtempSync(join(tmpdir(), 'sieve-walk-')), log = [], net = join(home, 'net.json'), saves = join(home, 'saves');
-mkdirSync(saves);
-const size = phone ? { width: 390, height: 844, scale: 2, mobile: true, touch: true } : { width: 1440, height: 900, scale: 1 }, chrome = await openChrome({ args: ['--disable-gpu', `--log-net-log=${net}`], width: size.width, height: size.height });
+const server = live ? null : await serve(process.cwd()), at = live || `${server.url}/index.html`, origin = new URL(at).origin, log = [], netlog = (home) => join(home, 'net.json');
+const size = phone ? { width: 390, height: 844, scale: 2, mobile: true, touch: true } : { width: 1440, height: 900, scale: 1 }, chrome = await openChrome('walk', (home) => ({ args: ['--disable-gpu', `--log-net-log=${netlog(home)}`], width: size.width, height: size.height }));
+const { home } = chrome, net = netlog(home), saves = join(home, 'saves'); mkdirSync(saves);
 
 const step = (name, ok, more = '') => { log.push({ name, ok: Boolean(ok), more }); console.log(`${ok ? '  pass ' : '  FAIL '} ${name}${more ? `: ${more}` : ''}`); if (!ok) throw new Error(name); };
 const files = () => readdirSync(saves).filter((f) => !f.endsWith('.crdownload')), t0 = Date.now(), since = () => ((Date.now() - t0) / 1000).toFixed(0);
@@ -120,6 +119,5 @@ try {
   console.log(`\nall ${log.length} steps passed on ${at}, ${phone ? 'as a phone' : 'as a laptop'}, in ${since()} s`);
 } catch (e) { console.error(`\nFAILED after ${log.filter((l) => l.ok).length} steps: ${e.message}`); process.exitCode = 1; } finally {
   if (out) writeFileSync(out, JSON.stringify({ at: live ? at : 'this folder', as: phone ? 'phone' : 'laptop', when: new Date().toISOString().slice(0, 10), passed: process.exitCode !== 1, steps: log }, null, 1) + '\n');
-  const awake = setInterval(() => 0, 500); await quit(); await chrome.close(); clearInterval(awake); if (server) server.close();   // with no server here there is nothing else to keep this process up while Chrome closes
-  for (let i = 0; i < 30; i++) { try { rmSync(home, { recursive: true, force: true }); break; } catch { await new Promise((r) => setTimeout(r, 500)); if (i === 29) console.error(`left behind: ${home}`); } }
+  await quit(); await chrome.close(); if (server) server.close();
 }

@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
 import { readFileSync, existsSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
-import { openChrome } from '../vendor/konomi-colony/scripts/chrome.mjs';
+import { open as openChrome } from './chrome.mjs';
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const print = (b) => createHash('sha256').update(b).digest('hex').slice(0, 16), read = (f) => readFileSync(f, 'utf8');
@@ -34,7 +34,7 @@ const server = createServer(async (req, res) => {
   res.writeHead(200, { 'content-type': TYPES[extname(path)] || 'application/octet-stream', 'cache-control': 'max-age=600' }); res.end(body);
 });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-const at = `http://127.0.0.1:${server.address().port}/`, chrome = await openChrome({ args: ['--disable-gpu'], width: 1200, height: 800 }); let bad = 0;
+const at = `http://127.0.0.1:${server.address().port}/`, chrome = await openChrome('release', { args: ['--disable-gpu'], width: 1200, height: 800 }); let bad = 0;
 try {
   const visit = async (name, want, settle) => {
     // a page or a worker says which release it is, and when it was born: a word that was still on its way when the visit before was closed belongs to that visit

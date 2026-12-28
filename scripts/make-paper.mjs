@@ -4,9 +4,9 @@
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { gather } from './make-page.mjs';
 import { paper, brochure } from '../page/paper.mjs';
-import { openChrome, serve } from '../vendor/konomi-colony/scripts/chrome.mjs';
+import { open as openChrome, serve } from './chrome.mjs';
 
-const d = gather(), server = await serve(process.cwd()), chrome = await openChrome({ args: ['--disable-gpu'] });
+const d = gather(), server = await serve(process.cwd()), chrome = await openChrome('paper', { args: ['--disable-gpu'] });
 mkdirSync('paper', { recursive: true });
 try {
   for (const [name, html] of [['paper', paper(d)], ['brochure', brochure(d)]]) {
