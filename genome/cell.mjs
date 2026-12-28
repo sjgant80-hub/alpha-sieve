@@ -1,4 +1,5 @@
-// cell.mjs — this build's three answers for the estate genome's birth check (seed.json, genome/).
+// cell.mjs — three questions this build answers about itself before it ships. (The birth check that asks them: seed.json,
+// genome/.)
 //
 // judge  the refusal itself, on three readers { macro, flow, risk }, each [rise, fall] in whole numbers: verified when the
 //        three can be read together; unverified when a pair cancels, which is NO READ; refused when it is not three readers.

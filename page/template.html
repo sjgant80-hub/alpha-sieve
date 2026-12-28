@@ -32,7 +32,7 @@
   <div class="glass">
     <div class="deck">
       <div class="group">
-        <button class="key-btn go" id="open" type="button"><span class="wide">Drop or choose your file</span><span class="slim">Choose your file</span></button><input type="file" id="file" tabindex="-1" aria-label="Your file: CSV, ticks, Excel, Word, PDF, a receipt or a replay" accept=".csv,.tsv,.txt,.xlsx,.docx,.pdf,.htm,.html,.json,.sieve">
+        <button class="key-btn go" id="open" type="button"><span class="wide">Drop or choose your files</span><span class="slim">Choose files</span></button><input type="file" id="file" multiple tabindex="-1" aria-label="Your files: CSV, ticks, Excel, Word, PDF, receipts or a replay" accept=".csv,.tsv,.txt,.xlsx,.docx,.pdf,.htm,.html,.json,.sieve">
         <select id="example" aria-label="Use a worked example"><option value="">Or use a worked example</option><!--@examples--></select>
         <button class="key-btn" id="noise" type="button" disabled title="Shuffle this series and read it again: nothing should live">Feed it noise</button>
       </div>
@@ -42,6 +42,7 @@
     </div>
     <div class="tell" id="tell" role="status">This reading shipped with the page</div>
     <div class="pick" id="pick"><label for="column">Column</label><select id="column"></select><label for="taken">Moves</label><select id="taken"><option value="auto">chosen from the numbers</option><option value="log">log returns</option><option value="diff">differences</option><option value="asis">already moves</option></select><span id="picked"></span></div>
+    <div class="tray" id="tray" role="group" aria-label="The files dropped together"></div>
     <div class="board">
       <div class="sky">
         <div class="pane see">
@@ -56,7 +57,7 @@
         <div class="pane lit"><div class="lamp"><canvas id="crystal" role="img" aria-label="The verdict lamp. Sixteen faces are the units the readers sit on, sixteen are where their products land: lit when a pair is heard, red when it cancels to zero."></canvas></div>
         <div class="verdict" aria-live="polite"><p class="word" id="word"><!--@word--></p><p id="why"><!--@why--></p><div class="where" id="where"><!--@where--></div></div></div>
         <div class="pane readers"><!--@readers--></div>
-        <div class="pane dial"><div class="dh"><b>The dial, σ</b><span id="dialsay"><!--@dialsay--></span></div><div class="stops"><!--@stops--></div></div>
+        <div class="pane dial"><div class="dh" title="σ sets how much of a window the spectrum looks through. The earlier window chooses it."><b>The dial, σ</b><span id="dialsay"><!--@dialsay--></span></div><div class="stops"><!--@stops--></div></div>
       </aside>
     </div>
     <div class="read" id="bar" style="padding-block:0"></div>

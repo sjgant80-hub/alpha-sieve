@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { openChrome, serve } from '../vendor/konomi-colony/scripts/chrome.mjs';
 import { excel, word, ACCOUNTS } from '../test/kit.mjs';
+import { entries, read as unzip } from '../vendor/seed-laptop/zip.mjs';
 
 const args = process.argv.slice(2), flag = (f) => args.includes(f), live = args.find((a) => /^https?:/.test(a)), phone = flag('--phone'), quick = flag('--quick'), out = args.includes('--out') ? args[args.indexOf('--out') + 1] : null;
 const server = live ? null : await serve(process.cwd()), at = live || `${server.url}/index.html`, origin = new URL(at).origin, home = mkdtempSync(join(tmpdir(), 'sieve-walk-')), log = [], net = join(home, 'net.json'), saves = join(home, 'saves');
@@ -27,7 +28,7 @@ function requests(text) {
 }
 
 let page = null;
-const quit = async () => { if (page) { const p = page; page = null; await p.sleep(400); await p.send('Browser.close').catch(() => {}); await new Promise((r) => setTimeout(r, 2500)); } };   // asked, not killed, so that the network log is whole
+const quit = async () => { if (page) { const p = page; page = null; await p.sleep(400); await Promise.race([p.send('Browser.close').catch(() => {}), new Promise((r) => setTimeout(r, 1500))]); await new Promise((r) => setTimeout(r, 2500)); } };   // asked, not killed, so that the network log is whole
 try {
   const p = page = await chrome.page('about:blank', size);
   await p.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: saves }).catch(() => p.send('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: saves }));
@@ -37,7 +38,8 @@ try {
   const hush = "document.getElementById('tell').textContent = ''";   // so that the next message read is the answer to what is done next
   const drop = (name, body) => p.eval(`(() => { ${hush}; const b = Uint8Array.from(atob('${Buffer.from(body).toString('base64')}'), (c) => c.charCodeAt(0)), d = new DataTransfer(); d.items.add(new File([b], ${JSON.stringify(name)})); dispatchEvent(new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true })); return 1; })()`);
   const pick = (id) => p.eval(`(() => { ${hush}; const e = document.getElementById('example'); e.value = '${id}'; e.dispatchEvent(new Event('change')); return 1; })()`), click = (id) => p.eval(`(${hush}, document.getElementById('${id}').click(), 1)`);
-  const press = async (id, want) => { const before = files().length; await p.eval(`document.getElementById('${id}').click(), 1`); for (let i = 0; i < 50 && files().length <= before; i++) await p.sleep(100); const f = files().find((x) => x.endsWith(want)); step(`${id} saves a file`, f, f); return join(saves, f); };
+  const landed = async (want) => { let f; for (let i = 0; i < 150 && !f; i++) { await p.sleep(100); f = files().find((x) => x.endsWith(want)); } return f; };   // a download has its own name only once it is whole
+  const press = async (id, want) => { await p.eval(`document.getElementById('${id}').click(), 1`); const f = await landed(want); step(`${id} saves a file`, f, f); return join(saves, f); };
   const word_ = () => p.eval("document.getElementById('word').innerText"), DONE = /copies tried in|Refused|Not read|Read in|verifies/;
 
   const open = await drawn(); step('the first screen has a verdict and a spectrum before anything is pressed', open !== null && /RISING|FALLING|OPEN|NO READ/.test(await word_()), `${await word_()}, drawn ${open} s after opening`);
@@ -66,6 +68,26 @@ try {
     await drop('accounts.docx', word(ACCOUNTS)); step('a Word filing is read', /Read in/.test(await until(/Read in|Not read/, 60000, 'a Word filing')) && await word_() === 'RISING', await word_());
     await drop('accounts.html', `<html><body>${ACCOUNTS.map((x) => (typeof x === 'string' ? `<p>${x}</p>` : `<table><tr>${x.map((c) => `<td>${c}</td>`).join('')}</tr></table>`)).join('')}</body></html>`); step('and the same filing saved as a web page says the same', /Read in/.test(await until(/Read in|Not read/, 60000, 'a web filing')) && await word_() === 'RISING');
     await pick('fdic-2024'); step('a real filing is read, line by line', /Read in/.test(await until(/Read in|Not read/, 90000, 'the filing')) && await p.eval('__sieve.S.receipt.lines.length > 3'), `${await word_()} from ${await p.eval('__sieve.S.receipt.lines.length')} lines of ${await p.eval('__sieve.S.receipt.pages.count')} pages`);
+    // a folder let go on the page, as an analyst would: one file in it cannot be read, one is too short, and one lies a folder further down
+    const pack = join(home, 'this week'), deeper = join(pack, 'more'), csvOf = (n, k) => `Date;Close\n${days.slice(0, n).map((d, i) => `${d};${(level(i) * k).toFixed(3)}`).join('\n')}`; mkdirSync(deeper, { recursive: true });
+    for (const [f, body] of [[join(pack, 'accounts.docx'), word(ACCOUNTS)], [join(pack, 'junk.csv'), 'hello,world\nthis is,not data'], [join(pack, '.DS_Store'), 'x'], [join(pack, 'series 2.csv'), csvOf(400, 1)], [join(pack, 'series 10.csv'), csvOf(400, 3)], [join(deeper, 'short.csv'), csvOf(50, 1)]]) writeFileSync(f, body);
+    const choose = async (list) => { const { root } = await p.send('DOM.getDocument'), { nodeId } = await p.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#file' }); await p.eval(`(${hush}, 1)`); await p.send('DOM.setFileInputFiles', { nodeId, files: list }); };
+    const let_go = async (path) => { await p.eval(`(${hush}, scrollTo(0, 0), 1)`); for (const type of ['dragEnter', 'dragOver', 'drop']) await p.send('Input.dispatchDragEvent', { type, x: 400, y: 400, data: { items: [], files: [path], dragOperationsMask: 1 } }); };
+    const chips = () => p.eval("[...document.querySelectorAll('.tray-file')].map((c) => c.innerText.replace(/\\s+/g, ' '))"), act = (what) => p.eval(`document.querySelector('#tray [data-do="${what}"]').click(), 1`), chip = (name) => p.eval(`[...document.querySelectorAll('.tray-file')].find((c) => c.title === ${JSON.stringify(name)}).click(), 1`), over = /read, one after another/;
+    if (phone) await choose([join(pack, 'accounts.docx'), join(pack, 'junk.csv'), join(pack, 'series 2.csv'), join(pack, 'series 10.csv'), join(deeper, 'short.csv')]); else await let_go(pack);
+    for (let i = 0; i < 1500 && !(await p.eval("[...document.querySelectorAll('.tray-file.reading')].some((c) => c.title === 'series 10.csv')")); i++) await p.sleep(100);
+    await chip('series 2.csv'); await p.sleep(400); step('a finished one can be looked at while the rest wait', await p.eval("__sieve.S.receipt.file.name === 'series 2.csv' && document.getElementById('from').innerText.includes('series 2.csv') && /Read the other 2/.test(document.querySelector('.tray-do').innerText)") && await p.eval(lives));
+    await act('onward'); await until(over, 170000, 'the rest of the folder'); const seen = (await chips()).join(' | '); step('a folder is read file by file, the unreadable one named', /^accounts\.docx RISING · \d+ lines \| junk\.csv not read \| series 2\.csv \w+( \w+)? · [1-9] of \d+ live \| series 10\.csv \w+( \w+)? · [1-9] of \d+ live \| short\.csv TOO SHORT · 49 moves$/.test(seen), seen);
+    await chip('junk.csv'); step('a press on it gives the reason', /^Not read: ./.test(await say()), await say());
+    await chip('series 10.csv'); for (let i = 0; i < 40 && await p.eval("document.getElementById('noise').disabled"); i++) await p.sleep(100); step('and a press on a reading brings it back, with its data', await p.eval("__sieve.S.receipt.file.name === 'series 10.csv' && !document.getElementById('noise').disabled && !document.getElementById('save-receipt').disabled"));
+    await act('all'); const bundle = await landed('.zip'), box = new Uint8Array(readFileSync(join(saves, bundle || 'none'))), found = entries(box), opened = join(home, 'opened'); mkdirSync(join(opened, 'receipts'), { recursive: true });
+    for (const e of found.entries || []) writeFileSync(join(opened, e.name), (await unzip(box, e, () => null)).bytes);
+    const inside = (found.entries || []).map((e) => e.name), told = readFileSync(join(opened, 'summary.csv'), 'utf8').trim().split('\n'), good = inside.filter((f) => f.startsWith('receipts/')).map((f) => spawnSync(process.execPath, [join(opened, 'verify.mjs'), join(opened, f)], { encoding: 'utf8' }).status);
+    step('save all gives one zip: a table, the verifier, and receipts that verify with it', found.ok && told.length === 6 && good.length === 4 && good.every((s) => s === 0), `${inside.join(', ')}`);
+    // an auditor gets the receipts back, and one of them has been touched
+    await act('clear'); step('clear puts the tray away', await p.eval("!document.getElementById('tray').classList.contains('on') && !document.querySelector('.tray-file')"));
+    const paper = inside.filter((f) => f.startsWith('receipts/')).map((f) => join(opened, f)), bent = JSON.parse(readFileSync(paper[1], 'utf8')); bent.dial.sigma = 0.45; writeFileSync(paper[1], JSON.stringify(bent, null, 1) + '\n');
+    await choose(paper); await until(over, 60000, 'a folder of receipts'); const audit = await chips(); step('a folder of receipts is checked one by one, and the touched one stands out', audit.length === 4 && audit.filter((c) => /not read/.test(c)).length === 1 && /not read/.test(audit[1]), audit.join(' | ')); await act('clear');
   }
 
   // three series asked for in one breath, and noise pressed twice: the last thing asked for is the thing on the screen
@@ -95,6 +117,6 @@ try {
   console.log(`\nall ${log.length} steps passed on ${at}, ${phone ? 'as a phone' : 'as a laptop'}, in ${since()} s`);
 } catch (e) { console.error(`\nFAILED after ${log.filter((l) => l.ok).length} steps: ${e.message}`); process.exitCode = 1; } finally {
   if (out) writeFileSync(out, JSON.stringify({ at: live ? at : 'this folder', as: phone ? 'phone' : 'laptop', when: new Date().toISOString().slice(0, 10), passed: process.exitCode !== 1, steps: log }, null, 1) + '\n');
-  await quit(); await chrome.close(); if (server) server.close();
+  const awake = setInterval(() => 0, 500); await quit(); await chrome.close(); clearInterval(awake); if (server) server.close();   // with no server here there is nothing else to keep this process up while Chrome closes
   for (let i = 0; i < 30; i++) { try { rmSync(home, { recursive: true, force: true }); break; } catch { await new Promise((r) => setTimeout(r, 500)); if (i === 29) console.error(`left behind: ${home}`); } }
 }

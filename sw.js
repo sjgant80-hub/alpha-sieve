@@ -2,13 +2,13 @@
 // network first. If the page that comes back is the one kept here, everything else comes from the kept set, at once. If it
 // is newer, everything else comes from the network until the new set has been kept. No visit runs a new page on old
 // kernels. Every file is checked against the build as it is kept, and nothing outside this folder is ever asked for.
-const VERSION = 'alpha-sieve-63c0c9a0f2230649-38b6e94e', PAGE = '38b6e94eb294fed3';
+const VERSION = 'alpha-sieve-3c6a1db42a290c18-2b216e0a', PAGE = '2b216e0ac2495646';
 const SHELL = {
   'verify.mjs': '1cb2924a0015c78e',
   'manifest.webmanifest': 'b07c7167fd8decf6',
   'page/costs.mjs': '136d7dd1af007385',
   'page/draw.mjs': 'e9673e9842cc5eda',
-  'page/tell.mjs': '742b3dd29c67b235',
+  'page/tell.mjs': '0b56d616e1222cf9',
   'page/worker.mjs': 'c8a8c6dcb03c97b9',
   'src/calm.mjs': 'd763fc91db6254d1',
   'src/carry.mjs': 'c4eb8e90e1d18891',
@@ -17,7 +17,7 @@ const SHELL = {
   'src/cost.mjs': 'fc277382a9fc3066',
   'src/dial.mjs': '31c801be7c5cfabb',
   'src/drop.mjs': '5a5781089a21c55d',
-  'src/export.mjs': '3e55bf509fc56aee',
+  'src/export.mjs': '8ab3203a37120981',
   'src/filing.mjs': '9ac5e1fc3f04637e',
   'src/fourier.mjs': 'c28f37ab810e821f',
   'src/gate.mjs': '1b23b5605de9aa67',
@@ -78,7 +78,7 @@ const SHELL = {
   'icon.svg': 'b105195bc8d5eb0b',
   'data/run.json': '7add6ced0b8350dc',
   'data/after.json': '0d3702f4bf269351',
-  'data/gates.json': 'e303f728a72b1211',
+  'data/gates.json': '97805cc6c7009b64',
   'data/prices.json': '49455e22a68fd1f4',
   'data/sources.json': 'cca337eb433ff2a2',
   'SEAL.json': 'ef348bb9c935ee45',
@@ -104,8 +104,8 @@ const SHELL = {
   'data/series/wells-deposits.csv': '70891ccc0dcf15d9',
   'data/series/wti.csv': '152a62af12aa7514',
   'data/filings/fdic-2024.pdf': 'dbf2d99755600641',
-  'paper/alpha-sieve-brochure.pdf': 'b4f9b08e1d60b709',
-  'paper/alpha-sieve-paper.pdf': '1af13c38e450ad9c',
+  'paper/alpha-sieve-brochure.pdf': 'b851e0030801b522',
+  'paper/alpha-sieve-paper.pdf': 'b688f60a49f77317',
 };   // each file, and how its SHA-256 begins
 const here = (f) => new URL(f, self.registration.scope).href, HOME = [here('./'), here('index.html')], own = new Set(Object.keys(SHELL).map(here));
 const print = async (r) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await r.clone().arrayBuffer())), (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 16);

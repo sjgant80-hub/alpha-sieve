@@ -41,12 +41,14 @@ export const why = (last, kind) => {
 /** landing(a, b) → the two units a pair's product lands on: the seats' numbers, exclusive-or'd */
 export const landing = ([a, b], seats) => [...new Set(seats[a].flatMap((i) => seats[b].map((j) => i ^ j)))];
 
+/** share(0.171) → '17%', and 'none' when what lived pointed the wrong way */
+export const share = (x) => (x > 0 ? `${Number((100 * x).toPrecision(2))}%` : 'none');
 /** heading(receipt) → the line over the spectrum */
 export const heading = (r) => {
   if (r.kind === 'filing') return `${plural(r.pages.count, 'page')}, ${plural(r.lines.length, 'line')} the readers stand on`;
   if (r.refused) return `${r.refused.have} moves, and it needs ${r.refused.need}`;
   const n = r.peaks.length, a = r.forward.alive;
-  return `${plural(n, 'cycle')} found in the earlier window. ${a === 0 ? 'None lives' : a === 1 ? '1 lives' : `${a} live`} in the later one`;
+  return `${plural(n, 'cycle')} in the earlier window. ${a === 0 ? 'None lives' : a === 1 ? '1 lives' : `${a} live`} in the later one${a === 0 ? '' : ` and foretold ${share(r.forward.foretold)} of it`}`;
 };
 
 /** missed(peak, alpha) → which copies killed it, in words, or null when it lives */

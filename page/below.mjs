@@ -20,8 +20,8 @@ export const ASKED = (r) => ({
   1: ['Cycles outlive copies with the same spectrum', 'Phase-randomised: every height kept, the beat destroyed.', 'series'],
   2: ['Cycles outlive copies with the same values too', 'IAAFT: the same numbers and the same spectrum, the beat destroyed.', 'series'],
   3: ['Cycles outlive real moves, reshuffled in blocks', 'The block bootstrap, at the hardest of three block lengths.', 'series'],
-  4: ['A shuffled series yields nothing', `And ${r.detail.more} false alarms in ${many(r.detail.runs)} further shuffles, where luck allows ${r.detail.limit}.`, 'series'],
-  5: ['A matched random walk yields nothing', `And ${r.detail.more} false alarms in ${many(r.detail.runs)} further walks, where luck allows ${r.detail.limit}.`, 'series'],
+  4: ['Shuffle a series, and no cycle lives', `${r.detail.more} false alarms in ${many(r.detail.runs)} more shuffles, where luck allows ${r.detail.limit}.`, 'series'],
+  5: ['On a random walk matched to it, no cycle lives', `${r.detail.more} false alarms in ${many(r.detail.runs)} more walks, where luck allows ${r.detail.limit}.`, 'series'],
   6: ['What the dial found earlier arrives later, at its size', 'Between a third and three times the size the earlier window promised.', 'series'],
   7: ['Against a low-discrepancy search with as many looks', `Wins ${r.detail.wins}, ties ${r.detail.ties}, losses ${r.detail.losses}. Mean gap ${Number(r.detail.mean) >= 0 ? '+' : '−'}${Math.abs(Number(r.detail.mean)).toFixed(3)} of the later window foretold.`, 'series'],
   8: ['It refuses if and only if the product is zero', `${many(r.detail.silent)} pairs refused and ${many(r.detail.heard)} heard, each asked both ways.`, 'pairs'],
@@ -36,6 +36,9 @@ export const ruling = (r) => {
   const [title, note, unit] = ASKED(r), as = r.predicted === null ? 'no prediction, as sealed' : `predicted ${r.predicted}${r.predicted === r.verdict ? '' : ': it was wrong'}`;
   return `<div class="srow rule${GOOD[r.verdict] ? '' : r.verdict === 'TIES' ? ' gold' : ' red'}"><span class="d">${String(r.id).padStart(2, '0')}</span><div><b>${title}</b><span class="pre">${note}</span></div><span class="c">${many(r.count)} of ${many(r.of)} ${unit}</span><div class="v"><span class="tag ${tagOf(r.verdict)}">${r.verdict}</span><span class="pre">${as}</span></div></div>`;
 };
+
+/** worth(lived) → how much of the later window's movement each series' living cycles foretold, the most first */
+const worth = (lived) => { const by = (s) => T.share(s.arms.instrument.foretold), [top, ...rest] = [...lived].sort((a, b) => b.arms.instrument.foretold - a.arms.instrument.foretold); return T.and([`${by(top)} of the later window’s movement in ${SPOKEN[top.id]}`, ...rest.map((s) => `${by(s)} in ${SPOKEN[s.id]}`)]); };
 
 /** found(run) → what lived and what did not, said in words; null unless every cycle that lived is a beat of the calendar and
  *  every series without one was NO READ at every bar, which is what the words say */
@@ -57,9 +60,9 @@ export function below(d) {
 
   return `
 <section class="pad alt" id="run"><div class="wrap sec">
-  <p class="kline">The sealed run</p>
+  <p class="kline">The sealed run: rules first, data second</p>
   <h2 class="claim" style="max-width:26ch"><b>${lived.length} of ${n}</b> series kept a cycle into later time. Noise fooled it <em>${alarms} times in ${many(noise)}</em>.</h2>
-  <p class="lede">Every bound and every prediction was written down, hashed and published before one of these twelve series was read. Nothing moved afterwards. Here is the whole of it, good and bad at one size.</p>
+  <p class="lede">Before any of twelve series was read, every rule and every prediction was written down, hashed and published. That is the seal. Then the instrument read all twelve, and nothing moved afterwards.</p>
   <div class="stats">
     <div class="stat"><div class="n"><span class="now">${lived.length}</span><span class="was">/${n}</span></div><div class="lab">series where a cycle found earlier <b>came back later, on the beat</b>, past all three kinds of copy</div>${src('data/run.json', 'the record')}</div>
     <div class="stat"><div class="n"><span class="${alarms ? 'wait' : 'now'}">${alarms}</span><span class="was">/${many(noise)}</span></div><div class="lab"><b>false alarms</b>, on the same series shuffled and on random walks matched to them</div>${src('CLAIMS.md', 'the rule that was sealed')}</div>
@@ -68,15 +71,16 @@ export function below(d) {
     <div class="stat"><div class="n"><span class="${by[11].count === by[11].of ? 'now' : 'wait'}">${by[11].of - by[11].count}</span><span class="was">/${T.few(by[11].of / 1000)}k</span></div><div class="lab"><b>altered digits got through</b> the receipt check, tried one at a time.${by[11].count === by[11].of ? '' : ' <a href="#failed">Why, and the fix</a>'}</div>${src('data/run.json', 'the record')}</div>
     <div class="stat"><div class="n"><span class="now">${gates.killed}</span><span class="was">/${gates.total}</span></div><div class="lab"><b>faults planted in the code</b> and caught by its own tests, across ${Object.keys(gates.files).length} files. None excused</div>${src('data/gates.json', 'file by file')}</div>
   </div>
+  <p class="words"><b>MEASURED</b> it is there, past a bar fixed beforehand. <b class="no">VOID</b> it is not. <b>MET</b> the rule held every single time. <b class="no">NOT MET</b> it broke at least once.</p>
   <div class="stack" id="rulings">${run.rulings.map(ruling).join('')}</div>
-  <p class="fnote">Sealed ${T.day(seal.at)} UTC in commit <a href="${REPO}/commit/${seal.commit}">${seal.commit.slice(0, 7)}</a>, ${seal.files} files, SHA-256 <a href="SEAL.json">${seal.sha.slice(0, 16)}…${seal.sha.slice(-8)}</a>. The run began after that was public. <button class="mini" type="button" id="again">Work all thirteen out again here</button> <span id="againsay" role="status"></span></p>
+  <p class="fnote">Sealed ${T.day(seal.at)} UTC in commit <a href="${REPO}/commit/${seal.commit}">${seal.commit.slice(0, 7)}</a>, ${seal.files} files, SHA-256 <a href="SEAL.json">${seal.sha.slice(0, 16)}…${seal.sha.slice(-8)}</a>. The run began after that commit was public. <button class="mini" type="button" id="again">Work all thirteen out again here</button> <span id="againsay" role="status"></span></p>
 </div></section>
 
 <section class="pad" id="series"><div class="wrap sec">
   <p class="kline">Series by series</p>
   <h2 class="claim" style="max-width:24ch">${words ? `${cap(T.count(lived.length))} kept a cycle. The other ${T.count(n - lived.length)} got <em>NO READ</em>, at every bar.` : 'Twelve series, one row each, whatever they showed.'}</h2>
   ${table(['Series', '#moves a window', '#σ', '#cycles tried→lived', 'what lived', '#bars NO READ', '#fooled by noise', ''], run.series.map(row))}
-  <p class="fnote">Press a button and this machine reads the same file again.${words ? ' Every cycle that lived is a beat of the calendar: the day, the week or the year, or a clean fraction of one.' : ''}</p>
+  <p class="fnote">Press to read the same file again, here.${words ? ' Every cycle that lived is a beat of the calendar: the day, the week or the year, or a clean fraction of one.' : ''}</p>
 </div></section>
 
 <section class="pad deep" id="engine"><div class="wrap sec">
@@ -101,14 +105,15 @@ export function below(d) {
   <h2 class="claim">Open what you need.</h2>
 ${fold('start', 'Start here', 'six steps, with your own file', `
   <ol>
-    <li><b>Load something.</b> Drop a file anywhere on this page, or press the green button. A CSV, a tab-separated file or an Excel sheet with dates in one column and numbers in another. Ticks with a time, a price and a size. A filing as PDF, Word or a web page. Nothing to hand? Pick a worked example: ${sources.series.length} real series and ${sources.filings.length} real filings are here.</li>
-    <li><b>Watch the dial settle.</b> The last stretch of your series is cut into two windows. The dial, σ, is turned on the earlier one only, and the gold stop is where it came to rest.</li>
-    <li><b>Read the spectrum.</b> Gold is the earlier window, cyan the later. Each cycle has a red bar, set by its own scrambled copies, and a dot where the cycle got to. A cyan dot above its bar lives. A red one died, and stays on the chart.</li>
-    <li><b>Read the lamp.</b> RISING, FALLING, OPEN when neither side is excluded, or NO READ with the pair that cancelled. Drag along the lower chart, or use the arrow keys, to see the verdict at any later bar.</li>
+    <li><b>Load something.</b> Drop one file, several, or a whole folder anywhere on this page, or press the green button. A CSV, a tab-separated file or an Excel sheet with dates in one column and numbers in another. Ticks with a time, a price and a size. A filing as PDF, Word or a web page. Nothing to hand? Pick a worked example: ${sources.series.length} real series and ${sources.filings.length} real filings are here.</li>
+    <li><b>Watch the dial settle.</b> The last stretch of your series is cut into two windows. The dial, σ, sets how much of a window the spectrum looks through. It is turned on the earlier window only, and the gold stop is where it came to rest.</li>
+    <li><b>Read the spectrum.</b> Gold is the earlier window, cyan the later. Each cycle has a red bar, set by its own scrambled copies, and a dot where the cycle got to. A cyan dot above its bar lives. A red one died, and stays on the chart. The heading says how much of the later window’s movement the living ones foretold.</li>
+    <li><b>Read the lamp.</b> RISING or FALLING: the evidence of all three readers allows that side alone. OPEN: neither side is excluded. NO READ: two readers cancel, and it names them. Drag along the lower chart, or use the arrow keys, to see the verdict at any later bar.</li>
     <li><b>Try to fool it.</b> Press <b>Feed it noise</b> and your own series is shuffled and read again. Hold the dial at another stop and see what changes: a reading held by hand is shown and never signed.</li>
     <li><b>Take it with you.</b> Save the signed receipt, the replay, the picture and the numbers. Save <b>verify.mjs</b> once, and anyone with Node can check any receipt with no network: <code>node verify.mjs receipt.json your-file.csv</code></li>
   </ol>
-  <p>It needs at least 129 rows: two windows of 64 moves. It reads up to the last 4,097. With fewer than 129 it refuses, and says how many it needs.</p>
+  <p><b>Several files at once</b> go into a tray. Each is read in turn and shows its verdict, and a press on one brings its reading back. <b>Save all</b> gives you one zip: every receipt, a table of what was said of each file, and the verifier. A folder of receipts can be dropped in the same way, and each is checked.</p>
+  <p>It needs at least 129 rows: two windows of 64 moves. It reads up to the last 4,097. With fewer than 129 it refuses, and says how many it needs. A file it cannot read is refused with the reason, and the last reading stays on the screen.</p>
   <p>If the wrong column was picked, choose another under the buttons. The same place lets you say whether moves are log returns, differences, or already moves.</p>`)}
 ${fold('how', 'How it works', 'the reading that opens this page, step by step', `
   <h3>1. Two windows, and a wall between them</h3>
@@ -123,7 +128,7 @@ ${fold('how', 'How it works', 'the reading that opens this page, step by step', 
   <p>Each cycle stands against ${many(r.rules.draws)} copies of each kind, and its bar is set by the tallest cycle in each copy, so looking at ${r.peaks.length} cycles buys no extra luck. It lives when it clears all three at the ${100 * r.rules.alpha}% level. Two from this reading, one of each fate:</p>
   ${G.trial(r, alive)}
   ${G.trial(r, dead)}
-  <p>${(() => { const p = r.peaks.filter((x) => !x.alive && T.missed(x, r.rules.alpha) === 'shuffled blocks').sort((a, b) => b.carried - a.carried)[0]; return p ? `The ${T.cycle(p.period, unit)} cycle is the instructive one: it carried ${T.times(p.carried)} and beat both spectral copies, and shuffled blocks reached it with p ${T.chance(p.trial.block.p)}. One kind is enough. It is drawn dead.` : `${T.plural(r.peaks.length - r.forward.alive, 'cycle')} died in this reading, and every one is drawn.`; })()}</p>
+  <p>${(() => { const p = r.peaks.filter((x) => !x.alive && T.missed(x, r.rules.alpha) === 'shuffled blocks').sort((a, b) => b.carried - a.carried)[0]; return p ? `The ${T.cycle(p.period, unit)} cycle is the instructive one: it carried ${T.times(p.carried)} and beat both spectral copies, and shuffled blocks reached it one time in ${Math.round(1 / p.trial.block.p)} (p ${T.chance(p.trial.block.p)}). One kind is enough. It is drawn dead.` : `${T.plural(r.peaks.length - r.forward.alive, 'cycle')} died in this reading, and every one is drawn.`; })()}</p>
   <h3>5. Three readers that cannot see each other’s evidence</h3>
   <ul>
     <li><b>Macro</b> takes the cycles that lived and asks which way they are due next. If none lived it has nothing to say.</li>
@@ -151,7 +156,7 @@ ${fold('blueprint', 'Blueprint', 'organ by organ, with every commit', `
 ${fold('desk', 'For a desk or a risk function', 'how it goes to work, week by week', `
   <h3>On a desk</h3>
   <ol>
-    <li><b>Day one.</b> Drop in the ten series you already trade on a seasonal or cyclical argument. Each takes about half a minute. Any whose cycle dies is an argument that only worked in the window it was found in.</li>
+    <li><b>Day one.</b> Drop in the ten series you already trade on a seasonal or cyclical argument, all at once. Each takes about half a minute. Any whose cycle dies is an argument that only worked in the window it was found in.</li>
     <li><b>Week one.</b> Pin the receipt to the strategy note. The note now says which cycle, at what period, past which copies, and in which later window.</li>
     <li><b>Every week.</b> Read the series again as new data comes in. A cycle that stops arriving shows up as a dead one, with the date.</li>
   </ol>
@@ -160,9 +165,10 @@ ${fold('desk', 'For a desk or a risk function', 'how it goes to work, week by we
     <li><b>Ask for the receipt.</b> One rule: a position that rests on a cycle comes with a signed receipt, and the receipt verifies.</li>
     <li><b>Keep the refusals.</b> NO READ is signed like any other verdict. It names the pair that cancelled, so the file shows why a position was not taken.</li>
     <li><b>Check without trusting anyone.</b> <code>node verify.mjs receipt.json data.csv</code> repeats the reading from the data, on an auditor’s machine, with no network.</li>
+    <li><b>For the model file.</b> <a href="#paper">The paper</a> sets out the method, its limits, how it was tested and both failures. The sealed claims, the record and the tests are in the repository, and any reading can be made again from its data.</li>
   </ol>
   <h3>For an analyst with a folder of filings</h3>
-  <p>Drop a set of accounts in and the lines the verdict stands on come back with their page numbers: this year beside last year, sorted by statement. ${(() => { const no = run.filings.filter((f) => f.verdict === 'NO READ'), f = run.filings.find((x) => x.verdict !== 'NO READ') || no[0]; return `Of the ${T.count(run.filings.length)} sets of accounts in the sealed run, ${T.count(no.length)} came out NO READ${f === no[0] ? '' : ` and the ${NAMES[f.id].split(',')[0]} came out ${f.verdict}`}.`; })()} A page that is only a picture is named, so nobody assumes it was read.</p>`)}
+  <p>Drop the folder in. Each set of accounts is read in turn, and the lines its verdict stands on come back with their page numbers: this year beside last year, sorted by statement. ${(() => { const no = run.filings.filter((f) => f.verdict === 'NO READ'), f = run.filings.find((x) => x.verdict !== 'NO READ') || no[0]; return `Of the ${T.count(run.filings.length)} sets of accounts in the sealed run, ${T.count(no.length)} came out NO READ${f === no[0] ? '' : ` and the ${NAMES[f.id].split(',')[0]} came out ${f.verdict}`}.`; })()} A page that is only a picture is named, so nobody assumes it was read.</p>`)}
 ${fold('people', 'What it does for each of you', 'trader, risk, technology, compliance, finance', `
   <div class="roles">
     <div class="box"><h4>The trader or quant</h4><p>Your series never goes through anyone else’s cloud. You find out in half a minute whether a cycle lives outside the window you found it in, and which test killed it if it does not. ${alarms} false alarms in ${many(noise)} noise readings is the rate you are working with.</p></div>
@@ -183,37 +189,42 @@ ${fold('cost', 'What it replaces, and what that costs you now', 'change any numb
 ${fold('security', 'Security and data protection', 'the questions a CISO asks', `
   <p><b>Nothing leaves the browser, and there is no execution surface to attack.</b></p>
   <ul>
-    <li><b>What is sent out?</b> Nothing. The page carries a policy that makes the browser itself refuse any connection to another address, and every change is opened in Chrome with the network recorded: one request to anywhere else fails it. The counter at the top of the page shows yours.</li>
+    <li><b>What is sent out?</b> Nothing. The page carries a policy that makes the browser itself refuse any connection to another address, and every change is opened in Chrome with the network recorded: one request to anywhere else fails it. The first chip at the top of this page counts what has left your own machine.</li>
     <li><b>Where does my file go?</b> Into this tab’s memory, and out of it when you close the tab. It is never written to disk unless you save something.</li>
     <li><b>What is kept on this machine?</b> The page’s own files, so that it opens offline, and one random signing key. <button class="mini" type="button" id="forget">Remove both now</button> <span id="forgetsay" role="status"></span></li>
     <li><b>Can it trade?</b> No. There is no order path and no place to put a credential.</li>
     <li><b>Can a receipt be forged?</b> A changed digit is caught: ${many(by[11].count)} of ${many(by[11].of)} were in the sealed run${by[11].count === by[11].of ? '' : `, and ${after.rejected === after.of ? `all ${many(after.of)}` : many(after.rejected)} are now that <a href="#failed">the gap it found</a> is closed`}. Someone can sign a different reading with a different key, so a receipt shows its signer. Yours is <b id="keyprint">shown once you have made a reading</b>, and <code>--signer</code> makes the verifier insist on it.</li>
-    <li><b>Is there personal data?</b> The instrument asks for none and sends none. Because nothing is sent, there is no processor, no sub-processor and no transfer abroad to assess under UK or EU data protection law.</li>
+    <li><b>Is there personal data?</b> The instrument asks for none and sends none. Because nothing is sent, nobody processes it for you: under UK or EU data protection law there is no processing agreement to sign, no sub-processor to list and no transfer abroad to assess.</li>
     <li><b>Who sees that I opened it?</b> The first load comes from GitHub’s servers, which see an address asking for files, as any web host does. Put the folder on your own server and nobody outside sees even that.</li>
-    <li><b>What about the supply chain?</b> No package manager and no download at run time. ${sum(organs, (o) => o.files.length)} borrowed files are pinned by SHA-256, and the check runs on every change.</li>
+    <li><b>What about the supply chain?</b> No package manager and no download at run time. ${sum(organs, (o) => o.files.length)} borrowed files each have their SHA-256 written down, and every change is checked against that list, byte for byte.</li>
   </ul>`)}
 ${fold('rollout', 'Putting it in, owning it, getting help', 'an afternoon, not a project', `
   <ul>
     <li><b>Use it from here.</b> Open this page once. It is then on the machine, all ${sizes.shell} of it, and works with the network off.</li>
     <li><b>Host it yourself.</b> <a href="${REPO}">Copy the repository</a> to any web server you own. It is static files: no build step, no database, nothing to install.</li>
     <li><b>Check it on the way in.</b> <code>node --test test/*.test.mjs</code>, then <code>node scripts/seal.mjs --check</code> and <code>node scripts/vendor.mjs --check</code>. Three commands, no packages.</li>
-    <li><b>On a phone or a small box.</b> It reads the machine and picks a rung: a laptop runs 2,048 moves against 1,999 copies, a phone 1,024 against 999, a small node 512 against 499. The receipt says which.</li>
+    <li><b>On a phone or a small box.</b> It reads the machine and picks a rung: a laptop runs 2,048 moves against 1,999 copies, a phone 1,024 against 999, a small node 512 against 499. The receipt records the rung it was made on.</li>
+    <li><b>Which browser.</b> Chrome. Every change is walked in it from end to end, as a laptop and as a phone, before it is released.</li>
     <li><b>Ownership.</b> The code is under the MIT licence: no licence fee, and it keeps running without us. The receipts are yours.</li>
     <li><b>Help.</b> Supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a>. Support, service levels, warranty and liability are agreed for each deployment, in that deployment’s agreement.</li>
   </ul>`)}
 ${fold('risks', 'The hard questions, answered', 'including where it stops', `
   <h3>“A spectral reader always finds something in noise.”</h3>
-  <p>That is why the noise came first. Each of the twelve series was shuffled ${run.noise[0].shuffle.runs + 1} times and matched with ${run.noise[0].walk.runs + 1} random walks: ${many(noise)} readings in all, ${alarms} false alarms.</p>
+  <p>That is why the noise came first. Each of the twelve series was shuffled ${run.noise[0].shuffle.runs + 1} times and matched with ${run.noise[0].walk.runs + 1} random walks: ${many(noise)} readings in all, ${alarms} false alarms. At this level luck puts a survivor in three or more of twelve series less than once in a thousand runs. ${cap(T.count(lived.length))} had one.</p>
+  <h3>“How did you choose the twelve?”</h3>
+  <p>Before any value of them was analysed, and by name, in <a href="CLAIMS.md">the sealed claims</a>: power, oil, gas, a currency, a yield, four economic releases and three banks’ filings. Each had to be public, free to pass on and long enough for two windows. Twelve went in and twelve are reported. Five others were used to build the instrument and are never counted.</p>
   <h3>“Everyone knows power prices have a daily shape.”</h3>
   <p>They do, and it is a fair first test: ${T.plural(r.peaks.length, 'cycle')} stood out in the earlier window of the British price, and ${r.peaks.length - r.forward.alive} of them died in the later one. Knowing which is the point.</p>
   ${words ? `<p>The sealed run is the harder version. ${words}</p>` : ''}
+  <h3>“So is a living cycle a trade?”</h3>
+  <p>It is a fact about the series, and it has a size. The cycles that lived foretold ${worth(lived)}. A small one can be real and still cost more to trade than it gives. The number is on the screen and in the receipt, to set against your own costs.</p>
   <h3>“How strong must a cycle be before it is seen?”</h3>
-  <p>Measured, on made series of 512 moves with one 23-move wave in them, ${run.limits.length ? run.limits[0].runs : 40} tries each:</p>
+  <p>Measured, on made series with one 23-move wave in them, read through windows of 512 moves, ${run.limits.length ? run.limits[0].runs : 40} tries at each strength:</p>
   ${reach(run.limits)}
   <h3>“What if the cycle drifts?”</h3>
-  <p>A wave that keeps its beat for less than the window is not a steady cycle, and carrying it forward would be a mistake. The right-hand half of that table is waves with a wandering beat, and how often each was taken for a steady one.</p>
+  <p>A wave that loses its beat inside the window is not a steady cycle, and carrying it forward would be a mistake. The second table is waves like that, and how often each was taken for a steady one.</p>
   <h3>“What if your code is wrong?”</h3>
-  <p>${gates.killed} of ${gates.total} planted faults were caught. The reading comes out the same in two engines, Node and Chrome. And you need not take our word: the verifier is one file you can read, and it repeats the whole reading from your data.</p>
+  <p>We broke it on purpose, ${many(gates.total)} times, one fault at a time, and its own tests noticed ${gates.killed === gates.total ? 'every one' : many(gates.killed)}. The reading comes out the same in two engines, Node and Chrome. And you need not take our word: the verifier is one file you can read, and it repeats the whole reading from your data.</p>
   <h3>“What if you disappear?”</h3>
   <p>You have the folder. Nothing in it calls home.</p>`)}
 ${fold('sign', 'The case for whoever signs', 'one page', `
@@ -221,17 +232,18 @@ ${fold('sign', 'The case for whoever signs', 'one page', `
   <p><b>What it replaces.</b> In twelve months: toolboxes, one analytics terminal, page-by-page document reading and ${many(Math.round(bill.hours))} analyst hours. ${usd(bill.now)} at published prices, against ${T.dollars(bill.here)} of electricity on machines you own.</p>
   <p><b>What is proven.</b> Thirteen rulings with bounds fixed and published before the run. ${run.rulings.filter((x) => GOOD[x.verdict]).length} held. ${run.rulings.filter((x) => !GOOD[x.verdict]).length} did not, and they are on this page with their causes.</p>
   <p><b>What the exposure is.</b> It cannot move money, it cannot leak a position, and it leaves a signed file of every answer, the refusals included.</p>
-  <p><b>What to decide.</b> Let one desk run its ten most-used cyclical arguments through it this week and keep the receipts. That costs an afternoon.</p>`)}
+  <p><b>What to decide.</b> Let one desk drop its ten most-used cyclical arguments in this week and keep the zip of receipts. That costs an afternoon.</p>`)}
 ${fold('failed', 'What failed, and what comes next', 'every one, with its cause', REDS(run, d))}
 ${fold('smaller', 'What was made smaller, and why', 'named, not hidden', SMALLER(run, d))}
 ${fold('sources', 'Where the data came from', `${sources.series.length} series, ${sources.filings.length} filings, every licence`, `
-  <p>Each file is pinned by SHA-256 in <a href="data/sources.json">data/sources.json</a> with its publisher, its licence, its address and the day it was fetched, ${T.day(sources.series[0].retrieved)}. No value was changed or invented.</p>
+  <p>Each file is pinned by SHA-256 in <a href="data/sources.json">data/sources.json</a> with its publisher, its licence, its address and the day it was fetched, ${T.day(sources.series[0].retrieved)}. No value was changed or invented. Every economic release here is the one published before seasonal adjustment.</p>
   ${table(['Series or filing', 'Publisher', 'Licence', '#rows', 'File'], [...sources.series.map((s) => [`<b>${NAMES[s.id]}</b><br>${{ sealed: 'sealed test', development: 'used to build it, never counted', example: 'opens the page' }[s.role]}`, `<a href="${s.page}">${s.publisher}</a>`, s.licence, many(s.rows), `<a href="${s.file}" download>CSV</a>`]), ...sources.filings.map((s) => [`<b>${NAMES[s.id]}</b>`, `<a href="${s.page}">${s.publisher}</a>`, s.licence, '', `<a href="${s.file}" download>PDF</a>`])])}
   <p>Contains BMRS data © Elexon Limited copyright and database right 2026, under the <a href="https://www.elexon.co.uk/bsc/data/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/">BMRS data licence</a>. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. German prices: Bundesnetzagentur | SMARD.de, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, reshaped into two columns.</p>`)}
 ${fold('paper', 'The full write-up', 'two PDFs to keep or pass on', `
   <p><a href="paper/alpha-sieve-paper.pdf" download>The paper</a>: the method, the thirteen rulings against their predictions, every series, what failed and how to repeat it.</p>
   <p><a href="paper/alpha-sieve-brochure.pdf" download>The brochure</a>: two pages for whoever signs.</p>
-  <p><a href="CLAIMS.md">The claims, as sealed</a>: what was promised before the run, word for word.</p>`)}
+  <p><a href="CLAIMS.md">The claims, as sealed</a>: what was promised before the run, word for word.</p>
+  <p><a href="docs/walkthrough.md">Read cold, by six buyers</a>: what each could not find on this page, and what was changed for it.</p>`)}
 </div></section>
 <footer><div class="wrap sec">
   <p class="fnote" style="font-size:13px;color:var(--soft)">${KONOMI}</p>
@@ -242,7 +254,6 @@ ${fold('paper', 'The full write-up', 'two PDFs to keep or pass on', `
 
 /** reach(limits) → how strong a steady wave must be, and how long a wandering one keeps being believed */
 export function reach(limits) {
-  const steady = limits.filter((l) => l.what === 'planted').sort((a, b) => a.strength - b.strength), loose = limits.filter((l) => l.what === 'drifting').sort((a, b) => a.strength - b.strength);
-  if (!steady.length) return '';
-  return table(['A steady wave holding', '#was found', 'Half the variance, in a wave that keeps its beat for', '#was believed'], steady.map((s, i) => [`${Number((100 * s.strength).toPrecision(3))}% of the variance`, `${s.near} of ${s.runs}`, loose[i] ? `${loose[i].strength === 1 ? 'one window' : loose[i].strength > 1 ? `${loose[i].strength} windows` : `${loose[i].strength} of a window`}` : '', loose[i] ? `${loose[i].near} of ${loose[i].runs}` : '']));
+  const of = (what) => limits.filter((l) => l.what === what).sort((a, b) => a.strength - b.strength), long = (x) => (x === 1 ? 'one window' : x === 2 ? 'two windows' : `${{ 0.5: 'half', 0.25: 'a quarter', 0.125: 'an eighth' }[x] ?? x} of a window`);
+  return `<div class="pair">${table(['A steady wave holding this much of the movement', '#found'], of('planted').map((s) => [`${Number((100 * s.strength).toPrecision(3))}%`, `${s.near} times in ${s.runs}`]))}${table(['A wave holding half of it, that keeps its beat for', '#taken for steady'], of('drifting').map((s) => [long(s.strength), `${s.near} times in ${s.runs}`]))}</div>`;
 }

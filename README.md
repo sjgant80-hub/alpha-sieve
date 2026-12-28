@@ -4,7 +4,7 @@
 
 The instrument that says “I can't tell”, and proves why.
 
-Drop in prices, ticks, a macro series or a company filing. Alpha Sieve finds the cycles the series holds, chooses them in
+Drop in prices, ticks, a macro series or a company filing, one file or a whole folder. Alpha Sieve finds the cycles the series holds, chooses them in
 one window of time and tries them in a later one, and stands three independent readers against each other. When two of
 them share no support, their product in sixteen dimensions is exactly zero and the answer is **NO READ**. Everything runs
 in the browser, on your own machine, offline after the first load. Every result leaves as a signed receipt that anyone can
@@ -24,8 +24,8 @@ with a prediction. The record is `data/run.json`, and the page works every rulin
 | 1 | Cycles outlive copies with the same spectrum | MEASURED | 6 of 12 | **MEASURED** |
 | 2 | Cycles outlive copies with the same values too | MEASURED | 6 of 12 | **MEASURED** |
 | 3 | Cycles outlive real moves, reshuffled in blocks | MEASURED | 6 of 12 | **MEASURED** |
-| 4 | A shuffled series yields nothing | MET | 12 of 12 | **MET** |
-| 5 | A matched random walk yields nothing | MET | 12 of 12 | **MET** |
+| 4 | Shuffle a series, and no cycle lives | MET | 12 of 12 | **MET** |
+| 5 | On a random walk matched to it, no cycle lives | MET | 12 of 12 | **MET** |
 | 6 | What the dial found earlier arrives later, at its size | MEASURED | 6 of 6 | **MEASURED** |
 | 7 | Against a low-discrepancy search with as many looks | none, as sealed | 4 of 6 | **WINS** |
 | 8 | It refuses if and only if the product is zero | MET | 36,573 of 36,573 | **MET** |

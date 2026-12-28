@@ -7,8 +7,13 @@
 //   reopen(bytes)                  → { receipt, curve, path } when the receipt verifies and the spectrum is the one its peaks
 //                                    were measured on, or { why }
 //   named(file, what)              → 'prices.receipt.json'
+//   folder([{ name, receipt, why }]) → the files dropped together, as files to save: every reading's receipt, and one table
+//                                    of what was said of each of them, the ones that could not be read included
+//   zip([{ name, bytes }])         → one zip any computer opens: every file whole, and the same bytes every time (the shape of
+//                                    seed-laptop's own writer, on the crc32 pinned here)
 import { structureW } from '../vendor/fifth-number/src/primecut.mjs';
 import { pack as vault, unpack } from '../vendor/light/vault.mjs';
+import { crc32 } from '../vendor/seed-laptop/zip.mjs';
 import { level } from './spectrum.mjs';
 import { strict } from './strict.mjs';
 import { sig } from './round.mjs';
@@ -51,3 +56,32 @@ export const reopen = calm((bytes) => {
 });
 
 export const named = calm((file, what) => `${file.replace(/\.[^.]*$/, '').replace(/[^\w.-]+/g, '-') || 'series'}.${what}`);
+
+const cell = (x) => `"${String(x).split('"').join('""')}"`, HEAD = ['file', 'verdict', 'cycles_tried', 'cycles_alive', 'periods_alive', 'unit', 'share_foretold', 'receipt', 'receipt_sha256', 'why_not'];
+// what a receipt has to say of its file: a filing has a verdict and no spectrum, and a series too short for one has a reason
+const said = (r) => {
+  if (r.kind === 'filing') return [r.gate.last.verdict, '', '', '', '', '', ''];
+  if (r.refused) return [r.refused.word, '', '', '', '', '', r.refused.why];
+  return [r.gate.last.verdict, r.peaks.length, r.forward.alive, r.peaks.filter((p) => p.alive).map((p) => p.period).join(' '), r.series.unit, r.forward.foretold, ''];
+};
+export const folder = calm((list) => {
+  const kept = list.map(({ receipt: r }, i) => r && { name: `receipts/${i + 1}-${named(r.file.name, 'receipt.json')}`, bytes: te.encode(JSON.stringify(r, null, 1) + '\n') });
+  const told = list.map(({ name, receipt: r, why }, i) => {
+    const [reason, ...rest] = (r ? said(r) : ['NOT READ', '', '', '', '', '', why]).reverse();
+    return [cell(name), ...rest.reverse(), ...(r ? [kept[i].name, r.receiptHash] : ['', '']), cell(reason)];
+  });
+  return [{ name: 'summary.csv', bytes: te.encode(csv(HEAD, told)) }, ...kept.filter(Boolean)];
+});
+
+const le = (n, width) => Array.from({ length: width }, (_, i) => (n >>> (8 * i)) & 255), sizes = (parts) => parts.reduce((s, p) => s + p.length, 0);
+export const zip = calm((files) => {
+  const body = [], list = [];
+  for (const { name, bytes } of files) {
+    const n = te.encode(name), about = [20, 0, 0, 8, ...le(0, 4), ...le(33, 2), ...le(crc32(bytes), 4), ...le(bytes.length, 4), ...le(bytes.length, 4), ...le(n.length, 2), 0, 0];
+    list.push([80, 75, 1, 2, 20, 0, ...about, ...le(0, 10), ...le(sizes(body), 4)], n);
+    body.push([80, 75, 3, 4, ...about], n, bytes);
+  }
+  const parts = [...body, ...list, [80, 75, 5, 6, ...le(0, 4), ...le(files.length, 2), ...le(files.length, 2), ...le(sizes(list), 4), ...le(sizes(body), 4), 0, 0]], out = new Uint8Array(sizes(parts));
+  parts.reduce((at, p) => { out.set(p, at); return at + p.length; }, 0);
+  return out;
+});

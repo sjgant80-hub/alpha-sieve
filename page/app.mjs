@@ -10,7 +10,7 @@ import { rung } from './src/ladder.mjs';
 import { kinds } from './src/nulls.mjs';
 import { crowd, against } from './src/trial.mjs';
 import { bar, signer } from './src/receipt.mjs';
-import { csv, named } from './src/export.mjs';
+import { csv, named, folder, zip } from './src/export.mjs';
 import { RULES } from './src/rules.mjs';
 import { SEATS, READERS, PAIRS } from './src/gate.mjs';
 import { rulings } from './src/rulings.mjs';
@@ -112,7 +112,10 @@ function show(r, curve, path, more = {}) {
   for (const id of ['save-receipt', 'save-replay']) $(id).disabled = !signed || S.busy; $('save-png').disabled = !S.view || !curve || S.busy; $('save-csv').disabled = (filing ? !r.lines.length : !S.view || !curve) || S.busy; $('save-replay').disabled ||= !curve; $('noise').disabled = !S.source || S.busy;
 }
 const tell = (s, share = null) => { html('tell', `${share === null ? '' : `<span class="meter"><i style="width:${(100 * share).toFixed(1)}%"></i></span>`}<span>${s}</span>`); };
-const fault = (why) => { S.busy = false; scope.classList.remove('turning'); tell(`<span class="bad">Not read: ${T.esc(why)}.</span>${S.receipt ? ' The last reading is still on the screen.' : ''}`); if (S.receipt) show(S.receipt, S.curve, S.path, { still: true, held: S.held }); };
+/** outcome() → what a request came to: the reading on the screen, and what was said about it. fault(why) → { why }. A request that
+ *  lost its turn to a later one comes to nothing */
+const outcome = () => ({ receipt: S.receipt, curve: S.curve, path: S.path, look: S.source ? S.look : null, source: S.source && { ...S.source, text: null }, said: $('tell').innerHTML });
+const fault = (why) => { S.busy = false; scope.classList.remove('turning'); tell(`<span class="bad">Not read: ${T.esc(why)}.</span>${S.receipt ? ' The last reading is still on the screen.' : ''}`); if (S.receipt) show(S.receipt, S.curve, S.path, { still: true, held: S.held }); return { why }; };
 function working() { S.busy = true; for (const id of ['save-receipt', 'save-replay', 'save-csv', 'save-png', 'noise']) $(id).disabled = true; for (const b of document.querySelectorAll('.stop')) b.disabled = true; }
 
 // ── a reading ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -131,7 +134,7 @@ async function read(source, held = null, me = ++S.turn) {
   const got = await ask(0, held ? { ask: 'hold', from: S.kept, key, sigma: held, rule } : { ask: 'open', key, ...q }); if (!own()) return;
   if (got.why && !got.job) return fault(got.why);
   const { job } = got, file = source.file;
-  if (job.refused) { const c = await ask(0, { ask: 'close', key, sheets: null, file, rule, seed: seed() }); if (!own()) return; S.busy = false; tell(`Refused, in ${((performance.now() - t0) / 1000).toFixed(1)} s. A refusal is a result: it is signed and can be saved.`); return show(c.receipt, null, null); }
+  if (job.refused) { const c = await ask(0, { ask: 'close', key, sheets: null, file, rule, seed: seed() }); if (!own()) return; S.busy = false; tell(`Refused, in ${((performance.now() - t0) / 1000).toFixed(1)} s. A refusal is a result: it is signed and can be saved.`); show(c.receipt, null, null); return outcome(); }
   if (!held) S.kept = key;
   scope.classList.remove('turning');
   const names = kinds(job.size), total = names.length * rule.draws, peaks = pending(job), rain = peaks.map(() => []);
@@ -152,7 +155,7 @@ async function read(source, held = null, me = ++S.turn) {
   const c = await ask(0, { ask: 'close', key, sheets, file, rule, seed: seed(), held }); if (!own()) return;
   if (!c.receipt) return fault(c.why || 'the reading could not be finished');
   S.busy = false; if (!held) say('keyprint', signer(c.receipt)); const took = ((performance.now() - t0) / 1000).toFixed(1);
-  show(c.receipt, got.curve, got.path, { held }); tell(`${total.toLocaleString('en-GB')} copies tried in ${took} s on this ${level.title.toLowerCase()}, ${T.plural(crew.length, 'worker')}. ${held ? '<span class="gold">The dial is held by hand, so this is shown and never signed.</span>' : source.noise ? `<span class="gold">This is your series with its order destroyed (shuffle ${source.noise}): what lives here is luck.</span>` : same(source, c.receipt)}`);
+  show(c.receipt, got.curve, got.path, { held }); tell(`${total.toLocaleString('en-GB')} copies tried in ${took} s on this ${level.title.toLowerCase()}, ${T.plural(crew.length, 'worker')}. ${held ? '<span class="gold">The dial is held by hand, so this is shown and never signed.</span>' : source.noise ? `<span class="gold">This is your series with its order destroyed (shuffle ${source.noise}): what lives here is luck.</span>` : same(source, c.receipt)}`); return outcome();
 }
 /** the peaks' standing while the copies are still coming in */
 function standing(job, sheets, peaks, rule) {
@@ -166,7 +169,7 @@ function same(source, r) {
   return known.receiptHash === r.receiptHash ? `<span class="ok">The same receipt, digit for digit, as the one ${source.id === 'gb-power' ? 'this page shipped with' : 'the sealed run made'}: ${r.receiptHash.slice(0, 16)}.</span>` : `<span class="bad">Its hash is not the one ${source.id === 'gb-power' ? 'this page shipped with' : 'the sealed run made'}: ${r.receiptHash.slice(0, 16)}, not ${known.receiptHash.slice(0, 16)}.</span>`;
 }
 function choices(s, source) {
-  const many = s.columns.length > 1, own = !source.id;
+  const many = s.columns.length > 1, own = !source.id; S.look = s;
   $('pick').classList.toggle('on', own || many);
   html('column', s.columns.map((c) => `<option${c === s.column ? ' selected' : ''}>${T.esc(c)}</option>`).join('')); $('taken').value = (source.choice && source.choice.how) || 'auto';
   say('picked', `${s.rows.toLocaleString('en-GB')} rows${s.skipped ? `, ${s.skipped.toLocaleString('en-GB')} without a number` : ''}${s.dates ? `, dates read as ${s.dates}` : ', no dates found: rows are counted'}${s.bar ? `, ticks made into ${s.bar}-second bars` : ''}${s.volume ? ', with volume' : ''}`);
@@ -183,21 +186,21 @@ async function take(file) {
     const about = { name: file.name, bytes: bytes.length, sha256: hex(sha256(bytes)) }, table = (t) => read({ text: t, name: file.name, file: about }, null, me);
     if (k.kind === 'table') return await table(text(bytes));
     if (k.kind === 'excel') { const x = await excel(bytes); if (!own()) return; if (!x.ok) return fault(x.why); return await table(x.text); }
-    if (k.kind === 'replay') { tell('Opening the replay'); const r = await ask(0, { ask: 'reopen', bytes }); if (!own()) return; if (!r.receipt) return fault(r.why); S.busy = false; S.source = null; show(r.receipt, r.curve.length ? r.curve : null, r.path); return tell(`<span class="ok">A replay, reopened. Its receipt verifies, signed by ${signer(r.receipt)}.</span>`); }
+    if (k.kind === 'replay') { tell('Opening the replay'); const r = await ask(0, { ask: 'reopen', bytes }); if (!own()) return; if (!r.receipt) return fault(r.why); S.busy = false; S.source = null; show(r.receipt, r.curve.length ? r.curve : null, r.path); tell(`<span class="ok">A replay, reopened. Its receipt verifies, signed by ${signer(r.receipt)}.</span>`); return outcome(); }
     if (k.kind === 'receipt') return await check(text(bytes), me);
     if (k.kind === 'word') { const d = await word(bytes); if (!own()) return; if (!d.ok) return fault(d.why); return await filing({ kind: 'word', pages: d.pages, file: about }, me); }
     return await filing({ kind: k.kind, bytes, text: k.kind === 'web' ? text(bytes) : null, file: about }, me);
-  } catch (e) { if (own()) fault(e && e.message ? e.message : 'this file could not be opened'); }
+  } catch (e) { return own() ? fault(e && e.message ? e.message : 'this file could not be opened') : undefined; }
 }
 async function filing(q, me = ++S.turn) {
   const t0 = performance.now(); working(); S.source = null; $('pick').classList.remove('on'); tell(`Reading ${T.esc(q.file.name)} on this machine`);
   const r = await ask(0, { ask: 'filing', ...q, rule: level.rule, seed: seed() }); if (me !== S.turn) return; if (!r.receipt) return fault(r.why);
-  S.busy = false; show(r.receipt, null, null); tell(`Read in ${((performance.now() - t0) / 1000).toFixed(1)} s. A filing holds this year and last year: the gate reads it, and there is nothing in it for a spectrum. <span class="ok">Signed with this machine's key, ${signer(r.receipt)}.</span>`);
+  S.busy = false; show(r.receipt, null, null); tell(`Read in ${((performance.now() - t0) / 1000).toFixed(1)} s. A filing holds this year and last year: the gate reads it, and there is nothing in it for a spectrum. <span class="ok">Signed with this machine's key, ${signer(r.receipt)}.</span>`); return outcome();
 }
 async function check(paper, me = ++S.turn) {
   tell('Working the receipt out again'); const { verdict: v } = await ask(0, { ask: 'check', text: paper }); if (me !== S.turn) return;
   if (!v || !v.valid) return fault(`this receipt does not verify. ${v ? v.why : 'It cannot be read'}`);
-  S.busy = false; S.source = null; show(v.receipt, null, null); tell(`<span class="ok">This receipt verifies: ${v.checks.map((c) => c.name).join(', ')}. Signed by ${v.signer}.</span>`);
+  S.busy = false; S.source = null; show(v.receipt, null, null); tell(`<span class="ok">This receipt verifies: ${v.checks.map((c) => c.name).join(', ')}. Signed by ${v.signer}.</span>`); return outcome();
 }
 const get = async (path) => { const r = await fetch(path); if (!r.ok) throw new Error(`${path} could not be fetched: it is kept for offline use once it has been opened`); return new Uint8Array(await r.arrayBuffer()); };
 async function example(id) {
@@ -205,6 +208,62 @@ async function example(id) {
   const me = ++S.turn;
   try { $('example').value = id; working(); tell(`Opening ${T.esc(x.title)}`); const bytes = await get(x.file); if (me !== S.turn) return; const about = { name: x.name, bytes: bytes.length, sha256: hex(sha256(bytes)) }; if (about.sha256 !== x.sha256) return fault('this worked example no longer has the bytes it was pinned at'); if (x.filing) return await filing({ kind: 'pdf', bytes, file: about }, me); await read({ id, text: text(bytes), name: x.name, file: about }, null, me); } catch (e) { if (me === S.turn) fault(e.message); }
 }
+
+// ── several files at once: read in turn, each kept in the tray with its own receipt ─────────────────────────────────
+// asking for anything else while they are being read takes the turn, as it always does; the files not yet read wait in the tray
+const tray = { list: [], run: 0, on: null }, NOISE = /^(\.|desktop\.ini$|thumbs\.db$)/i;
+const lives = (r) => (r.kind === 'filing' ? T.plural(r.lines.length, 'line') : r.refused ? `${r.refused.have} moves` : `${r.forward.alive} of ${r.peaks.length} live`);
+function shelf() {
+  const { list } = tray, held = document.activeElement && document.activeElement.dataset.i, left = list.filter((x) => x.state === 'waiting').length, read = list.filter((x) => x.got).length, going = list.some((x) => x.state === 'reading');
+  $('tray').classList.toggle('on', list.length > 1);
+  html('tray', `<div class="tray-row">${list.map((x, i) => { const r = x.got && x.got.receipt, word = r && (r.kind === 'series' && r.refused ? r.refused.word : r.gate.last.verdict); return `<button type="button" class="tray-file ${r ? WORD[word] || 'N' : x.state}${x === tray.on ? ' at' : ''}" data-i="${i}" aria-pressed="${x === tray.on}" title="${T.esc(x.name)}"><i></i><b>${T.esc(x.name)}</b><span>${r ? `${word} · ${lives(r)}` : x.state === 'bad' ? 'not read' : x.state}</span></button>`; }).join('')}</div><div class="tray-do">${left && !going ? `<button type="button" class="mini" data-do="onward">Read the other ${left}</button>` : ''}<button type="button" class="mini" data-do="all"${read ? '' : ' disabled'}>Save all ${read}</button><button type="button" class="mini" data-do="clear">Clear</button></div>`);
+  const at = $('tray').querySelector(held ? `[data-i="${held}"]` : '.tray-file.reading'); if (at && held) at.focus(); if (at) at.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+const pause = () => { tray.run++; for (const x of tray.list) if (x.state === 'reading') x.state = 'waiting'; };
+async function onward(one) {
+  pause(); const run = tray.run;
+  for (one = one || tray.list.find((x) => x.state === 'waiting'); one; one = tray.list.find((x) => x.state === 'waiting')) {
+    one.state = 'reading'; tray.on = one; shelf();
+    const end = await take(one.file); if (run !== tray.run) return;
+    if (!end) { one.state = 'waiting'; tray.on = null; return shelf(); }
+    Object.assign(one, end.receipt ? { state: 'read', got: end } : { state: 'bad', why: end.why }); shelf();
+  }
+  const bad = tray.list.filter((x) => x.state === 'bad').length;
+  tell(`<span class="ok">${T.plural(tray.list.length - bad, 'file')} read, one after another${bad ? `, and ${bad} could not be: press ${bad === 1 ? 'it' : 'one'} for the reason` : ''}.</span> Press any to see its reading. Save all puts the receipts, a table and the verifier in one zip.`);
+}
+/** several(files) → one file is read; more than one, or any more while the tray is out, join the tray */
+async function several(files) {
+  const list = files.filter((f) => !NOISE.test(f.name)).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
+  if (!list.length) return fault('there is no file in what was dropped');
+  if (list.length === 1 && !tray.list.length) return take(list[0]);
+  tray.list.push(...list.map((file) => ({ file, name: file.name, state: 'waiting', got: null, why: null })));
+  if (tray.list.some((x) => x.state === 'reading')) return shelf();
+  return onward();
+}
+/** bring(one) → a reading from the tray back on the screen, with its data behind it so that it can be shuffled or held by hand */
+async function bring(one) {
+  if (one.state === 'waiting') return onward(one);
+  if (one.state === 'reading') return;
+  pause(); const me = ++S.turn; S.busy = false; tray.on = one; scope.classList.remove('turning');
+  if (one.why) { shelf(); return fault(one.why); }
+  const g = one.got; Object.assign(S, { source: null, kept: null });
+  if (g.source) choices(g.look, g.source); else $('pick').classList.remove('on');
+  show(g.receipt, g.curve, g.path); html('tell', g.said); shelf();
+  if (g.source) try { const bytes = new Uint8Array(await one.file.arrayBuffer()), t = kind(bytes).kind === 'excel' ? (await excel(bytes)).text : text(bytes); if (me === S.turn) { S.source = { ...g.source, text: t }; $('noise').disabled = false; } } catch { /* the file has moved since: its reading is still here, and nothing more can be asked of it */ }
+}
+$('tray').addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.i) return bring(tray.list[b.dataset.i]);
+  if (b.dataset.do === 'onward') return onward();
+  if (b.dataset.do === 'clear') { const going = tray.list.some((x) => x.state === 'reading'); pause(); Object.assign(tray, { list: [], on: null }); shelf(); if (going) { S.turn++; S.busy = false; if (S.receipt) show(S.receipt, S.curve, S.path, { still: true }); tell('Stopped. The last finished reading is on the screen.'); } return; }
+  save('alpha-sieve-receipts.zip', [zip([...folder(tray.list.filter((x) => x.got || x.why).map((x) => ({ name: x.name, receipt: x.got && x.got.receipt, why: x.why }))), { name: 'verify.mjs', bytes: await get('./verify.mjs') }])], 'application/zip');
+});
+/** inside(entry) → every file in a dropped folder, to the bottom */
+const inside = (entry) => new Promise((ok) => {
+  if (entry.isFile) return entry.file((f) => ok([f]), () => ok([]));
+  const reader = entry.createReader(), all = [], more = () => reader.readEntries(async (some) => { if (!some.length) return ok((await Promise.all(all.map(inside))).flat()); all.push(...some); more(); }, () => ok([])); more();
+});
+const dropped = async (d) => { const files = [...d.files], entries = [...d.items].map((i) => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean); return entries.some((e) => e.isDirectory) ? (await Promise.all(entries.map(inside))).flat() : files; };
 
 // ── what leaves the machine: only what its owner saves ──────────────────────────────────────────────────────────────
 function save(name, parts, type) { const a = document.createElement('a'), url = URL.createObjectURL(new Blob(parts, { type })); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); }
@@ -221,12 +280,17 @@ $('save-png').addEventListener('click', () => {
 
 // ── the controls ────────────────────────────────────────────────────────────────────────────────────────────────────
 $('open').addEventListener('click', () => $('file').click());
-$('file').addEventListener('change', () => { const f = $('file').files[0]; $('file').value = ''; if (f) take(f); });
+$('file').addEventListener('change', () => { const f = [...$('file').files]; $('file').value = ''; if (f.length) several(f); });
 if (matchMedia('(max-width:700px)').matches) $('example').options[0].text = 'Examples';
 $('example').addEventListener('change', () => { if ($('example').value) example($('example').value); });
 $('noise').addEventListener('click', () => { S.noise += 1; read({ ...S.source, noise: S.noise }); });
-$('column').addEventListener('change', () => read({ ...S.source, noise: 0, choice: { column: $('column').value, ...($('taken').value === 'auto' ? {} : { how: $('taken').value }) } }));
-$('taken').addEventListener('change', () => read({ ...S.source, noise: 0, choice: { column: $('column').value, ...($('taken').value === 'auto' ? {} : { how: $('taken').value }) } }));
+// another column, or another way to take moves, reads the file again; if it came from the tray, the tray keeps the new reading
+const again = async () => {
+  if (!S.source) return; const one = tray.list.find((x) => x.got && x.got.source && x.got.source.file === S.source.file);
+  const end = await read({ ...S.source, noise: 0, choice: { column: $('column').value, ...($('taken').value === 'auto' ? {} : { how: $('taken').value }) } });
+  if (one && end && end.receipt) { one.got = end; shelf(); }
+};
+$('column').addEventListener('change', again); $('taken').addEventListener('change', again);
 for (const b of document.querySelectorAll('.stop')) b.addEventListener('click', async () => {
   const sigma = Number(b.dataset.sigma); if (S.busy || !S.receipt || !S.receipt.dial) return;
   if (sigma === S.receipt.dial.sigma && !S.held) return tell(`σ ${sigma} is where the earlier window set the dial.`);
@@ -245,7 +309,7 @@ time.addEventListener('keydown', (e) => { const step = { ArrowLeft: -1, ArrowRig
 sky.addEventListener('keydown', (e) => { const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!step || !S.view || !S.view.peaks.length) return; e.preventDefault(); const order = S.view.peaks.map((p, k) => k).sort((a, b) => S.view.peaks[a].period - S.view.peaks[b].period), i = order.indexOf(S.on); S.on = order[i < 0 ? 0 : (i + step + order.length) % order.length]; legend(); redraw(); });
 new ResizeObserver(redraw).observe(sky); new ResizeObserver(redraw).observe(time);
 let deep = 0; addEventListener('dragenter', (e) => { e.preventDefault(); deep++; $('dropnow').classList.add('on'); }); addEventListener('dragleave', () => { if (--deep <= 0) { deep = 0; $('dropnow').classList.remove('on'); } }); addEventListener('dragover', (e) => e.preventDefault());
-addEventListener('drop', (e) => { e.preventDefault(); deep = 0; $('dropnow').classList.remove('on'); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) take(f); });
+addEventListener('drop', (e) => { e.preventDefault(); deep = 0; $('dropnow').classList.remove('on'); if (e.dataTransfer) dropped(e.dataTransfer).then(several); });
 
 // ── below the instrument ────────────────────────────────────────────────────────────────────────────────────────────
 const unfold = () => { const el = location.hash.length > 1 && $(location.hash.slice(1)); if (el && el.tagName === 'DETAILS') { el.open = true; el.scrollIntoView(); } };
@@ -281,7 +345,8 @@ show(first.receipt, first.curve, first.path, { still: true }); tell('This readin
 reveal(document); light(document);
 const outside = () => performance.getEntriesByType('resource').filter((e) => /^(https?|wss?):/.test(e.name) && new URL(e.name).origin !== location.origin).length;
 const watch = () => { const n = outside(); $('net').className = `lamp-chip ${n ? 'bad' : 'on'}`; say('net', n ? `${n} requests went elsewhere` : 'nothing has left this machine'); }; watch(); setInterval(watch, 2000);
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).then(() => { $('off').className = 'lamp-chip on'; say('off', 'works offline now'); }).catch(() => say('off', 'online only here'));
+// a newer release is asked for at once: left to itself the browser waits for the page to fall quiet, and a reading on a slow machine is not quiet
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('./sw.js').then((r) => { if (r.active && navigator.onLine) r.update().catch(() => 0); return navigator.serviceWorker.ready; }).then(() => { $('off').className = 'lamp-chip on'; say('off', 'works offline now'); }).catch(() => say('off', 'online only here'));
 const start = async () => {
   const turn = S.turn, r = await ask(0, { ask: 'reopen', bytes: await get('./data/example/gb-power.sieve') }).catch((e) => ({ why: e.message }));
   if (turn !== S.turn) return; if (!r.receipt) return fault(r.why || 'the shipped reading could not be opened');

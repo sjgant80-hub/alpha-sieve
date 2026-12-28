@@ -9,6 +9,7 @@ import { series } from '../src/series.mjs';
 import { structureW } from '../vendor/fifth-number/src/primecut.mjs';
 import { level } from '../src/spectrum.mjs';
 import { pack as vault, unpack } from '../vendor/light/vault.mjs';
+import { entries, read as open } from '../vendor/seed-laptop/zip.mjs';
 import { calmly, near, range } from './kit.mjs';
 
 const te = new TextEncoder();
@@ -45,4 +46,30 @@ test('export: a replay reopens as it was, and not when its receipt or its pictur
 
 test('export: a saved file is named after the file it came from', () => {
   assert.equal(X.named('Prices 2024 (final).csv', 'receipt.json'), 'Prices-2024-final-.receipt.json'); assert.equal(X.named('x', 'png'), 'x.png'); assert.equal(X.named('.csv', 'png'), 'series.png');
+});
+
+test('export: a zip is the bytes every zip reader knows, and gives back what went in', async () => {
+  // written out by hand from the format: a local header and its file, twice, two directory entries, one end record
+  const by = (n, w) => range(w, (i) => Math.floor(n / 256 ** i) % 256), text = (s) => [...Buffer.from(s)], a = 0xe8b7be43, b = 0x352441c2, files = [{ name: 'a', bytes: te.encode('a') }, { name: 'é', bytes: te.encode('abc') }];
+  const about = (crc, size, long) => [20, 0, 0, 8, 0, 0, 0, 0, 33, 0, ...by(crc, 4), ...by(size, 4), ...by(size, 4), long, 0, 0, 0], blank = range(10, () => 0);
+  assert.deepEqual([...X.zip(files)], [80, 75, 3, 4, ...about(a, 1, 1), ...text('a'), ...text('a'), 80, 75, 3, 4, ...about(b, 3, 2), ...text('é'), ...text('abc'),
+    80, 75, 1, 2, 20, 0, ...about(a, 1, 1), ...blank, 0, 0, 0, 0, ...text('a'), 80, 75, 1, 2, 20, 0, ...about(b, 3, 2), ...blank, 32, 0, 0, 0, ...text('é'), 80, 75, 5, 6, 0, 0, 0, 0, 2, 0, 2, 0, 95, 0, 0, 0, 67, 0, 0, 0, 0, 0]);
+  const long = te.encode('x'.repeat(70000)), all = [{ name: 'long', bytes: long }, ...files], z = X.zip(all), got = entries(z); assert.equal(got.ok, true, got.why); assert.deepEqual(got.entries.map((e) => e.name), ['long', 'a', 'é']);
+  for (const [i, e] of got.entries.entries()) { const r = await open(z, e, () => assert.fail('nothing in it is squeezed')); assert.equal(r.ok, true, r.why); assert.deepEqual([...r.bytes], [...all[i].bytes]); }
+  assert.equal(X.zip([]).length, 22);
+});
+
+test('export: files dropped together leave together, and the ones that were not read are named with the reason', () => {
+  const td = new TextDecoder(), seal = (body) => R.sign(R.seal(body), new Uint8Array(32).fill(7)), about = (name) => ({ name, bytes: 1, sha256: '0'.repeat(64) });
+  const filing = seal(R.ofFiling(about('the accounts.pdf'), [{ n: 1, state: 'text' }], { lines: [], macro: [0, 0], flow: [0, 0], risk: [0, 0] }, RULES));
+  const few = series(`date,close\n${range(40, (i) => `${day(i)},${100 + i}`).join('\n')}`, 'few'), short = seal(R.ofSeries(about('few.csv'), few, I.begin(few, rule), null, rule));
+  const out = X.folder([{ name: 'own.csv', receipt: signed }, { name: 'a "b", c.pdf', receipt: filing }, { name: 'junk.csv', why: 'no numbers, "none"' }, { name: 'few.csv', receipt: short }]);
+  assert.deepEqual(out.map((f) => f.name), ['summary.csv', 'receipts/1-own.receipt.json', 'receipts/2-the-accounts.receipt.json', 'receipts/4-few.receipt.json']);
+  assert.deepEqual(out.slice(1).map((f) => td.decode(f.bytes)), [signed, filing, short].map((r) => JSON.stringify(r, null, 1) + '\n'));
+  const alive = signed.peaks.filter((p) => p.alive); assert.ok(alive.length >= 1 && alive.length < signed.peaks.length, 'one lives and one does not');
+  assert.equal(td.decode(out[0].bytes), ['file,verdict,cycles_tried,cycles_alive,periods_alive,unit,share_foretold,receipt,receipt_sha256,why_not',
+    `"own.csv",${signed.gate.last.verdict},${signed.peaks.length},${alive.length},${alive.map((p) => p.period).join(' ')},day,${signed.forward.foretold},receipts/1-own.receipt.json,${signed.receiptHash},""`,
+    `"a ""b"", c.pdf",NO READ,,,,,,receipts/2-the-accounts.receipt.json,${filing.receiptHash},""`,
+    '"junk.csv",NOT READ,,,,,,,,"no numbers, ""none"""',
+    `"few.csv",${short.refused.word},,,,,,receipts/4-few.receipt.json,${short.receiptHash},"${short.refused.why}"`, ''].join('\n'));
 });
