@@ -70,7 +70,7 @@ export const years = calm((list) => {
 });
 
 /** same(printed, fact, power) → an amount printed in thousands or millions is the fact's, to the last place it is printed to */
-const same = (printed, f, power) => Math.abs((amount(f.shown) * 10 ** f.scale) / 10 ** power - Math.abs(printed)) <= 0.5000001 * 10 ** -(String(printed).split('.')[1] || '').length;
+const same = (printed, f, power) => Math.trunc(1.999999 * ((amount(f.shown) * 10 ** f.scale) / 10 ** power - Math.abs(printed)) * 10 ** (String(printed).split('.')[1] || '').length) === 0;
 
 export const judge = calm((text, reader, every) => {
   const { marked, list } = facts(text), two = years(list), lines = reader.rows(text), seen = reader.rows(marked), taken = reader.evidence(reader.items([{ n: 1, lines }]));
@@ -91,7 +91,7 @@ export const judge = calm((text, reader, every) => {
     const own = a.length + b.length > 0 && names.some((name) => is(a, name, 0) && is(b, name, 1));
     const both = own ? [] : names.map((name) => [0, 1].map((k) => list.filter((f) => f.name === name && f.shown !== '' && fits(f, what, k)))).filter(([x, y]) => x.length > 0 && y.length > 0);
     const again = !(now === 0 && before === 0) && both.some(([x, y]) => [0, 3, 6, 9].some((power) => x.some((f) => same(now, f, power) && way(now, f)) && y.some((f) => same(before, f, power) && way(before, f))));
-    const verdict = own || again ? 'right' : a.length + b.length > 0 || (every && both.length > 0) ? 'other' : 'unjudged', by = own ? 'its own tag' : again ? 'the same amounts elsewhere' : a.length + b.length > 0 ? 'its own tag' : 'no tag';
+    const verdict = own || again ? 'right' : a.length + b.length > 0 || (every && both.length > 0 && !(now === 0 && before === 0)) ? 'other' : 'unjudged', by = own ? 'its own tag' : again ? 'the same amounts elsewhere' : a.length + b.length > 0 ? 'its own tag' : 'no tag';
     out.lines.push({ what, label, now, before, by, verdict, tags: [...a, ...b].map((f) => `${f.name}${f.members.map((m) => ` [${m}]`).join('')} ${f.end}`) });
   }
   for (const what of Object.keys(NAMES)) {
