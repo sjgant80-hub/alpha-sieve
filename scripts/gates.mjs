@@ -24,6 +24,7 @@ export const GATED = [
   ['src/strict.mjs', ['test/strict.test.mjs']],
   ['src/accounts.mjs', ['test/accounts.test.mjs']],
   ...['tagged', 'rulings4'].map((n) => [`src/${n}.mjs`, ['test/tagged.test.mjs']]),
+  ...['printed', 'onpaper', 'rulings5'].map((n) => [`src/${n}.mjs`, ['test/printed.test.mjs']]),
   ['src/export.mjs', ['test/export.test.mjs']],
   ['genome/cell.mjs', ['test/genome.test.mjs']],
 ];
