@@ -57,11 +57,24 @@ const KEYS = {
 const BEST = { 'what came in': /^total (?!interest)/, 'what it cost': /non-?interest/, borrowings: /long-term|\bcurrent\b/, 'what is owed within a year': /within/, 'what is owed later': /after/ };
 const LOSS = /^(?:net |operating |retained |cash |flows? )*(?:loss|liabilities|deficit|decrease|outflow|used|absorbed)\b/;
 
+/** a page is what a person sees on it: an element its style hides is not read, nor anything inside it. One that never ends hides nothing */
+const HIDES = /\bstyle\s*=\s*(?:"[^"]*|'[^']*)\bdisplay\s*:\s*none\b/i, ALONE = /^(?:br|hr|img|input|col)$/i;
+const seen = (text) => {
+  let out = '', from = 0, at = 0, name = null, deep = 0;
+  for (const m of text.matchAll(/<(\/?)([a-z][\w:-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/gi)) {
+    const what = m[2].toLowerCase(); if (m[3].endsWith('/')) continue;
+    if (name === null) { if (!m[1] && HIDES.test(m[3]) && !ALONE.test(what)) { name = what; deep = 1; at = m.index; } continue; }
+    if (what !== name) continue;
+    if (m[1]) deep--; else deep++;
+    if (deep === 0) { out += `${text.slice(from, at)} `; from = m.index + m[0].length; name = null; }
+  }
+  return out + text.slice(from);
+};
 const ROW = '\u0001';
 /** a block inside a row of a table ends nothing; the row does. A tag inside a word does not break it, nor a > inside a quoted attribute end it */
 export const rows = calm((text) => {
   let deep = 0;
-  const laid = text.replace(/<ix:header\b[\s\S]*?<\/ix:header>/gi, ' ').replace(/<(\/?[a-z][\w:-]*)(?:"[^"]*"|'[^']*'|[^'">])*>/gi, '<$1>').replace(/(?<=[a-z])(?:<\/?(?:span|font|a|b|i|u|em|strong|ix:[a-z]+)>)+(?=[a-z])/gi, '').replace(/<(\/?)(tr|p|div|h\d|li|br)>/gi, (tag, end, name) => {
+  const laid = seen(text).replace(/<ix:header\b[\s\S]*?<\/ix:header>/gi, ' ').replace(/<(\/?[a-z][\w:-]*)(?:"[^"]*"|'[^']*'|[^'">])*>/gi, '<$1>').replace(/(?<=[a-z])(?:<\/?(?:span|font|a|b|i|u|em|strong|ix:[a-z]+)>)+(?=[a-z])/gi, '').replace(/<(\/?)(tr|p|div|h\d|li|br)>/gi, (tag, end, name) => {
     if (name.toLowerCase() !== 'tr') return deep > 0 ? ' ' : tag;
     deep = Math.max(0, deep + (end ? -1 : 1));
     return end ? `${ROW}</tr>` : '</tr>';
@@ -78,12 +91,14 @@ export const rows = calm((text) => {
   return out;
 });
 
+/** the day a date names, however it is written */
+const day = (date) => date.match(/\d+|[a-z]{3,}/gi).map((x) => (/\d/.test(x) ? Number(x) % 100 : 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(x.slice(0, 3).toLowerCase()) / 3 + 1)).sort().join();
 export const heads = calm((line) => {
   const bare = line.replace(/\b(?:company|registered|registration)?(?: registration)? ?(?:no\b\.?|number)[ :.]*[a-z]{0,2}\d+/gi, ' ').replace(SPAN, ' '), left = bare.replace(YEAR, ' ').replace(/[£$€] ?[’']?000s?\b/g, ' ');
   if (/\d{3}|\d[.,]\d|\.$|respectively|(?:increase|decrease|change).*\bfrom\b/i.test(left) || /\d (?:vs\b|versus)/i.test(bare) || left.split(/[^a-z]+/i).filter((w) => w.length > 1).length > 14) return [];
   const dates = bare.match(YEAR) || [], list = dates.map((d) => { const y = /^\d{4}-/.test(d) ? d.slice(0, 4) : d.match(/(\d{4}|\d\d)$/)[1]; return Number(y.length === 2 ? `20${y}` : y); });
-  // a line of two dates and nothing else, both in one year, is two periods that ended in it
-  const twin = list.length === 2 && !/[a-z]/i.test(left.replace(DATED, '')) && (dates[0].length === 4 || dates[0] !== dates[1]);
+  // a line of two years, or of two days, and nothing else, both in one year, is two periods that ended in it
+  const twin = list.length === 2 && !/[a-z]/i.test(left.replace(DATED, '')) && (dates[0].length === 4 ? dates[1].length === 4 : dates[1].length === 4 ? !/[a-z]/i.test(bare) : day(dates[0]) !== day(dates[1]));
   return twin || new Set(list).size > 1 ? list : [];
 });
 
@@ -98,8 +113,10 @@ export const figures = calm((line) => {
 /** (loss)/profit, profit/(loss) and profit/loss are the first of the two; a (loss) by itself is a loss; a note's number is no part of a name */
 const plain = (label) => label.replace(/(?<!(?:increase|profit|surplus|income|assets) ?\/? ?)\((loss|deficit|decrease)\)(?= (?:in|for|before|after|on|from)\b)/gi, '$1').replace(/ ?\/ ?\([^)]*\)|\([^)]*\) ?\/ ?|\([^)]*\)/g, ' ').replace(/\b([a-z]+) ?\/ ?[a-z]+\b/gi, '$1').replace(/\s*\bnotes?\b[\d, and]*$/i, '').replace(/(?: \d{1,2}[a-z]?(?: ?[,/&] ?\d{1,2}[a-z]?)*)+$/i, '').replace(/[.:$\s]+$/, '').replace(/ ?& ?/g, ' and ').replace(/\s+/g, ' ').trim();
 
-/** a date with a line to itself: a heading that gives each column a line */
-const alone = (line) => line !== undefined && line.replace(YEAR, '').replace(/[£$€\s]|notes?/gi, '') === '';
+/** a date with a line to itself, or a period ended on one: a heading that gives each column a line */
+const alone = (line) => line !== undefined && line.replace(YEAR, '').replace(/\b(?:notes?|for|the|\d+ (?:months|weeks|days)|years?|period|ended|ending|unaudited)\b|[£$€\s]/gi, '') === '';
+/** two days over two years: a heading whose rows are the day of each column, and then its year */
+const OVER = new RegExp(`^(\\d\\d? ${MONTH}) (\\d\\d? ${MONTH}) (\\d{4}) (\\d{4})[£$€ ]*$`, 'i');
 /** where a year's column is: the last of its first run, so that of three funds and their total it is the total */
 const seat = (columns, y) => { let k = columns.indexOf(y); while (columns[k + 1] === y) k++; return k; };
 
@@ -107,7 +124,7 @@ export const items = calm((pages) => {
   const out = []; let table = 0;
   for (const { n, lines } of pages) {
     let statement = null, columns = [], noted = false, reached = 0, above = '', aside = -9, parts = [], filled = false;
-    const at = (i) => { const own = heads(lines[i]); return own.length === 0 && alone(lines[i]) && alone(lines[i - 1]) ? heads(`${lines[i - 1]} ${lines[i]}`) : own; };
+    const at = (i) => { const own = heads(lines[i]), two = `${lines[i - 1]} ${lines[i]}`; return own.length > 0 ? own : OVER.test(two) ? heads(two.replace(OVER, '$1 $3 $2 $4')) : alone(lines[i]) && alone(lines[i - 1]) ? heads(two) : own; };
     lines.forEach((raw, i) => {
       const titled = (l) => TITLES.find(([, test]) => test.test(l.replace(/[()]/g, ''))), line = raw.replace(/\s+/g, ' ').trim(), row = figures(line), years = at(i);
       let { label, list } = row;
@@ -129,7 +146,7 @@ export const items = calm((pages) => {
       if (statement === null || columns.length === 0 || line.length > 400) return;
       // last year | name | this year: a year on either side of the name
       const first = label.split(' ')[0], each = [...new Set(columns)], fit = () => [each, columns].find((c) => list.length === c.length || (list.length === c.length + 1 && MARK.test(list[0])));
-      if (columns.length === 2 && columns[0] < columns[1] && FIGURE.test(first)) { label = label.slice(first.length + 1); list = [...list.slice(0, -1), first, list[list.length - 1]]; }
+      if (columns.length === 2 && columns[0] === Math.min(...columns) && FIGURE.test(first)) { label = label.slice(first.length + 1); list = [...list.slice(0, -1), first, list[list.length - 1]]; }
       // the same figures twice on a row: the line, and what the lines come to so far
       if (fit() === undefined && list.slice(-each.length).join() === list.slice(-2 * each.length, -each.length).join()) list = list.slice(0, -each.length);
       const wide = fit();

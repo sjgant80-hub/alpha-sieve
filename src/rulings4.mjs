@@ -4,7 +4,7 @@
 //                        makes of the same filings
 import { calm } from './calm.mjs';
 
-export const SHARES = Object.freeze({ uk: { right: 0.99, found: 0.95 }, us: { right: 0.95, found: 0.85 }, read: 0.95 });
+export const SHARES = Object.freeze({ uk: { right: 0.99, found: 0.95 }, us: { right: 0.97, found: 0.9 }, read: 0.95 });
 
 export const added = calm((parts) => {
   const sum = (a, b) => (typeof a === 'number' ? a + b : Array.isArray(a) ? [...a, ...b] : Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((k) => [k, k in a && k in b ? sum(a[k], b[k]) : k in a ? a[k] : b[k]])));
