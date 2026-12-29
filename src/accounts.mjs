@@ -136,7 +136,7 @@ export const evidence = calm((list) => {
       const hit = kept.find((t) => what in t)?.[what][0];
       if (hit === undefined) continue;
       const { table, ...of } = hit, lost = LOSS.test(hit.label.toLowerCase()) && hit.now >= 0 && hit.before >= 0 ? -1 : 1, line = { ...of, now: lost * hit.now || 0, before: lost * hit.before || 0 };     // a loss with no bracket round it is a loss, and cash used is cash gone
-      const same = Math.sign(line.now) !== Math.sign(line.before), size = (x) => (sign === -1 && same ? Math.abs(x) : x);   // a cost is a cost with or without brackets
+      const same = Math.sign(line.now) === Math.sign(line.before), size = (x) => (sign === -1 && same ? Math.abs(x) : x);   // a cost is a cost with or without brackets
       const way = sign * Math.sign(size(line.now) - size(line.before)) || 0;
       if (way === 1) out[reader][0]++;
       if (way === -1) out[reader][1]++;

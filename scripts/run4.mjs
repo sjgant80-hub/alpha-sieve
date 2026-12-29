@@ -65,9 +65,10 @@ if (part === 'slice') {
     // a report filed for several companies at once is listed once for each: it is one report
     const index = Buffer.from(await (await get(address)).arrayBuffer()), list = [...new Map(index.toString('latin1').split('\n').filter((l) => /^10-K {2}/.test(l)).map((l) => /(edgar\/data\/\d+\/([\d-]+)\.txt)/.exec(l)).map((m) => [m[2], m[1]])).entries()], none = [];
     const sent = async (path) => {
-      const stop = new AbortController(), r = await get(`https://www.sec.gov/Archives/${path}`, stop.signal), text = new TextDecoder('latin1'), parts = []; let tail = '';
-      for await (const chunk of r.body) { const t = text.decode(chunk, { stream: true }); parts.push(t); if ((tail + t).includes('</DOCUMENT>')) { stop.abort(); return parts.join(''); } tail = t.slice(-20); }
-      throw new Error(`${path} broke off`);
+      const stop = new AbortController(), r = await get(`https://www.sec.gov/Archives/${path}`, stop.signal), text = new TextDecoder('latin1'), parts = []; let tail = '', whole = false;
+      for await (const chunk of r.body) { const t = text.decode(chunk, { stream: true }); parts.push(t); if ((tail + t).includes('</DOCUMENT>')) { whole = true; break; } tail = t.slice(-20); }
+      stop.abort(); if (!whole) throw new Error(`${path} broke off`);
+      return parts.join('');
     };
     for (const [name, path] of list) {
       let all = null; for (let n = 1; all === null; n++) all = await sent(path).catch(async (e) => { if (n === 5) throw e; await wait(n * 5000); return null; });
