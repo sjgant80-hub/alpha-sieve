@@ -1,0 +1,19 @@
+{
+ "v": "alpha-sieve-seal/5",
+ "note": "every file that can change a result, frozen before the sealed run",
+ "files": {
+  "src/printed.mjs": "6f2856825e2b926f1a91b60a6048531825735355c44dcca7cfb0c13408134aa3",
+  "src/onpaper.mjs": "c8816e1a0e5cc877b6457a0ded263b9909d40573b4258df96b110c831302e373",
+  "src/rulings5.mjs": "ca751235901644c6307cfb25f1fff9e25249c774233777e9b2155848f676be51",
+  "src/accounts.mjs": "33443ada099e20ce514d4df90962bbed809d19a57b7e7e9615c30d1fec302b37",
+  "src/tagged.mjs": "5c4347b0d602df750884385fb5898e7d5308d1f54aa555c11487af518ffc20d1",
+  "src/rulings4.mjs": "f4094e48a572af63201870423a6c7c0b5d93116ab0b3df596b05bb881c9cf825",
+  "src/calm.mjs": "d763fc91db6254d102b87adb33340f81b8348e00d7ae10a3165a11d3324e7949",
+  "src/filing.mjs": "9ac5e1fc3f04637efd05fe127552df4f990ce8400e3b3d4fe0391b85357b2277",
+  "CLAIMS-5.md": "f451e1f81a675cd32793bd4020f46d38071d22789edd00ce4aa489af10c4eeb0",
+  "scripts/run5.mjs": "f300b37d5373672288fd2a9a8fc4b413226bb4a9edec220a8689d7285b84ff67",
+  "scripts/chrome.mjs": "ca5aedc852cf09dfdfde5c81906fbe87579e3e60e6287d272d393c2dedb6c597",
+  ".github/workflows/run-5.yml": "baae42bf277e14c238a8d612f06971dd3b70de8bcfc98621b07ee049feb798f2",
+  "vendor/ORGANS.json": "d9cc62a8ba767a6ed0818e2685ef4988c9170808f37bbd3b033faa9e8b5331fc"
+ }
+}

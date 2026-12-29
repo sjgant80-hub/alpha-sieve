@@ -15,7 +15,7 @@ const ROUNDS = {
   2: { seal: 'SEAL-2.json', run: 'data/run-2.json', sources: 'data/sources-2.json', files: () => Object.keys(json('SEAL-2.json').files) },
   3: { seal: 'SEAL-3.json', run: 'data/run-3.json', sources: 'data/sources-3.json', files: () => [...readdirSync('src').filter((f) => f.endsWith('.mjs') && ![...NOT_HERE, ...LATER, ...LAST].includes(f)).sort().map((f) => `src/${f}`), 'CLAIMS-3.md', 'scripts/run3.mjs', 'scripts/reading.mjs', 'scripts/reading2.mjs', 'scripts/reading3.mjs', 'data/sources-3.json', 'vendor/ORGANS.json'] },
   4: { seal: 'SEAL-4.json', run: 'data/run-4.json', sources: null, files: () => [...LATER.map((f) => `src/${f}`), 'src/calm.mjs', 'src/filing.mjs', 'CLAIMS-4.md', 'scripts/run4.mjs', '.github/workflows/run-4.yml'] },
-  5: { seal: 'SEAL-5.json', run: 'data/run-5.json', sources: null, files: () => [...[...LAST, ...LATER, 'calm.mjs', 'filing.mjs'].map((f) => `src/${f}`), 'CLAIMS-5.md', 'scripts/run5.mjs', 'scripts/chrome.mjs', '.github/workflows/run-5.yml'] },
+  5: { seal: 'SEAL-5.json', run: 'data/run-5.json', sources: null, files: () => [...[...LAST, ...LATER, 'calm.mjs', 'filing.mjs'].map((f) => `src/${f}`), 'CLAIMS-5.md', 'scripts/run5.mjs', 'scripts/chrome.mjs', '.github/workflows/run-5.yml', 'vendor/ORGANS.json'] },
 };
 /** check(round) → what has changed since that round's seal, in words, or null when nothing has */
 export function check(round = 1) {
