@@ -23,8 +23,8 @@ import { open, serve } from './chrome.mjs';
 import { check } from './seal.mjs';
 
 const DAYS = {
-  uk: { sealed: '2026-12-19', rehearsal: '2026-12-26', from: (d) => `https://download.companieshouse.gov.uk/Accounts_Bulk_Data-${d}.zip` },
-  us: { sealed: '2026-02-25', rehearsal: '2026-02-20', from: (d) => `https://www.sec.gov/Archives/edgar/daily-index/${d.slice(0, 4)}/QTR1/form.${d.replaceAll('-', '')}.idx` },
+  uk: { sealed: '2026-12-19', rehearsal: '2026-12-25', from: (d) => `https://download.companieshouse.gov.uk/Accounts_Bulk_Data-${d}.zip` },
+  us: { sealed: '2026-02-25', rehearsal: '2026-02-26', from: (d) => `https://www.sec.gov/Archives/edgar/daily-index/${d.slice(0, 4)}/QTR1/form.${d.replaceAll('-', '')}.idx` },
 };
 /** the paper each country prints on, in inches */
 const PAPER = { uk: { paperWidth: 8.27, paperHeight: 11.69 }, us: { paperWidth: 8.5, paperHeight: 11 } };
@@ -51,11 +51,11 @@ const short = (c) => ({ ...c, wrong: c.wrong.length, missed: 0 });
 
 /** one filing, from its web page and its print */
 function read(text, bytes, name, every) {
-  const web = judge(text, reader, every), doc = extract(bytes), pages = doc.ok ? doc.pages : [], flat = pages.flatMap((p) => p.lines), from = new Map();
+  const web = judge(text, reader, every), told = (web && web.lines) || [], doc = extract(bytes), pages = doc.ok ? doc.pages : [], flat = pages.flatMap((p) => p.lines), from = new Map();
   for (let i = 0, n = 0; i < pages.length; n += pages[i].lines.length, i++) from.set(pages[i].n, n);
   const on = (e) => e.lines.map((l) => ({ ...l, row: from.get(l.page) + l.row })), now = on(taken(pages)), was = on(reader.evidence(reader.items(pages)));
   return { filings: 1, sheets: pages.length, unread: doc.ok && pages.every((p) => p.state === 'text' || p.state === 'empty') ? [] : [name], ...counted(judged(text, whole(pages).lines, now, reader, every), name),
-    first: short(counted(judged(text, flat, was, reader, every), name)), web: short(counted(web, name)), alike: alike((web && web.lines) || [], now) };
+    first: short(counted(judged(text, flat, was, reader, every), name)), web: short(counted(web, name)), alike: alike(told, now), unlike: told.filter((l) => alike([l], now).same === 0).map((l) => ({ filing: name, what: l.what, label: l.label })) };
 }
 
 if (part === 'slice') {
@@ -119,7 +119,7 @@ if (part === 'slice') {
   const register = (name) => {
     const parts = readdirSync(out).filter((f) => new RegExp(`^${name}-\\d+\\.json$`).test(f)).sort().map((f) => JSON.parse(readFileSync(`${out}/${f}`, 'utf8'))), known = JSON.stringify(parts[0].known);
     if (parts.some((p) => JSON.stringify(p.known) !== known)) throw new Error(`${name}: its parts were not made from the same day`);
-    const all = added(parts.map((p) => p.counts)); all.wrong.sort((a, b) => (a.filing + a.what < b.filing + b.what ? -1 : 1)); for (const l of [all.none, all.unprinted, all.unread, ...Object.values(all.missed)]) l.sort();
+    const all = added(parts.map((p) => p.counts)); for (const l of [all.wrong, all.unlike]) l.sort((a, b) => (a.filing + a.what < b.filing + b.what ? -1 : 1)); for (const l of [all.none, all.unprinted, all.unread, ...Object.values(all.missed)]) l.sort();
     return { ...parts[0].known, ...all };
   };
   const uk = register('uk'), us = register('us'), table = rulings5({ uk, us }), of = (r) => Object.values(r.kinds).reduce((s, k) => ({ right: s.right + k.right, judged: s.judged + k.right + k.other, found: s.found + k.found, there: s.there + k.there }), { right: 0, judged: 0, found: 0, there: 0 });

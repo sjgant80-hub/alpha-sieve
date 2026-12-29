@@ -8,8 +8,8 @@
 import { judge } from './tagged.mjs';
 import { calm } from './calm.mjs';
 
-/** what a print may change is the spaces, the money signs and the kind of dash */
-const said = (line) => line.toLowerCase().replace(/[^a-z\d()]/g, '');
+/** what a print may change is the spaces, the money signs and the kind of dash; and a raised mark, (1) or (a), it may lift off its line */
+const said = (line) => line.toLowerCase().replace(/(?<=[a-z]) \((?:\d|[a-z])\)(?= .*\d)/, '').replace(/[^a-z\d()]/g, '');
 
 export const places = calm((web, paper) => {
   const rows = new Map(), met = new Map();
