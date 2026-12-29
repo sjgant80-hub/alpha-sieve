@@ -20,17 +20,19 @@ const TITLES = ['Income statement', 'Cash flow statement', 'Balance sheet'], REA
 /** a name is wrapped only where its next word had no room. How wide a name is on paper, near enough: a small letter 2, a capital 2.5, a thin one 1. This much of the widest near by is taken for the edge */
 const EDGE = 0.8, wide = (name) => 2 * name.length + (name.match(/[A-Z]/g) || []).length / 2 - (name.match(/[fijlrtI .,:;'’()/-]/g) || []).length;
 /** a line that starts in the middle of something: with a small letter, with a word that starts nothing, or as the one word a name still lacked. "(Loss)/profit" is a start */
-const OPENS = /^[a-z&]|^\([^A-Z]|^\d{1,2}\)|^(?:AND|OR|OF|TO|BY|THAN|WITH|FOR|FROM|IN|BEFORE|AFTER|ATTRIBUTABLE|AMONG|(?:SHARES )?AVAILABLE)\b/, LASTS = /^(?:year|period|equivalents|activities|operations|liabilities|income|shares|corporation|company|limited|inc|plc)\.?$/i;
+const OPENS = /^[a-z&]|^\([^A-Z]|^\d{1,2}\)|^(?:AND|OR|OF|TO|BY|THAN|WITH|FOR|FROM|IN|BEFORE|AFTER|ATTRIBUTABLE|AMONG|(?:SHARES )?AVAILABLE)\b/, LASTS = /^(?:(?:year|period):?|equivalents|activities|operations|liabilities|income|shares|corporation|company|limited|inc|plc)\.?$/i;
 /** and one that stops there. "Income from" stops nowhere, it is the heading of what stands under it; and "OPERATING PROFIT and" is one caption of two */
 const HANGS = /(?:\b(?:and|or|of|in|for|to|by|the|an?|at|with|before|after|less|over|than|per|its|among|restricted|discretionary|the financial|and total)|s['’]|[,(&/–—-])$/i, CAPTION = /(?:^|[A-Z]{2} )and$/;
 /** after one of these a name goes on whether or not there was room */
 const STOPS = /\b(?:the|for|of|than)$/i;
 /** what goes on with one of these is the rest of a name even where there was room, when the reader knows the whole and not what it has so far: "of year", "within one year" */
-const RESTS = /^(?:of|in|at|for|to|from|and|or|by|the|than|within|after|before|year|period)\b/;
+const RESTS = /^(?:of|in|at|for|to|from|and|or|by|the|than|within|after|before|falling|due|year|period)\b/;
 /** a heading of columns wraps as well: "Unrestricted Restricted" over "funds funds Total funds", and a date before its month or its year. A year that was restated has that word under it, and stands higher than the years beside it: "2024 2023" over "2025 as restated as restated", with a line of raised marks between or without. And over the change in a year stands that word: "Increase" over "2025 from 2024", which is no two years */
 const KINDS = /^(?:(?:unrestricted|restricted|designated|general|endowment|total) ?)+$/i, FUNDS = /^funds?\b/i, BROKEN = /(?<![./\d-])\b(?:\d{1,2}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*)$/i, AGAIN = /\(?\b(?:(?:as )?(?:revised|restated)|as (?:adjusted|recast))\b\)?/gi, ONCE = /^\(?(?:as )?(?:revised|restated)\)?$/i, RAISED = /^(?:\(?[1-9a-z]\)?(?: |$))+$/i, CHANGE = /\b(?:increase|decrease|change)s?\)?$/i, SINCE = /\bfrom (?:19|20)\d\d\b/i, YEARS = /^(?:(?:\d{1,2}[./]\d{1,2}[./]\d\d|(?:19|20)\d\d)(?: |$))+$/;
 /** the lines that together stand in no table but that statement, whether or not its title was printed */
-const MARKS = [['risk', TITLES[2], [/^(?:total assets less current liabilities|capital and reserves)\b/i]], ['macro', TITLES[0], [/^administrative expenses\b/i, /^(?:gross|operating) (?:profit|loss)\b/i]]];
+const MARKS = [['risk', TITLES[2], [/^(?:total assets less current liabilities|capital and reserves)\b/i]], ['macro', TITLES[0], [/^administrative expenses\b/i, /^(?:gross|operating) (?:profit|loss)\b/i]], ['flow', TITLES[1], [/^net cash\b.*\boperating activities\b/i, /^cash flows? from investing activities\b/i]]];
+/** the number of a note: 5, 12, 5.1 */
+const NOTE = /^[1-9]\d?(?:\.\d)?$/;
 
 export const known = calm((name) => TITLES.some((title) => evidence(items([{ n: 1, lines: [title, '2026 2025', `${name} 20 10`] }])).lines.length > 0));
 
@@ -43,16 +45,16 @@ export const spaced = calm((label) => {
   return lead + ([...name.matchAll(/(?<=[A-Z])(?=(?:AND|AFTER|ASSETS|AT|ACTIVITIES)\b)/g)].map(({ index: k }) => `${name.slice(0, k)} ${name.slice(k)}`).find((two) => (!known(name) && known(two)) || (!title(name) && title(two))) || name);
 });
 
-/** what stands with no gap on paper: 2025December, Note20262025, year 5(502,368)(491,002). In "42,487,0552,487,055" the 4 may be a note's, so
+/** what stands with no gap on paper: 2025December, Note20262025, year 5(502,368)(491,002), year 4(668)(668); or with one too many: (20,586 ). In "42,487,0552,487,055" the 4 may be a note's, so
  *  figures with no brackets are parted only where no note can stand: after the name of a sum, or with no name at all */
 const SUM = /^(?:(?:net|total|capital and|shareholders?|members|equity)\b[^\d(]*)?$/i, PAIR = /(?<![\d,])(\d{1,3}(?:,\d{3})+)(?=\d{1,3}(?:,\d{3})+(?![\d,]))/g;
 const parted = (text) => {
-  const apart = text.replace(/((?:19|20)\d\d)(?=(?:19|20)\d\d\b)/g, ' $1 ').replace(/\b((?:19|20)\d\d)(?=[A-Z][a-z])/g, '$1 ').replace(/(?<=[a-z\d)])(?=\(\d{1,3}(?:,\d{3})+\))/g, ' ').trim(), k = apart.search(/\d/), name = apart.slice(0, k);
+  const apart = text.replace(/(?<=\(\d[\d,.]*) \)/g, ')').replace(/(\(\d{1,3}\))(\(\d{1,3}\))$/, ' $1 $2').replace(/((?:19|20)\d\d)(?=(?:19|20)\d\d\b)/g, ' $1 ').replace(/\b((?:19|20)\d\d)(?=[A-Z][a-z])/g, '$1 ').replace(/(?<=[a-z\d)])(?=\(\d{1,3}(?:,\d{3})+\))/g, ' ').trim(), k = apart.search(/\d/), name = apart.slice(0, k);
   return k >= 0 && SUM.test(name) ? name.replace(/[a-z’']$/i, '$& ') + apart.slice(k).replace(PAIR, '$1 ') : apart;
 };
 
-/** a row that breaks off inside its last figure: 570,062 473,96 or (395,402) 357,271 (1 */
-const broken = (text) => { const [last, end] = text.replace(/[£$€]/g, ' ').trim().split(/\s+/).slice(-2); return end !== undefined && figures(last).list.length === 1 && /^\(?\d{1,3}(?:,\d{3})*,\d{0,2}$|^\((?!(?:19|20)\d\d$)\d[\d,]*$/.test(end); };
+/** a row that breaks off inside its last figure: 570,062 473,96 or (395,402) 357,271 (1. Or before its decimals, when it is a line the reader wants: no company gives this year as 30,418.0 and last year as 29,913 */
+const broken = (text) => { const row = text.replace(/[£$€]|\.$/g, ' ').trim(), [last, end] = row.split(/\s+/).slice(-2); return end !== undefined && figures(last).list.length === 1 && (/^\(?\d{1,3}(?:,\d{3})*,\d{0,2}$|^\((?!(?:19|20)\d\d$)\d[\d,]*$/.test(end) || (/\.\d+\)?$/.test(last) && /^[1-9][\d,]*$/.test(end) && known(figures(row).label))); };
 export const sound = calm((pages) => pages.map((p) => (p.lines.filter(broken).length > 1 ? { ...p, state: 'cut off', lines: [] } : p)));
 
 const YEAR = /\b(?:19|20)\d\d\b/;
@@ -63,7 +65,7 @@ const leads = (label) => (label.match(/^\(?\d[\d,]*\)? (?=.*[a-z])|^[-–—] (?
 const line = (page, row, text, two) => {
   const { label: said, list } = figures(text), lead = two ? leads(said) : '', label = said.slice(lead.length);
   const short = label.length < LONG, years = heads(text).length > 0, full = short && list.length > (lead === '' ? 1 : 0) && (!years || (YEAR.test(label) && !list.some((x) => YEAR.test(x)))), name = full || !years ? spaced(label) : text, free = short && !years && /[a-z]|^\d{1,2}\)$/i.test(name) && !/^\((?:[a-z]|continued)\)$/i.test(name);
-  return { page, row, text: name === text || name === label ? text : [lead + name, ...list].join(' '), lead, name, list, full, words: free && lead === '' && list.length === 0, noted: free && list.length === 1 && /^[1-9]\d?$/.test(list[0]), tail: short && years && !full && /^[a-z]/.test(text) };
+  return { page, row, text: name === text || name === label ? text : [lead + name, ...list].join(' '), lead, name, list, full, words: free && lead === '' && list.length === 0, noted: free && list.length === 1 && NOTE.test(list[0]), tail: short && years && !full && /^[a-z]/.test(text) };
 };
 
 /** running text: eight words or more, and more than half of them start with a small letter */
@@ -74,8 +76,8 @@ const goes = (upper, lower, edge) => prose(upper) && !/[.:;]$/.test(upper) && ![
  *  on two lines nothing says which is on the left. But every line has a piece of the left column's date and then a piece of the right one's. So the words are dealt out in
  *  every way there is, and a way counts when it leaves two whole dates. Where several do, it is one with a date that is printed above, the sheet's own; and where years
  *  stand one over the other, as a restated one does, this year comes first */
-const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[.,]?', NTH = '\\d{1,2}(?:st|nd|rd|th)?,?', WORD = '(?:for|the|from|to|years?|periods?|months|weeks|days|ended|ending|end|\\(?(?:un)?audited\\)?)', DATE = `(?:${NTH} ${MONTH} |${MONTH} ${NTH} )?(?:19|20)\\d\\d|\\d{1,2}[./]\\d{1,2}[./](?:\\d{4}|\\d\\d)`;
-const REST = '\\(?(?:as )?(?:revised|restated)\\)?', PIECE = new RegExp(`^(?:(?:[£$€]\\S*|notes?|\\(?as|${REST}|${NTH}|${MONTH}|${WORD}|[-–—]|${DATE})(?: |$))+$`, 'i'), COLUMN = new RegExp(`^(?:(?:\\d{1,2} )?${WORD} )*(?:(?:${DATE}) (?:to|[-–—]) )?(${DATE})(?: ${REST})?$`, 'i'), DATES = new RegExp(DATE, 'gi');
+const AUDIT = '\\(?(?:un)?audited\\)?', MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[.,]?', NTH = '\\d{1,2}(?:st|nd|rd|th)?,?', WORD = `(?:for|the|from|to|years?|periods?|months|weeks|days|ended|ending|end|${AUDIT})`, DATE = `(?:${NTH} ${MONTH} |${MONTH} ${NTH} )?(?:19|20)\\d\\d|\\d{1,2}[./]\\d{1,2}[./](?:\\d{4}|\\d\\d)`;
+const REST = '\\(?(?:as )?(?:revised|restated)\\)?', PIECE = new RegExp(`^(?:(?:[£$€]\\S*|notes?|\\(?as|${REST}|${NTH}|${MONTH}|${WORD}|[-–—]|${DATE})(?: |$))+$`, 'i'), COLUMN = new RegExp(`^(?:(?:\\d{1,2} )?${WORD} )*(?:(?:${DATE}) (?:to|[-–—]) )?(${DATE})(?: (?:${REST}|${AUDIT}))?$`, 'i'), DATES = new RegExp(DATE, 'gi');
 /** the date of a column's heading, or '' when it is no heading of one */
 const dated = (words) => (words.join(' ').match(COLUMN) || ['', ''])[1];
 const when = (date) => { const [d, m, y] = /[./]/.test(date) ? date.split(/[./]/) : [(date.match(/\b\d{1,2}(?!\d)/) || [0])[0], 1 + 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf((date.match(/[a-z]{3}/i) || ['-'])[0].toLowerCase()) / 3, date.slice(-4)]; return 1e4 * `20${y}`.slice(-4) + 100 * m + Number(d); };
@@ -106,6 +108,9 @@ const headed = (lines) => {
   return out;
 };
 
+/** running text with the older year first is no heading: in a sentence years stand in no order of columns. "31, 2024; 5 shares issued and outstanding as of December 31, 2025 and" */
+const tale = (text) => { const [first, then] = heads(text); return first < then && text.split(' ').filter((w) => /^[a-z]/.test(w) && !PIECE.test(w)).length > 3; };
+
 /** what a narrow cell leaves behind. Its closing bracket: "(159,237 Amounts falling due" over ")". The number of a note, on a line between the two halves of a name.
  *  And with last year on the left, which the heading says when the older year stands first, half a row on each line: "48,323 TOTAL ASSETS LESS CURRENT" over
  *  "LIABILITIES 45,987". The lines, and of each whether it stands in such a table */
@@ -114,8 +119,8 @@ const mended = (lines) => {
   lines.forEach((_, i) => {
     if (/^\(\d[\d,]* /.test(out[i]) && out[i + 1] === ')') { out[i] = out[i].replace(' ', ') '); out[i + 1] = ''; }
     const own = figures(out[i]), k = out[i + 1] === '' ? i + 2 : i + 1, under = figures(out[k]), [first, then] = heads(out[i]);
-    if (/^[1-9]\d?$/.test(out[i + 1]) && own.list.length === 0 && /^[a-z]/.test(out[i + 2]) && figures(out[i + 2]).list.length > 1) { out[i + 1] = `${out[i]} ${out[i + 1]}`; out[i] = ''; }
-    if (first !== undefined) older = first < then;
+    if (NOTE.test(out[i + 1]) && own.list.length === 0 && /^[a-z]/.test(out[i + 2]) && figures(out[i + 2]).list.length > 1) { out[i + 1] = `${out[i]} ${out[i + 1]}`; out[i] = ''; }
+    if (first !== undefined && !tale(out[i])) older = first < then;
     two[i] = older;
     // half a row, with last year's figure and not this year's: it goes down to the line that has it
     if (older && own.list.length === 0 && under.list.length > 0 && leads(own.label) !== '' && leads(under.label) === '' && (OPENS.test(under.label) || LASTS.test(under.label) || HANGS.test(own.label))) { out[k] = `${out[i]} ${out[k]}`; out[i] = ''; }
@@ -145,8 +150,8 @@ export const whole = calm((pages) => {
     // piece: what is to be added, and both: the name with it
     const runs = (upper, lower, piece, both) => { const only = knows(both) && !knows(name); return (only && RESTS.test(lower)) || STOPS.test(upper) || (wide(`${upper} ${lower.split(' ')[0]}`) > edge && ((only && !knows(piece)) || OPENS.test(lower) || LASTS.test(lower) || (HANGS.test(upper) && !CAPTION.test(upper)))); };
     for (let up = at(from - 1).name; (words(from - 1) || (!knows(name) && noted(from - 1, [name]))) && runs(up, name, up, `${up} ${name}`); up = at(from - 1).name) { from--; name = `${up} ${name}`; }
-    // "Total equity" is whole, and "LIABILITIES" under it is the next heading
-    const next = (down) => LASTS.test(down) && knows(name) && !knows(`${name} ${down}`);
+    // "Total equity" is whole, and "LIABILITIES" under it is the next heading; and so is "EQUITY" under "Total assets"
+    const next = (down) => (LASTS.test(down) && knows(name) && !knows(`${name} ${down}`)) || (/^total assets$/i.test(name) && /^(?:equity|liabilities)\b/i.test(down));
     for (let down = at(to + 1).name; ends(to + 1) && !next(down) && runs(last, down, down, `${name} ${down}`); down = at(to + 1).name) { to++; last = down; name = `${name} ${down}`; }
     if (from === to) return;
     const list = all.slice(from, i + 1).flatMap((l) => l.list);
@@ -159,7 +164,7 @@ export const whole = calm((pages) => {
   const most = new Map(); for (const l of all) if (!l.full && prose(l.text)) most.set(l.page, Math.max(most.get(l.page) || 0, EDGE * wide(l.text)));
   for (let i = 0, k = 0; i < all.length; i = ++k) for (let last = all[i].text; k + 1 in all && all[k + 1].page === all[i].page && !all[k].full && !all[k + 1].full && goes(last, all[k + 1].text, most.get(all[i].page)); all[k].text = '') { last = all[++k].text; all[i].text += ` ${last}`; }
   // what was joined leaves no empty line: how far a title stands from its years is counted in lines
-  const left = all.filter((l) => l.text !== '');
+  const left = all.filter((l) => l.text !== '' && !tale(l.text));
   // over narrow columns a heading may stand so tall that its years are out of the title's reach: the title is said again beside them
   left.forEach((l, k) => {
     if (heads(l.text).length === 0) return;

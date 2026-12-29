@@ -2,9 +2,9 @@
 // network first. If the page that comes back is the one kept here, everything else comes from the kept set, at once. If it
 // is newer, everything else comes from the network until the new set has been kept. No visit runs a new page on old
 // kernels. Every file is checked against the build as it is kept, and nothing outside this folder is ever asked for.
-const VERSION = 'alpha-sieve-818752459f16b71b-f29a4da3', PAGE = 'f29a4da385d9304f';
+const VERSION = 'alpha-sieve-eebef5b33d33bbf6-d7c1094c', PAGE = 'd7c1094cf0dd77ac';
 const SHELL = {
-  'verify.mjs': 'ecdda5236828dafe',
+  'verify.mjs': '106c454dcb2861ac',
   'manifest.webmanifest': 'b07c7167fd8decf6',
   'page/costs.mjs': 'b6ff235aead23f80',
   'page/draw.mjs': 'e9673e9842cc5eda',
@@ -32,7 +32,7 @@ const SHELL = {
   'src/moves.mjs': '9b2e25a92c8c57a1',
   'src/nulls.mjs': '3a5b44fca0d6b233',
   'src/open.mjs': 'c70aac905f9e4956',
-  'src/printed.mjs': '64a07caca2eee8fe',
+  'src/printed.mjs': '6f2856825e2b926f',
   'src/pulse.mjs': '7f7e44ba32eefbff',
   'src/readers.mjs': 'efbf7d51df6e525d',
   'src/receipt.mjs': 'c1be0ba6324b3be9',
@@ -166,8 +166,8 @@ const SHELL = {
   'data/series/wti.csv': '152a62af12aa7514',
   'data/series/zar.csv': 'bb1770b2268ee4e0',
   'data/filings/fdic-2024.pdf': 'dbf2d99755600641',
-  'paper/alpha-sieve-brochure.pdf': 'a982af8b85e7cff4',
-  'paper/alpha-sieve-paper.pdf': 'a5c6303c34fd094c',
+  'paper/alpha-sieve-brochure.pdf': '921a49a21aedc40b',
+  'paper/alpha-sieve-paper.pdf': '601aa8c4c60ea3f7',
 };   // each file, and how its SHA-256 begins
 const here = (f) => new URL(f, self.registration.scope).href, HOME = [here('./'), here('index.html')], own = new Set(Object.keys(SHELL).map(here));
 const print = async (r) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await r.clone().arrayBuffer())), (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 16);
