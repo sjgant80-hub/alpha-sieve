@@ -5788,7 +5788,7 @@ const HANGS = /(?:\b(?:and|or|of|in|for|to|by|the|an?|at|with|before|after|less|
 const STOPS = /\b(?:the|for|of|than)$/i;
 /** what goes on with one of these is the rest of a name even where there was room, when the reader knows the whole and not what it has so far: "of year", "within one year" */
 const RESTS = /^(?:of|in|at|for|to|from|and|or|by|the|than|within|after|before|year|period)\b/;
-/** a heading of columns wraps as well: "Unrestricted Restricted" over "funds funds Total funds", and a date before its month or its year. A year that was restated has that word under it, and stands higher than the year beside it: "31.3.25" over "31.3.26" over "as restated" is this year and then last year */
+/** a heading of columns wraps as well: "Unrestricted Restricted" over "funds funds Total funds", and a date before its month or its year. A year that was restated has that word under it, and stands higher than the years beside it: "2024 2023" over "2025 as restated as restated" */
 const KINDS = /^(?:(?:unrestricted|restricted|designated|general|endowment|total) ?)+$/i, FUNDS = /^funds?\b/i, BROKEN = /(?<![./\d-])\b(?:\d{1,2}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*)$/i, AGAIN = /\(?\b(?:as )?(?:revised|restated)\b\)?/gi, ONCE = /^\(?(?:as )?(?:revised|restated)\)?$/i, YEARS = /^(?:(?:\d{1,2}[./]\d{1,2}[./]\d\d|(?:19|20)\d\d)(?: |$))+$/;
 /** the lines that together stand in no table but that statement, whether or not its title was printed */
 const MARKS = [['risk', TITLES[2], [/^(?:total assets less current liabilities|capital and reserves)\b/i]], ['macro', TITLES[0], [/^administrative expenses\b/i, /^(?:gross|operating) (?:profit|loss)\b/i]]];
@@ -5831,12 +5831,38 @@ const line = (page, row, text, two) => {
 const prose = (text) => { const list = text.split(' '); return list.length > 7 && 2 * list.filter((w) => /^[a-z]/.test(w)).length > list.length; };
 const goes = (upper, lower, edge) => prose(upper) && !/[.:;]$|\d{4} \d{4}$/.test(upper) && lower !== '' && (prose(lower) || heads(lower).length === 0) && wide(`${upper} ${lower.split(' ')[0]}`) > edge;
 
+/** over narrow columns each date of a heading wraps by itself: "30 31 March" over "September 2025" over "2026". Two years on one line stand in the order of their columns;
+ *  on two lines nothing says which is on the left. But every line has a piece of the left column's date and then a piece of the right one's. So the words are dealt out in
+ *  every way there is, and a way counts when it leaves two whole dates. Where several do, it is one with a date that is printed above, the sheet's own; and where years
+ *  stand one over the other, as a restated one does, this year comes first */
+const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[.,]?', NTH = '\\d{1,2}(?:st|nd|rd|th)?,?', WORD = '(?:for|the|from|to|years?|periods?|months|weeks|days|ended|ending|end|\\(?(?:un)?audited\\)?)', DATE = `(?:${NTH} ${MONTH} |${MONTH} ${NTH} )?(?:19|20)\\d\\d|\\d{1,2}[./]\\d{1,2}[./](?:\\d{4}|\\d\\d)`;
+const REST = '\\(?(?:as )?(?:revised|restated)\\)?', PIECE = new RegExp(`^(?:(?:[£$€]\\S*|notes?|\\(?as|${REST}|${NTH}|${MONTH}|${WORD}|[-–—]|${DATE})(?: |$))+$`, 'i'), COLUMN = new RegExp(`^(?:(?:\\d{1,2} )?${WORD} )*(?:(?:${DATE}) (?:to|[-–—]) )?(${DATE})(?: ${REST})?$`, 'i'), DATES = new RegExp(DATE, 'gi');
+/** the date of a column's heading, or '' when it is no heading of one */
+const dated = (words) => (words.join(' ').match(COLUMN) || ['', ''])[1];
+const when = (date) => { const [y, m = 0, d = 0] = /[./]/.test(date) ? date.split(/[./]/).reverse().map(Number) : [Number(date.slice(-4)), 1 + 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf((date.match(/[a-z]{3}/i) || ['-'])[0].toLowerCase()) / 3, parseInt((date.match(/\b\d{1,2}(?!\d)/) || [0])[0], 10)]; return 1e4 * (y < 100 ? 2000 + y : y) + 100 * m + d; };
+const dealt = (lines) => {
+  const out = [...lines];
+  for (let i = 0, end = 0; i < out.length; i = end + 1) {
+    end = i; while (end < out.length && PIECE.test(out[end])) end++;
+    for (let from = i; from < end; from++) {
+      // a line with nothing of a date on it is not dealt out: "£ £", "Notes", "as restated"
+      const run = out.slice(from, end).map((l, k) => [from + k, l.replace(/[£$€]\S*|\bnotes?\b/gi, ' ').trim().split(/\s+/)]).filter(([, w]) => w[0] !== '' && !ONCE.test(w.join(' ')));
+      if (run.length < 2 || run.some(([, w]) => (w.join(' ').match(DATES) || []).length > 1) || run.reduce((n, [, w]) => n * (w.length + 1), 1) > 5000) continue;
+      // a whole date on a line of its own, and a lone year on another: that is the date of the page, over a heading of one column
+      const page = run.some(([, w]) => dated(w).length > 4), ways = run.reduce((all, [, w]) => all.flatMap(([a, b]) => Array.from({ length: w.length + 1 }, (_, k) => [[...a, ...w.slice(0, k)], [...b, ...w.slice(k)]])), [[[], []]])
+        .map((two) => [two.flat().join(' '), ...two.map(dated)]).filter(([, a, b]) => a !== '' && b !== '' && when(a) !== when(b) && !(page && (a.length > 4) !== (b.length > 4)));
+      const above = out.slice(0, from).join(' ').toLowerCase(), own = ways.filter(([, a, b]) => above.includes(a.toLowerCase()) || above.includes(b.toLowerCase())), best = own.length > 0 ? own : ways, way = best.find(([, a, b]) => when(a) > when(b)) || best[0];
+      if (way) { const note = run.some(([k]) => /\bnotes?\b/i.test(out[k])); for (const [k] of run) out[k] = ''; out[run[run.length - 1][0]] = (note ? 'Notes ' : '') + way[0]; break; }
+    }
+  }
+  return out;
+};
+
 const headed = (lines) => {
-  const out = [...lines], wraps = (upper, lower) => (KINDS.test(upper) && FUNDS.test(lower)) || (BROKEN.test(upper) && heads(upper).length + heads(lower).length === 0 && heads(`${upper} ${lower}`).length > 0);
+  const out = dealt(lines), wraps = (upper, lower) => (KINDS.test(upper) && FUNDS.test(lower)) || (BROKEN.test(upper) && heads(upper).length + heads(lower).length === 0 && heads(`${upper} ${lower}`).length > 0);
   for (let i = 1; i < out.length; i++) {
-    const [first, then] = heads(`${out[i - 1]} ${out[i]}`), raised = first < then && YEARS.test(out[i]) && ONCE.test(out[i + 1]), lower = raised ? `${out[i]} ${out[i + 1]}` : out[i];
-    const years = YEARS.test(out[i - 1]) ? out[i - 1].split(' ') : [], lifted = years.length > 0 && (lower.match(AGAIN) || []).length === years.length && !/[a-z]{2} [a-z]/.test(lower.replace(AGAIN, ''));
-    if (lifted || wraps(out[i - 1], out[i])) { out[i] = lifted ? lower.replace(AGAIN, () => years.shift()) : `${out[i - 1]} ${out[i]}`; out[i - 1] = ''; }
+    const years = YEARS.test(out[i - 1]) ? out[i - 1].split(' ') : [], lifted = years.length > 0 && (out[i].match(AGAIN) || []).length === years.length && !/[a-z]{2} [a-z]/.test(out[i].replace(AGAIN, ''));
+    if (lifted || wraps(out[i - 1], out[i])) { out[i] = lifted ? out[i].replace(AGAIN, () => years.shift()) : `${out[i - 1]} ${out[i]}`; out[i - 1] = ''; }
   }
   return out;
 };
@@ -5906,8 +5932,9 @@ const whole = calm((pages) => {
 
 const taken = calm((pages) => {
   const { lines, page, row } = whole(pages), read = (l) => evidence(items([{ n: 1, lines: l }])), told = read(lines);
-  // no such statement by name: a table with the lines only that one has is it, whatever stands above its years
-  const years = (l) => heads(l).length > 0, table = (k) => { const rest = lines.slice(k + 1, k + REACH), end = rest.findIndex(years); return end < 0 ? rest : rest.slice(0, end); };
+  // no such statement by name: a table with the lines only that one has is it, whatever stands above its years. A table goes as far as
+  // the next heading of years; where there is none, −1 >>> 0 is a number no page reaches
+  const years = (l) => heads(l).length > 0, table = (k) => { const rest = lines.slice(k + 1, k + REACH); return rest.slice(0, rest.findIndex(years) >>> 0); };
   const lost = MARKS.filter(([reader]) => !told.lines.some((l) => l.reader === reader)), named = (k) => (lost.find(([, , marks]) => marks.every((m) => table(k).some((l) => m.test(l)))) || [])[1];
   const found = lost.length === 0 ? told : read(lines.map((l, k) => (years(l) && named(k) ? `${named(k)} ${l}` : l)));
   return { ...found, lines: found.lines.map((l) => ({ ...l, page: page[l.row - 1], row: row[l.row - 1] })) };
