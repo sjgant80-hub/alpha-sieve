@@ -73,7 +73,7 @@ export const SMALLER = () => `<ul>
   <li><b>Scanned pages are named, not read.</b> A page that is only a picture is listed with its number. We have no reader of scanned pages that has passed our own tests, and one that has not would put unproven numbers in front of the refusal.</li>
   <li><b>An encrypted PDF is refused.</b> It says so, and asks for a copy without a password.</li>
   <li><b>The trade tape covers five days.</b> That is long enough to try the minute of the hour on, and too short for the hour of the day or the weekday. A longer tape of your own gets both.</li>
-  <li><b>Windows stop at 2,048 moves.</b> The longest windows cost minutes on a laptop and the bar is already set by 1,999 copies of each kind. A longer series is read over its last 4,096 moves.</li>
+  <li><b>Windows stop at 2,048 moves.</b> Longer ones would take a laptop minutes a reading, and the bar is already set by 1,999 copies of each kind. A longer series is read over its last 4,096 moves.</li>
   <li><b>A filing gets the gate and no spectrum.</b> It holds two years a line, and two numbers have no cycle. The deposits in the sealed runs are the banks’ quarterly filings, 171 quarters each, and those did get the whole trial.</li>
   <li><b>Accounts are read in two countries’ English.</b> British and American filings are what it was built for and tried on, as web pages, PDF or Word. The fourth run tried the web pages, because those carry their filers’ tags to be judged by.</li>
   <li><b>One series was swapped before round two’s seal.</b> The page that carries US goods imports was printed whole while its address was being checked, so it had been seen. German industrial output took its place.</li>

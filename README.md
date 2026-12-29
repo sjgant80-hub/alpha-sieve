@@ -74,8 +74,8 @@ tags their filers put on them.
 
 **Round one** (`CLAIMS.md`, `SEAL.json`, `data/run.json`): thirteen rulings on twelve series. Eleven held.
 
-Four checks were made after the runs, and change nothing in them: whether the answer holds still from bar to bar
-(`data/steady.json`), what the textbook's own test says of the same series (`data/textbook.json`), what a futures history
+Five checks were made after the runs, and change nothing in them: whether the answer holds still from bar to bar
+(`data/steady.json`), how often the next move went the lamp's way (`data/lamp.json`), what the textbook's own test says of the same series (`data/textbook.json`), what a futures history
 stitched from contracts does to a reading (`data/rolls.json`), and why the fourth run found two kinds of British line less often
 (`data/missed.json`).
 
@@ -94,7 +94,7 @@ node verify.mjs receipt.json data.csv        # any receipt, checked offline and 
 node verify.mjs --read folder --out results  # every file in a folder read with no browser: signed receipts and one table
 node scripts/run2.mjs series aud             # one of round two's sealed readings, made again
 node scripts/run3.mjs series zar             # one of the third run's
-node scripts/{steady,textbook,rolls,missed}.mjs --check   # the four checks made after the runs
+node scripts/lamp.mjs --check                # and the checks made after the runs: lamp, steady, textbook, rolls, missed
 ```
 
 Node 22 or later. No packages to install.

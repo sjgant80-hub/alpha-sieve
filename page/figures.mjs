@@ -75,7 +75,7 @@ export function clock(r, { own, even, was, now }) {
     word(16, 28, 'The market’s clock, against one that ticks evenly', C.ink, 19) + word(16, 50, 'up: a busy spell, ahead of itself. down: a quiet one, behind', C.soft, 14)
     + `<line x1="${l}" y1="${mid}" x2="${right}" y2="${mid}" stroke="${C.line}"/>` + word(l - 10, Y(most / 1.06) + 4, `+${Math.round(most / 1.06)}`, C.muted, 12.5, 'text-anchor="end"') + word(l - 10, mid + 4, '0', C.muted, 12.5, 'text-anchor="end"')
     + line(A, C.red, 1.6) + line(B, C.cyan, 2.2)
-    + word(l, 268, `red: as the market keeps it. Over twenty ticks its count varies by ${was.toFixed(1)}`, C.red, 13) + word(l, 288, `cyan: after the layer. It varies by ${now.toFixed(1)}, where dice would vary by 20`, C.cyan, 13));
+    + word(l, 268, `red: as the market keeps it. A stretch due 20 ticks gets 20, give or take ${Math.sqrt(was).toFixed(1)}`, C.red, 13) + word(l, 288, `cyan: after the layer, give or take ${Math.sqrt(now).toFixed(1)}. By pure chance it would be ${Math.sqrt(20).toFixed(1)}`, C.cyan, 13));
 }
 
 const cells = (v, y, ink, name, seats) => word(16, y + 21, name, C.ink, 14) + Array.from({ length: 16 }, (_, k) => {

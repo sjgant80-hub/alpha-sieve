@@ -54,6 +54,13 @@ test('the height a cycle carried is what the paper’s formula gives, written ou
     const made = (c * Math.abs(c)) / (E * L); assert.ok(Math.abs(made - job.carried[k]) <= 1e-9 * Math.max(1, Math.abs(made)), `${made} and ${job.carried[k]}`);
   });
 });
+test('so is the lamp’s score against the next move, and what the usual way would have scored', () => {
+  const lamp = json('data/lamp.json'), side = { RISING: 1, FALLING: -1 }, lit = lamp.series.flatMap((s) => s.rows.slice(1).map((r, i) => ({ side: side[r.lamp], usual: r.usual, next: s.rows[i].went }))).filter((x) => x.side);
+  assert.ok(lamp.series.every((s) => s.rows.every((r, i) => r.back === i))); assert.equal(lamp.read, sum(lamp.series.map((s) => s.rows.length - 1)));
+  assert.deepEqual([lit.length, lit.filter((x) => x.next === x.side).length, lit.filter((x) => x.next === x.usual).length, lit.filter((x) => x.next === 0).length], [lamp.lit, lamp.right, lamp.usual, lamp.still]);
+  for (const s of lamp.series) for (const [i, r] of s.rows.entries()) assert.ok(steady.series.find((x) => x.id === s.id).rows[i].cycles.length > 0 || r.lamp === 'NO READ', `${s.id}, ${i} back: lit with no living cycle`);
+  says('cold', `said RISING or FALLING at ${lamp.lit} of those ${lamp.read} readings, and the next move went its way ${lamp.right} times: ${Math.round((100 * lamp.right) / lamp.lit)}%`, `was right ${lamp.usual} times`); says('people', `the next move went that way ${lamp.right} times in ${lamp.lit}`);
+});
 test('so are the textbook’s test and the stitched futures', () => {
   assert.deepEqual([textbook.series.filter((s) => s.yes).length, textbook.series.filter((s) => s.yes && s.back).length, textbook.series.filter((s) => s.own > 0).length], [textbook.said, textbook.back, textbook.own]); assert.ok(textbook.series.every((s) => s.yes === (s.p < textbook.level)));
   for (const s of rolls.steps) { const own = rolls.rows.filter((r) => r.step === s.step); assert.deepEqual([own.length, own.filter((r) => r.cycles.length || r.hands.length).length, own.filter((r) => r.cycles.length).length], [s.of, s.found, s.cycle]); }

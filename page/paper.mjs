@@ -32,7 +32,7 @@ const rules = (run, round) => table(['', 'Ruling', 'Predicted', '#Count', 'Verdi
 const held = (run) => { const n = tally(run).held, all = run.rulings.length; return n === all ? `All ${T.count(all)} held` : `${cap(T.count(n))} of ${all} held`; };
 
 export function paper(d) {
-  const { run, first, third, fourth, steady, textbook, rolls, gates, receipt: r, path, seal, engine, organs, sources, bars } = d, once = first.run, { by, n, lived, beating, alarms, tries } = tally(run), was = tally(once), more = tally(third.run), then = tally(third.again), old = more.lived.map((s) => s.arms.instrument.arrived);
+  const { run, first, third, fourth, steady, textbook, lamp, rolls, gates, receipt: r, path, seal, engine, organs, sources, bars } = d, once = first.run, { by, n, lived, beating, alarms, tries } = tally(run), was = tally(once), more = tally(third.run), then = tally(third.again), old = more.lived.map((s) => s.arms.instrument.arrived);
   const alive = r.peaks.findIndex((p) => p.alive), dead = r.peaks.map((p, k) => [p, k]).filter(([p]) => !p.alive).sort((a, b) => b[0].early - a[0].early)[0][1], arms = [['instrument', 'instrument'], ['wrong', 'dial held wrong'], ['searched', 'low-disc. search'], ['blind', 'low-disc. blind']], share = (a) => (a.hands.length ? a.share.toFixed(3) : ''), uk = counts(fourth.run.uk), us = counts(fourth.run.us), named = (ids) => T.and(ids.map((id) => SPOKEN[id])), agreed = textbook.series.filter((x) => x.yes && x.own > 0).length, gone = textbook.series.filter((x) => x.yes && !x.back).map((x) => x.id), also = textbook.series.filter((x) => !x.yes && x.own > 0).map((x) => x.id);
   return sheet('Alpha Sieve: an instrument that can say it cannot tell', `
 <p class="k">Alpha Sieve · four sealed runs · ${T.day(fourth.seal.at.slice(0, 10))}</p>
@@ -109,8 +109,11 @@ ${kinds(fourth.run, 'wide')}
 <p>${low(fourth, 'each filing behind them (data/missed.json)')}</p>
 <p>What it does not read, and says nothing of: ${LEFT}.</p>
 
-<h2>6. Three checks made after the runs</h2>
+<h2>6. Four checks made after the runs</h2>
 <p>None of these was predicted, and none changes a record. Each answers a question the page was asked.</p>
+<h3>Is the lamp right about the next move?</h3>
+<p>Every one of the ${lamp.series.length} series of the first three sealed runs was taken as it stood at each of its last ${steady.back} bars: ${many(lamp.read)} readings, each with the move that came after it, which nothing in the reading could know. The lamp said RISING or FALLING at ${lamp.lit} of them, and the next move went its way ${lamp.right} times, ${Math.round((100 * lamp.right) / lamp.lit)}%. To say every time whichever way most of the moves had gone until then was right ${lamp.usual} times, and a coin would be right ${lamp.lit / 2}. A next move of nothing, of which there were ${lamp.still}, is right for neither. The rule was pushed before the count, and the count was made in public (scripts/lamp.mjs, data/lamp.json).</p>
+${table(['Series', '#lamp lit', '#next move went its way', '#went the usual way'], lamp.series.filter((s) => s.lit > 0).map((s) => [NAMES[s.id], String(s.lit), String(s.right), String(s.usual)]))}
 <h3>Does the answer hold still?</h3>
 <p>Every one of the ${steady.series.length} series of the first three sealed runs was read again as it stood at each of its last ${steady.back} bars: ${many(steady.steps)} steps. Whether a cycle lives changed at ${steady.cycle.turns} of them, in ${named(steady.cycle.changed)}. Whether a rhythm does changed at ${steady.rhythm.turns}, in ${named(steady.rhythm.changed)}. The other ${still(steady)} series gave one answer throughout (data/steady.json).</p>
 <h3>Beside the textbook’s test</h3>

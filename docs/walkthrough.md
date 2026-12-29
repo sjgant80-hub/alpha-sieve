@@ -1,5 +1,26 @@
 # Read cold, in the roles of buyers
 
+## Before the fourth run went live
+
+The page with the fourth run on it was read again the same morning, by another language model that had never seen it, as a trader, a
+chief risk officer, a finance director who works out every sum and an analyst who reads filings for a living. It was asked for
+faults and nothing else.
+
+| Role | What was wrong, missing or unclear | What the page does now |
+|---|---|---|
+| trader, risk | how often RISING or FALLING was right about what came next | counted, in public, by a rule pushed before the count: every sealed series as it stood at each of its last twenty bars (`data/lamp.json`) |
+| trader | when a cycle is next due to turn | it says which way for the next move and no further, because that is as far as it has been tried |
+| trader | "a cycle that dies only worked in the window it was found in", though a weak one can die unseen | it says the cycle did not come back strongly enough to be seen, and links how strong that is |
+| risk | who sets the risk reader's limits | the series itself, in its earlier window: the three limits are named |
+| risk | whether series fetched before a seal had been looked at | how each was fetched: the script prints how many rows came and their dates, and no value |
+| finance | "the true saving is larger", with nothing said of what this side leaves undone | what it leaves to find by hand is given, and scanned filings are to be left out of the count |
+| analyst | units, currency, group or company | answered; and the two countries' shares are said to be of filings saved as web pages, on two days |
+| all four | what σ does, what a "seat" is, how two numbers that are not zero multiply to zero, what the market's clock counts | written again in plain words, the clock's spread as "give or take" so many ticks |
+| all four | counts under the dial above the twelve a reading can hold | they are of two halves together, and it says so |
+| all four | what GEP stands for | the Guided Entropy Principle |
+
+What support costs is not on the page: it is agreed for each deployment.
+
 ## After round two went live
 
 Later on 29 December 2026 a language model that had never seen the page read it from the top in seven roles: a futures trader, a
