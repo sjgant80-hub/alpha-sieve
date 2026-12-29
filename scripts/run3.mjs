@@ -27,16 +27,19 @@ if (!rehearse) {
 }
 const save = (path, v) => { const p = `${out}/${path}`; mkdirSync(p.slice(0, p.lastIndexOf('/')), { recursive: true }); writeFileSync(p, JSON.stringify(v, null, 1) + '\n'); };
 
-/** short(series) → every length too short, tried every way its moves can be taken: how many there were, how many were refused, how
- *  many ways there were and in how many of them one move more was answered. before is what round two's own start answers too early */
+/** short(series) → every length too short, tried every way its moves can be taken, and then every stretch of 128 rows anywhere in
+ *  it, taken the way its numbers say: how many there were, how many were refused, how many ways there were and in how many of them
+ *  one move more was answered. before is how many of the same ones round two's own start answers */
 function short(series) {
-  const ways = [null, 'diff', 'asis', ...(series.values.every((x) => x > 0) ? ['log'] : [])], c = { of: 0, refused: 0, ways: ways.length, answered: 0, before: 0 };
-  const first = (rows, how) => ({ ...series, how, ms: series.ms.slice(0, rows), values: series.values.slice(0, rows), volume: series.volume && series.volume.slice(0, rows), side: null });
+  const ways = [null, 'diff', 'asis', ...(series.values.every((x) => x > 0) ? ['log'] : [])], c = { of: 0, refused: 0, ways: ways.length, answered: 0, before: 0 }, most = 2 * rule.least;
+  const cut = (from, rows, how) => { const part = (l) => l.slice(from, from + rows); return { ...series, how, ms: part(series.ms), values: part(series.values), volume: series.volume && part(series.volume), side: null }; };
+  const tried = (s) => { c.of++; if (start(s, rule).refused === 'TOO SHORT') c.refused++; if (begin(s, rule).refused === undefined) c.before++; };
   for (const how of ways) {
-    const enough = 2 * rule.least + (how === 'asis' ? 0 : 1);
-    for (let rows = 1; rows !== enough; rows++) { const s = first(rows, how); c.of++; if (start(s, rule).refused === 'TOO SHORT') c.refused++; if (begin(s, rule).refused === undefined) c.before++; }
-    if (start(first(enough, how), rule).refused === undefined) c.answered++;
+    const enough = most + (how === 'asis' ? 0 : 1);
+    for (let rows = 1; rows !== enough; rows++) tried(cut(0, rows, how));
+    if (start(cut(0, enough, how), rule).refused === undefined) c.answered++;
   }
+  for (let from = 1; from + most <= series.values.length; from++) tried(cut(from, most, null));
   return c;
 }
 

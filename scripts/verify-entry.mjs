@@ -6,16 +6,18 @@
 //   node verify.mjs receipt.json data.csv             all of that, then the whole reading again from the data itself
 //   node verify.mjs receipt.json --signer <print>     and refuse a receipt signed by anyone else
 //
-// It takes a receipt from either round. It ends with 0 when the receipt is good and 1 when it is not. The kernels below are the page's own: only their import and
-// export lines are rewritten, to fit in one file.
+// It takes a receipt from any round. It ends with 0 when the receipt is good and 1 when it is not. The kernels below are the
+// page's own: only their import and export lines are rewritten, to fit in one file.
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { ofSeries, ofFiling, seal } from '../src/receipt.mjs';
 import { VERSION, second } from '../src/receipt2.mjs';
 import * as pulse from '../src/pulse.mjs';
 import { strict } from '../src/strict.mjs';
-import { series } from '../src/series.mjs';
+import { open as series } from '../src/open.mjs';
 import { begin, sheet, end } from '../src/instrument.mjs';
+import { start } from '../src/enough.mjs';
+import { sized } from '../src/size.mjs';
 import { kinds } from '../src/nulls.mjs';
 import { scramble } from '../src/control.mjs';
 import { items, evidence, html } from '../src/filing.mjs';
@@ -41,7 +43,8 @@ if (!data) { good(); console.log('Give it the data file as well and it repeats t
 const bytes = open(data), print = hex(sha256(bytes)), rule = receipt.rules || { least: receipt.refused.need / 2 };
 say(print === receipt.file.sha256, 'the data file is the one that was read', print === receipt.file.sha256 ? '' : `its SHA-256 is ${print}`);
 if (print !== receipt.file.sha256) stop('This is not the file the receipt was made from.');
-const what = kind(bytes), paper_ = receipt.v === VERSION ? second : (body) => body;   // round two's receipt says when it moves as well
+// round two's receipt says when it moves as well, and since its sealed run how much of the promised size arrived; round one's has neither
+const what = kind(bytes), two = receipt.v === VERSION, paper_ = two ? second : (body) => body;
 const again = async () => {
   if (receipt.kind === 'filing') {
     const doc = what.kind === 'pdf' ? extract(bytes).pages : what.kind === 'word' ? (await word(bytes)).pages : [{ n: 1, state: 'text', lines: html(text(bytes)) }];
@@ -50,12 +53,13 @@ const again = async () => {
   const table = what.kind === 'excel' ? (await excel(bytes)).text : text(bytes);
   let s = series(table, receipt.file.name, { column: receipt.series.column, how: receipt.file.moves || receipt.series.moves });
   if (receipt.file.shuffled) s = { ...s, ...scramble(s, 'shuffle', receipt.file.shuffled, rule) };
-  const job = begin(s, rule);
+  const job = (two ? start : begin)(s, rule);
   if (job.refused) return seal(paper_(ofSeries(receipt.file, s, job, null, rule)));
   const P = receipt.pulse ? pulse.open(s, job, rule) : null, copies = (many, draw) => Object.fromEntries(kinds(job.size).map((name) => { process.stdout.write(`  reading again: ${many} copies, ${name}        \r`); return [name, draw(name)]; }));
   const sheets = copies(rule.draws, (name) => sheet(job, name, 0, rule.draws, rule)), beats = P && copies(rule.beats, (name) => pulse.sheet(P, name, 0, rule.beats, rule));
   process.stdout.write(`${' '.repeat(60)}\r`);
-  return seal(paper_(ofSeries(receipt.file, s, job, end(job, sheets, rule), rule), P, P && pulse.close(P, beats, rule)));
+  const body = paper_(ofSeries(receipt.file, s, job, end(job, sheets, rule), rule), P, P && pulse.close(P, beats, rule));
+  return seal(receipt.size ? sized(body, job) : body);
 };
 const made = await again();
 say(made.receiptHash === receipt.receiptHash, 'the whole reading, made again from the data, has the same hash', made.receiptHash === receipt.receiptHash ? made.receiptHash.slice(0, 16) : `${made.receiptHash.slice(0, 16)}, not ${receipt.receiptHash.slice(0, 16)}`);

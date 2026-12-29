@@ -35,8 +35,8 @@ it is taken. That is one row more than before, and only for a file that does not
 of numbers and its name has the word volume in it. The loader keeps such a column for the volume beside a price, so it
 turned the file away for having no numbers. Now, when it is all there is, it is read.
 
-Nothing else in the instrument has changed. In the rehearsal, round two's twelve series are read again with all three in
-place, and each has to give the receipt round two's sealed run gave it, digit for digit, but for the size.
+Nothing else in the instrument has changed. In a rehearsal, round two's twelve series were read again with all three in
+place. Each gave the receipt round two's sealed run gave it, digit for digit, but for the size.
 
 ## The twelve sealed series
 
@@ -61,7 +61,7 @@ They keep the numbers they already have.
 | | ruling | what would count | predicted |
 | --- | --- | --- | --- |
 | 6 | what the dial found arrives at its size, in each window's own usual move | in every series with a surviving peak, and at least 3 of them, at between a third of the promised size and three times it | MEASURED |
-| 13 | the engine never answers a series too short for its window, whichever way its moves are taken | every length up to one move short of 128, for each of the ways its moves can be taken: chosen from the numbers, as differences, as they are and, where it is never zero, as logs. All refused, and one move more answered every time | MET |
+| 13 | the engine never answers a series too short for its window, whichever way its moves are taken | every length up to one move short of 128, for each of the ways its moves can be taken: chosen from the numbers, as differences, as they are and, where it is never zero or below, as logs; and every stretch of 128 rows anywhere in it, its way chosen from the numbers. All refused, and for each way one move more answered | MET |
 | 1 | peaks survive phase randomisation | at least 3 of 12 series have one | MEASURED |
 | 2 | peaks survive IAAFT | at least 3 of 12 | MEASURED |
 | 3 | peaks survive the block bootstrap | at least 3 of 12, at the hardest block length | MEASURED |
@@ -70,14 +70,15 @@ They keep the numbers they already have.
 The first two are what this run is for. The other four are what the instrument claims to find, looked for in twelve series
 more, by the code that round two sealed.
 
-**Beside the first two, with no prediction:** what round two's own ruler and round two's own start make of the same twelve
-series.
+**Beside the first two, with no prediction:** how many of the same series round two's own ruler would have passed, and how
+many of the same short pieces round two's own start would have answered.
 
 ## What the corrected ruler does on series already seen
 
 On the thirty series of the first two rounds a cycle lives on fifteen. As the size stood, what arrived ran from 0.27 to
 1.41 of what was promised, and one was under the floor. In each window's own usual move it runs from 0.57 to 1.38, and none
-is outside. That is what the prediction for ruling 6 rests on.
+is outside. That is what the prediction for ruling 6 rests on. On round two's own twelve both rulings now hold: 6 of 6,
+and every short piece refused. Those twelve were seen first, so that counts for nothing here.
 
 ## Where the run is made, and when it stops
 

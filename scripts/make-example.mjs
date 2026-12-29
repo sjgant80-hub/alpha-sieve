@@ -3,7 +3,7 @@
 // its hash against the one here.
 //   AS_KEY=<32-byte file> node scripts/make-example.mjs     data/example/gb-power.sieve and data/example/hashes.json
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { reading } from './reading2.mjs';
+import { reading } from './reading3.mjs';
 import { signer } from '../src/receipt.mjs';
 import { sign } from '../src/receipt2.mjs';
 import { curve, path, pack } from '../src/export.mjs';
