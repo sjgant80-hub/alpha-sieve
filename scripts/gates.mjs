@@ -19,6 +19,7 @@ export const GATED = [
   ['src/storm.mjs', ['test/storm.test.mjs']],
   ['src/receipt2.mjs', ['test/receipt2.test.mjs']],
   ['src/rulings2.mjs', ['test/rulings2.test.mjs']],
+  ...['enough', 'size', 'open', 'rulings3'].map((n) => [`src/${n}.mjs`, ['test/third.test.mjs']]),
   ...['drop', 'ladder', 'cost'].map((n) => [`src/${n}.mjs`, ['test/desk.test.mjs']]),
   ['src/strict.mjs', ['test/strict.test.mjs']],
   ['src/export.mjs', ['test/export.test.mjs']],

@@ -1,16 +1,17 @@
 // seal.mjs — freeze everything that can change a result before a sealed run is made: the kernels, the claims, the runner,
-// and the lists that pin every data file and every vendored organ by its own SHA-256. Each round has its own seal, and
-// neither is ever made twice. A run counts only when it records its seal's own hash.
-//   node scripts/seal.mjs 2          make round two's seal
+// and the lists that pin every data file and every vendored organ by its own SHA-256. Each sealed run has a seal of its
+// own, and none is ever made twice. A run counts only when it records its seal's own hash.
+//   node scripts/seal.mjs 3          make the third run's seal
 //   node scripts/seal.mjs --check    CI: every file under either seal still has the bytes it froze
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
 const sha = (b) => createHash('sha256').update(b).digest('hex'), json = (f) => JSON.parse(readFileSync(f, 'utf8'));
-const NOT_HERE = ['cost.mjs', 'ladder.mjs', 'export.mjs', 'drop.mjs', 'strict.mjs'];   // what the page opens, says, saves and checks: nothing here changes a reading
+const NOT_HERE = ['cost.mjs', 'ladder.mjs', 'export.mjs', 'drop.mjs'];   // what the page opens, says and saves: nothing here changes a reading
 const ROUNDS = {
   1: { seal: 'SEAL.json', run: 'data/run.json', sources: 'data/sources.json', files: () => Object.keys(json('SEAL.json').files) },
-  2: { seal: 'SEAL-2.json', run: 'data/run-2.json', sources: 'data/sources-2.json', files: () => [...readdirSync('src').filter((f) => f.endsWith('.mjs') && !NOT_HERE.includes(f)).sort().map((f) => `src/${f}`), 'CLAIMS-2.md', 'scripts/all2.mjs', 'scripts/run2.mjs', 'scripts/reading.mjs', 'scripts/reading2.mjs', 'data/sources-2.json', 'vendor/ORGANS.json'] },
+  2: { seal: 'SEAL-2.json', run: 'data/run-2.json', sources: 'data/sources-2.json', files: () => Object.keys(json('SEAL-2.json').files) },
+  3: { seal: 'SEAL-3.json', run: 'data/run-3.json', sources: 'data/sources-3.json', files: () => [...readdirSync('src').filter((f) => f.endsWith('.mjs') && !NOT_HERE.includes(f)).sort().map((f) => `src/${f}`), 'CLAIMS-3.md', 'scripts/run3.mjs', 'scripts/reading.mjs', 'scripts/reading2.mjs', 'scripts/reading3.mjs', 'data/sources-3.json', 'vendor/ORGANS.json'] },
 };
 /** check(round) → what has changed since that round's seal, in words, or null when nothing has */
 export function check(round = 1) {

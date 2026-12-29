@@ -25,7 +25,7 @@ test('the body: everything round one’s held, and the pulse', () => {
   const bare = open(series, job, rule, null); assert.equal(T.second(first, bare, close(bare, Object.fromEntries(kinds(job.size).map((k) => [k, sheet(bare, k, 0, 9, rule)])), rule)).pulse.clocks, null);
 });
 test('a receipt verifies however it is spaced, says whose it is, and is the same receipt every time', () => {
-  for (const [r, t] of [[good, text], [good, JSON.stringify(good, null, 1) + '\n'], [good, JSON.stringify(good, null, '\t')], [filing, JSON.stringify(filing)]]) for (const v of [T.verify(t), strict(t)]) assert.deepEqual([v.valid, v.why, v.signer, v.checks], [true, null, R.signer(r), CHECKS.map((name) => ({ name, ok: true, why: null }))]);
+  for (const [r, t] of [[good, text], [good, JSON.stringify(good, null, 1) + '\n'], [good, JSON.stringify(good, null, '\t')], [filing, JSON.stringify(filing)]]) for (const [v, all] of [[T.verify(t), CHECKS], [strict(t), [...CHECKS, 'size']]]) assert.deepEqual([v.valid, v.why, v.signer, v.checks], [true, null, R.signer(r), all.map((name) => ({ name, ok: true, why: null }))]);
   assert.deepEqual(T.sign(R.seal(body), key), good); assert.deepEqual(T.verify(text, { signer: R.signer(good) }).checks.map((c) => c.name), ['form', 'written once', 'hashes', 'signature', 'signer', 'derivation']); assert.equal(strict(text, { signer: '0000000000000000' }).why, `signer: signed by ${R.signer(good)}, not by 0000000000000000`);
   assert.equal(T.bare(' { "a b" : [ 1 , "\\" x" ] }\n'), '{"a b":[1,"\\" x"]}');
 });

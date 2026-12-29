@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { strict } from '../src/strict.mjs';
 import { verify, seal, sign, signer, ofFiling } from '../src/receipt.mjs';
+import { sign as sign2, verify as verify2 } from '../src/receipt2.mjs';
 import { items, evidence } from '../src/filing.mjs';
 import { reopen } from '../src/export.mjs';
 import { RULES } from '../src/rules.mjs';
@@ -39,6 +40,13 @@ test('strict: what the sealed verifier refuses is refused for the same reason, b
   }
   for (const t of ['', 'x', '{}', '[]', 'null', '5', undefined, null, {}, 7]) { const v = strict(t); assert.equal(v.valid, false); assert.equal(v.why, 'form: this is not an alpha-sieve receipt'); assert.equal(v.signer, null); }
   calmly({ strict }, [text]);
+});
+
+test('strict: round two’s receipt goes to round two’s verifier, and then its size must follow from its own two usual moves', () => {
+  const key = new Uint8Array(32).fill(7), body = { v: 'alpha-sieve/2', kind: 'series', refused: { word: 'TOO SHORT' }, forward: { arrived: 0.5 } }, paper = (more) => JSON.stringify(sign2(seal({ ...body, ...more }), key)), names = (v) => v.checks.map((c) => c.name);
+  for (const more of [{}, { size: { early: 2, late: 1, arrived: 1 } }]) { const v = strict(paper(more)); assert.deepEqual([v.valid, v.why, v.signer, names(v)], [true, null, signer(good), ['form', 'written once', 'hashes', 'signature', 'derivation', 'size']]); }
+  const off = paper({ size: { early: 2, late: 1, arrived: 1.1 } }), v = strict(off); assert.equal(verify2(off).valid, true, 'signed by its own maker, and still wrong'); assert.deepEqual([v.valid, v.why, v.checks.at(-1)], [false, 'size: how much arrived is not what the two usual moves make it', { name: 'size', ok: false, why: 'how much arrived is not what the two usual moves make it' }]);
+  const cut = paper({}).replace('0.5', '0.6'), w = strict(cut); assert.match(w.why, /^hashes: /); assert.deepEqual(names(w), ['form', 'written once', 'hashes'], 'what the sealed verifier refuses is asked nothing more');
 });
 
 test('strict: the replay asks it too, and the reading this page shipped with passes', { skip: !existsSync('data/example/gb-power.sieve') }, () => {

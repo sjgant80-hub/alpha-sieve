@@ -3,8 +3,9 @@
 // its hash against the one here.
 //   AS_KEY=<32-byte file> node scripts/make-example.mjs     data/example/gb-power.sieve and data/example/hashes.json
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { reading } from './reading.mjs';
-import { sign, signer } from '../src/receipt.mjs';
+import { reading } from './reading2.mjs';
+import { signer } from '../src/receipt.mjs';
+import { sign } from '../src/receipt2.mjs';
 import { curve, path, pack } from '../src/export.mjs';
 import { rung } from '../src/ladder.mjs';
 
@@ -13,8 +14,8 @@ const machines = { laptop: { touch: false, cores: 8, memory: 8, small: false }, 
 const hashes = {};
 let by = null;
 for (const [id, machine] of Object.entries(machines)) {
-  const { rule } = rung(rungs, machine), { series, job, receipt } = reading(bytes, 'gb-power', rule), signed = sign(receipt, seed);
-  hashes[id] = { receiptHash: receipt.receiptHash, moves: job.size, draws: rule.draws, alive: receipt.forward.alive, sigma: receipt.dial.sigma };
+  const { rule } = rung(rungs, machine), { series, job, R, receipt, was } = reading(bytes, 'gb-power', rule), signed = sign(receipt, seed);
+  hashes[id] = { receiptHash: receipt.receiptHash, moves: job.size, draws: rule.draws, beats: rule.beats, alive: receipt.forward.alive, sigma: receipt.dial.sigma, hands: R.hands.filter((h) => h.alive).map((h) => h.name), was };
   by = signer(signed);
   if (id === 'laptop') { mkdirSync('data/example', { recursive: true }); writeFileSync('data/example/gb-power.sieve', pack(signed, curve(job), path(series, job))); }
   console.log(id, hashes[id]);

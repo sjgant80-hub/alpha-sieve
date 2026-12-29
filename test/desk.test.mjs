@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import * as D from '../src/drop.mjs';
 import * as L from '../src/ladder.mjs';
 import * as C from '../src/cost.mjs';
-import { RULES } from '../src/rules.mjs';
+import { RULES2 } from '../src/rules2.mjs';
 import * as KIT from './kit.mjs';
 import { items, evidence } from '../src/filing.mjs';
 import { series } from '../src/series.mjs';
@@ -58,11 +58,13 @@ test('drop: an Office file that cannot be read is refused in words, and nothing 
 });
 
 test('ladder: the rung follows the machine, and the trial stays whole on every one', () => {
-  const rungs = JSON.parse(read('vendor/konomi-colony/vendor/konomi-mesh/rungs.json')), at = (touch, cores, memory, small) => { const r = L.rung(rungs, { touch, cores, memory, small }); return [r.id, r.workers, r.rule.draws, r.rule.cap]; };
-  assert.deepEqual(at(false, 8, 8, false), ['laptop', 7, 1999, 2048]); assert.deepEqual(at(false, 32, 64, false), ['laptop', 8, 1999, 2048]); assert.deepEqual(at(true, 8, 4, true), ['phone', 4, 999, 1024]); assert.deepEqual(at(true, 8, 8, false), ['laptop', 7, 1999, 2048], 'a touch laptop is a laptop');
-  assert.deepEqual(at(false, 8, 8, true), ['laptop', 7, 1999, 2048], 'and so is a small window'); assert.deepEqual(at(true, 2, 8, true), ['node', 1, 499, 512]); assert.deepEqual(at(false, 3, 2, false), ['laptop', 2, 1999, 2048]); assert.deepEqual(at(false, 8, 1, false), ['node', 1, 499, 512]);
+  const rungs = JSON.parse(read('vendor/konomi-colony/vendor/konomi-mesh/rungs.json')), at = (touch, cores, memory, small) => { const r = L.rung(rungs, { touch, cores, memory, small }); return [r.id, r.workers, r.rule.draws, r.rule.beats, r.rule.cap]; };
+  assert.deepEqual(at(false, 8, 8, false), ['laptop', 7, 1999, 999, 2048]); assert.deepEqual(at(false, 32, 64, false), ['laptop', 8, 1999, 999, 2048]); assert.deepEqual(at(true, 8, 4, true), ['phone', 4, 999, 499, 1024]); assert.deepEqual(at(true, 8, 8, false), ['laptop', 7, 1999, 999, 2048], 'a touch laptop is a laptop');
+  assert.deepEqual(at(false, 8, 8, true), ['laptop', 7, 1999, 999, 2048], 'and so is a small window'); assert.deepEqual(at(true, 2, 8, true), ['node', 1, 499, 199, 512]); assert.deepEqual(at(false, 3, 2, false), ['laptop', 2, 1999, 999, 2048]); assert.deepEqual(at(false, 8, 1, false), ['node', 1, 499, 199, 512]);
   const { rule, title } = L.rung(rungs, { touch: true, cores: 8, memory: 4, small: true }); assert.equal(title, 'Phone');
-  for (const key of Object.keys(RULES)) if (!['cap', 'draws'].includes(key)) assert.deepEqual(rule[key], RULES[key], key); assert.ok(1 / (1 + rule.draws) < rule.alpha);
+  for (const key of Object.keys(RULES2)) if (!['cap', 'draws', 'beats'].includes(key)) assert.deepEqual(rule[key], RULES2[key], key);
+  for (const { draws, beats } of Object.values(L.LOAD)) for (const copies of [draws, beats]) assert.ok(1 / (1 + copies) < rule.alpha, 'enough copies for a survivor to clear the bar');
+  assert.deepEqual([RULES2.cap, RULES2.draws, RULES2.beats], [L.LOAD.laptop.cap, L.LOAD.laptop.draws, L.LOAD.laptop.beats], 'a laptop reads as the sealed run did');
 });
 
 test('cost: every line is a published price times the desk\'s own numbers', () => {

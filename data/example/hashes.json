@@ -1,27 +1,42 @@
 {
  "file": "data/series/gb-power.csv",
- "signer": "55a2682320ab317b",
+ "signer": "b730c50b890ff51b",
  "rungs": {
   "laptop": {
-   "receiptHash": "98b55640b94cf251e00364f89c765327832ee887ad4a05f7728fbd570d05d573",
+   "receiptHash": "f266ef4e8660d850d39a4cfb9c1a320493809670231c9f329d27a4baf3050477",
    "moves": 2048,
    "draws": 1999,
+   "beats": 999,
    "alive": 2,
-   "sigma": 1.2
+   "sigma": 1.2,
+   "hands": [
+    "hour"
+   ],
+   "was": "98b55640b94cf251e00364f89c765327832ee887ad4a05f7728fbd570d05d573"
   },
   "phone": {
-   "receiptHash": "2e14251c81188307610f8c119641243c84eef22786a7fc52147f3a134c015b9e",
+   "receiptHash": "66bd4e375d36fc6ec40473ec1a084b2bc6486cb567ee206405a6f95de17aa55c",
    "moves": 1024,
    "draws": 999,
+   "beats": 499,
    "alive": 1,
-   "sigma": 0.8
+   "sigma": 0.8,
+   "hands": [
+    "hour"
+   ],
+   "was": "2e14251c81188307610f8c119641243c84eef22786a7fc52147f3a134c015b9e"
   },
   "node": {
-   "receiptHash": "a5496d97a05458f0e78b061d9a1e3e8137a20583f26b78b83e1fb52381ac1233",
+   "receiptHash": "0f990f987a6b872ec88b468aa8222b155b11ddd3511af5cfd484ab3997bb0b5b",
    "moves": 512,
    "draws": 499,
+   "beats": 199,
    "alive": 0,
-   "sigma": 0.3
+   "sigma": 0.3,
+   "hands": [
+    "hour"
+   ],
+   "was": "a5496d97a05458f0e78b061d9a1e3e8137a20583f26b78b83e1fb52381ac1233"
   }
  }
 }
