@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { counts, pct, KINDS } from '../page/fourth.mjs';
+import { counts, pct, totals, KINDS } from '../page/fourth.mjs';
+import { FIRST } from '../page/fifth.mjs';
 import { cause } from '../scripts/missed.mjs';
 import { NAMES } from '../src/tagged.mjs';
 import { RULES2 } from '../src/rules2.mjs';
@@ -12,7 +13,7 @@ import { start } from '../src/enough.mjs';
 const json = (f) => JSON.parse(readFileSync(f, 'utf8')), many = (x) => Number(x).toLocaleString('en-GB'), sum = (l) => l.reduce((a, b) => a + b, 0), page = readFileSync('index.html', 'utf8');
 const fold = (id) => { const i = page.indexOf(`<details class="honest" id="${id}"`); assert.ok(i > 0, `no fold ${id}`); return page.slice(i, page.indexOf('</details>', i)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '); };
 const says = (id, ...all) => { const t = fold(id); for (const x of all) assert.ok(t.includes(x), `#${id} does not say “${x}”`); };
-const [run, steady, textbook, rolls, missed] = ['run-4', 'steady', 'textbook', 'rolls', 'missed'].map((f) => json(`data/${f}.json`));
+const [run, printed, steady, textbook, rolls, missed] = ['run-4', 'run-5', 'steady', 'textbook', 'rolls', 'missed'].map((f) => json(`data/${f}.json`));
 
 test('a share is cut, never rounded up, and is whole only when it is all of them', () => {
   assert.deepEqual([[1, 3], [2, 3], [99999, 100000], [5, 5], [0, 5], [0, 0], [1, 1000000], [29, 100]].map(([a, b]) => pct(a, b)), ['33.33%', '66.66%', '99.99%', '100%', '0%', '—', '0.00%', '29.00%']);
@@ -24,6 +25,14 @@ test('the fourth run’s counts are the same added up by kind of line, in its ru
   for (const c of ['uk', 'us']) { assert.equal(sum(Object.values(run[c].kinds).map((k) => k.other)), run[c].wrong.length, 'every wrong line is named'); assert.equal(sum(Object.values(run[c].kinds).map((k) => k.there - k.found)), sum(Object.values(run[c].missed).map((l) => l.length)), 'and every missed one'); }
   says('fourth', `${many(uk.filings)} British filings and ${many(us.filings)} American`, `${many(uk.right)} of ${many(uk.judged)} lines`, `${many(us.right)} of ${many(us.judged)} lines`, `${many(uk.read)} of ${many(uk.two)} British and ${many(us.read)} of ${many(us.two)} American`, `${many(run.uk.wrong.length)} British lines counted as wrong`, `${many(run.us.wrong.length)} American ones`);
   says('cold', pct(uk.right, uk.judged), pct(us.right, us.judged));
+});
+test('so are the fifth run’s, off the paper, as the same print was read before and off the web page; and the first measure is the claims’', () => {
+  const [uk, us] = ['uk', 'us'].map((c) => printed[c]), r = Object.fromEntries(printed.rulings.map((x) => [x.id, [x.count, x.of]])), [a, b] = [uk, us].map(totals);
+  assert.deepEqual([[a.right, a.judged], [a.found, a.there], [b.right, b.judged], [b.found, b.there], [uk.read + us.read, uk.two + us.two], [uk.alike.same + us.alike.same, uk.alike.of + us.alike.of]], [24, 25, 26, 27, 28, 29].map((id) => r[id]));
+  for (const c of [uk, us]) { const t = totals(c); assert.equal(t.judged - t.right, c.wrong.length, 'every wrong line is named'); assert.equal(t.there - t.found, sum(Object.values(c.missed).map((l) => l.length)), 'and every missed one'); assert.equal(c.alike.of - c.alike.same, c.unlike.length, 'and every one the print does not give'); assert.equal(c.pages, c.filings + c.unprinted.length, 'and no filing is lost on the way'); }
+  for (const c of [uk, us]) for (const x of [c, c.first, c.web]) { const t = totals(x); says('fifth', `${many(t.right)} of ${many(t.judged)}`, `${many(t.found)} of ${many(t.there)}`, `${many(x.read)} of ${many(x.two)}`); }
+  says('fifth', `${many(uk.filings)} British filings and ${many(us.filings)} American, on ${many(uk.sheets + us.sheets)} sheets`, `${many(uk.cut.length + us.cut.length)} filing`); says('cold', pct(a.right, a.judged), pct(b.right, b.judged)); says('failed', `${FIRST.found} of ${FIRST.there} lines`, pct(a.found, a.there), pct(b.found, b.there));
+  const claims = readFileSync('CLAIMS-5.md', 'utf8').replace(/\s+/g, ' '); for (const x of [`${FIRST.filings} of the British filings`, `Of ${FIRST.there} lines their filers had tagged for both years, the web page gave all ${FIRST.there} and the print gave ${FIRST.found}.`]) assert.ok(claims.includes(x), x);
 });
 test('every filing whose total or profit was missed is there once, under where it stands', () => {
   for (const k of ['what is owed', 'what was left']) assert.deepEqual(Object.values(missed.kinds[k]).flat().sort(), [...run.uk.missed[k]].sort());

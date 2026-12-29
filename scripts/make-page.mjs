@@ -1,9 +1,9 @@
 // make-page.mjs — builds index.html, sw.js, manifest.webmanifest and verify.mjs from page/, the kernels and the records.
-// Every number on the page is read from a file here: the four sealed runs' records and seals, data/gates.json, data/prices.json
+// Every number on the page is read from a file here: the five sealed runs' records and seals, data/gates.json, data/prices.json
 // and the reading in data/example/. The page's script imports the gated kernels themselves, so there is no second copy of them.
 //   node scripts/make-page.mjs            write the four files
 //   node scripts/make-page.mjs --check    exit 1 unless they are exactly this build
-//   --third <file>, --fourth <file>       read another record for that run's (how it was laid out before the run was in)
+//   --third <file>, --fourth <file>, --fifth <file>   read another record for that run's (how it was laid out before the run was in)
 import { readFileSync, writeFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { posix } from 'node:path';
@@ -30,7 +30,7 @@ import { halton, kronecker } from '../vendor/fifth-number/src/sampling.mjs';
 import { rng } from '../vendor/fifth-number/src/rng.mjs';
 
 const LF = (s) => s.split('\r\n').join('\n'), read = (f) => LF(readFileSync(f, 'utf8')), json = (f) => JSON.parse(read(f)), sha = (b, as = 'hex') => createHash('sha256').update(b).digest(as);
-const args = process.argv.slice(2), said = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : null), given = said('--third'), drafted = said('--fourth');
+const args = process.argv.slice(2), said = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : null), given = said('--third'), drafted = said('--fourth'), printed = said('--fifth');
 
 /** the twelve months' rise in US consumer prices to the last one published, from the sealed series itself, to a tenth of one
  *  per cent: the page prints that much of it, so that is what it counts with */
@@ -65,12 +65,13 @@ function round(record, list, seal, about) {
 const shrunk = (run) => Object.fromEntries(outside(run).map((s) => [s.id, promise(begin(open(read(`data/series/${s.id}.csv`), s.id), RULES2), s.arms.instrument.arrived)]));
 
 /** gather() → every record the page and the paper are written from: round two's, round one's whole under `first`, the third run's
- *  under `third`, the fourth's under `fourth`, and the three checks made after them: steady, textbook, rolls */
+ *  under `third`, the fourth's under `fourth`, the fifth's under `fifth`, and the three checks made after them: steady, textbook, rolls */
 export function gather() {
   const { run, sources, seal } = round('data/run-2.json', 'data/sources-2.json', 'SEAL-2.json', 'data/seal-public-2.json'), first = { ...round('data/run.json', 'data/sources.json', 'SEAL.json', 'data/seal-public.json'), after: json('data/after.json') };
   const third = { ...(given ? { ...round(given, 'data/sources-2.json', 'SEAL-2.json', 'data/seal-public-2.json'), sources: json('data/sources-3.json') } : round('data/run-3.json', 'data/sources-3.json', 'SEAL-3.json', 'data/seal-public-3.json')), again: json('data/run-3-rehearsal.json') };
   const fourth = { run: json(drafted || 'data/run-4.json'), seal: { sha: sha(readFileSync('SEAL-4.json')), files: Object.keys(json('SEAL-4.json').files).length, ...json('data/seal-public-4.json') }, missed: json('data/missed.json') };
-  const gates = json('data/gates.json'), prices = json('data/prices.json'), hashes = json('data/example/hashes.json'), organs = json('vendor/ORGANS.json').organs, silent = MISSING({ run, first, third, fourth });
+  const fifth = { run: json(printed || 'data/run-5.json'), seal: printed ? fourth.seal : { sha: sha(readFileSync('SEAL-5.json')), files: Object.keys(json('SEAL-5.json').files).length, ...json('data/seal-public-5.json') } };
+  const gates = json('data/gates.json'), prices = json('data/prices.json'), hashes = json('data/example/hashes.json'), organs = json('vendor/ORGANS.json').organs, silent = MISSING({ run, first, third, fourth, fifth });
   if (silent.length) throw new Error(`${silent.join('; ')}: it did not hold, and page/failed.mjs gives no cause for it`);
   const { receipt, curve, path } = reopen(new Uint8Array(readFileSync('data/example/gb-power.sieve')));
   const bars = { no: null, yes: null };
@@ -79,7 +80,7 @@ export function gather() {
 
   // what each kernel is for: the first sentence of its own header, so the blueprint cannot say anything the file does not
   const kernels = Object.fromEntries(Object.keys(gates.files).map((f) => { const head = read(f).split('\n'), said = head.slice(0, head.findIndex((l) => !l.startsWith('//'))).map((l) => l.slice(2).trim()).join(' ').replace(/^\S+ — /, '').match(/^.*?[.:](?=\s|$)/)[0].replace(/[:]$/, '.'); return [f, said[0].toUpperCase() + said.slice(1)]; }));
-  return { run, first, third, fourth, steady: json('data/steady.json'), lamp: json('data/lamp.json'), textbook: json('data/textbook.json'), rolls: json('data/rolls.json'), through: json('data/publishers.json').files, shrunk: shrunk(run), gates, prices, sources, hashes, organs, kernels, receipt, curve, path, bars, clocks: clocks(receipt), cpi, seal, bill: cost, bare, five: over(cost, 5, cpi.rise), desk: DESK, engine: engine() };
+  return { run, first, third, fourth, fifth, steady: json('data/steady.json'), lamp: json('data/lamp.json'), textbook: json('data/textbook.json'), rolls: json('data/rolls.json'), through: json('data/publishers.json').files, shrunk: shrunk(run), gates, prices, sources, hashes, organs, kernels, receipt, curve, path, bars, clocks: clocks(receipt), cpi, seal, bill: cost, bare, five: over(cost, 5, cpi.rise), desk: DESK, engine: engine() };
 }
 
 export function files() {
@@ -87,7 +88,7 @@ export function files() {
   // what the browser keeps so that the page opens with the network off: its own files, every kernel, every series
   const app = read('page/app.mjs'), imports = [...app.matchAll(/^import\s[^;]*?from\s+'\.\/([^']+)';/gm)].map((m) => m[1]), code = [...new Set([...imports.flatMap((f) => graph(f)), ...graph('page/worker.mjs')])].sort();
   const fonts = [...read('vendor/house/house.css').matchAll(/url\('([^']+)'\)/g)].map((m) => m[1]), list = (dir) => readdirSync(dir).sort().map((f) => `${dir}/${f}`);
-  const shell = [...code, ...fonts, 'icon.svg', 'manifest.webmanifest', 'data/run-4.json', 'data/run-3.json', 'data/run-3-rehearsal.json', 'data/run-2.json', 'data/run.json', 'data/after.json', 'data/gates.json', 'data/prices.json', 'data/publishers.json', 'data/steady.json', 'data/textbook.json', 'data/rolls.json', 'data/missed.json', 'data/lamp.json', 'data/sources-3.json', 'data/sources-2.json', 'data/sources.json', 'SEAL-4.json', 'SEAL-3.json', 'SEAL-2.json', 'SEAL.json', 'CLAIMS-4.md', 'CLAIMS-3.md', 'CLAIMS-2.md', 'CLAIMS.md', ...list('data/example'), ...list('data/series'), 'data/filings/fdic-2024.pdf', ...(existsSync('paper') ? list('paper').filter((f) => f.endsWith('.pdf')) : [])].filter((f) => !(given || drafted) || existsSync(f));
+  const shell = [...code, ...fonts, 'icon.svg', 'manifest.webmanifest', 'data/run-5.json', 'data/run-4.json', 'data/run-3.json', 'data/run-3-rehearsal.json', 'data/run-2.json', 'data/run.json', 'data/after.json', 'data/gates.json', 'data/prices.json', 'data/publishers.json', 'data/steady.json', 'data/textbook.json', 'data/rolls.json', 'data/missed.json', 'data/lamp.json', 'data/sources-3.json', 'data/sources-2.json', 'data/sources.json', 'SEAL-5.json', 'SEAL-4.json', 'SEAL-3.json', 'SEAL-2.json', 'SEAL.json', 'CLAIMS-5.md', 'CLAIMS-4.md', 'CLAIMS-3.md', 'CLAIMS-2.md', 'CLAIMS.md', ...list('data/example'), ...list('data/series'), 'data/filings/fdic-2024.pdf', ...(existsSync('paper') ? list('paper').filter((f) => f.endsWith('.pdf')) : [])].filter((f) => !(given || drafted || printed) || existsSync(f));
 
   const verify = bundle('scripts/verify-entry.mjs', '#!/usr/bin/env node\n' + read('scripts/verify-entry.mjs').split('\n').slice(1).filter((l, i, all) => all.slice(0, i + 1).every((x) => x.startsWith('//'))).join('\n'));
   const bytes = shell.filter((f) => existsSync(f)).reduce((s, f) => s + statSync(f).size, 0) + verify.length;
@@ -124,7 +125,7 @@ export function files() {
   // the README's tables are the records' too
   const table = (list, round) => ['| | Ruling | Predicted | Count | Verdict |', '|---|---|---|---|---|', ...list.map((x) => `| ${x.id} | ${ASKED(x, round)[0]} | ${x.predicted ?? 'none, as sealed'} | ${x.count.toLocaleString('en-GB')} of ${x.of.toLocaleString('en-GB')} | **${x.verdict}** |`)].join('\n');
   const into = (text, mark, body) => { const at = new RegExp(`(<!-- ${mark} -->\\n)[\\s\\S]*?(<!-- /${mark} -->)`); if (!at.test(text)) throw new Error(`README.md has no place for ${mark}`); return text.replace(at, (_, a, b) => `${a}${body}\n${b}`); };
-  const readme = given || drafted ? {} : { 'README.md': [['rulings', run, 2], ['third', third.run, 3], ['fourth', all.fourth.run, 4]].reduce((text, [mark, r, n]) => into(text, mark, table(r.rulings, n)), read('README.md')) };
+  const readme = given || drafted || printed ? {} : { 'README.md': [['rulings', run, 2], ['third', third.run, 3], ['fourth', all.fourth.run, 4], ['fifth', all.fifth.run, 5]].reduce((text, [mark, r, n]) => into(text, mark, table(r.rulings, n)), read('README.md')) };
   return { 'index.html': page, 'verify.mjs': verify, 'manifest.webmanifest': manifest, 'sw.js': sw, ...readme };
 }
 

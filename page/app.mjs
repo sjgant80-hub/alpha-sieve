@@ -17,6 +17,7 @@ import { rulings } from './src/rulings.mjs';
 import { rulings2 } from './src/rulings2.mjs';
 import { rulings3 } from './src/rulings3.mjs';
 import { rulings4 } from './src/rulings4.mjs';
+import { rulings5 } from './src/rulings5.mjs';
 import { bill, over, DESK } from './src/cost.mjs';
 import * as T from './page/tell.mjs';
 import * as M from './page/pulse.mjs';
@@ -107,7 +108,7 @@ function show(r, curve, path, more = {}) {
   html('title', heading(r)); say('from', T.from(r)); $('from').title = T.came(r) ? `Each window is held against its own usual move: ${T.few(r.size.early)} earlier, ${T.few(r.size.late)} later` : '';
   if (filing) {
     S.view = null; html('lines', r.lines.length ? `<table><thead><tr><th>reader</th><th>line</th><th class="n">this year</th><th class="n">last year</th><th>says</th><th class="n">${r.pages.count > 1 ? 'page' : 'row'}</th></tr></thead><tbody>${r.lines.map((l) => `<tr><td>${T.NAMES[l.reader]}</td><td>${T.esc(l.label)}</td><td class="n">${l.now.toLocaleString('en-GB')}</td><td class="n">${l.before.toLocaleString('en-GB')}</td><td class="${l.way > 0 ? 'pass' : 'pend'}">${l.way === 0 ? 'unchanged' : l.way > 0 ? 'a rise' : 'a fall'}</td><td class="n">${r.pages.count > 1 ? l.page : l.row ?? l.page}</td></tr>`).join('')}</tbody></table>` : '<p>No line of any of the three statements was found in this document.</p>');
-    html('peak', r.pages.unread.length ? `<span class="gd">${T.plural(r.pages.unread.length, 'page')} could not be read as text</span>: ${r.pages.unread.slice(0, 8).map((p) => `${p.page} (${p.state})`).join(', ')}` : 'every page was read as text'); html('bar', ''); lamp(r.gate.last);
+    html('peak', r.pages.unread.length ? `<span class="gd">${T.plural(r.pages.unread.length, 'page')} could not be read as text</span>: ${r.pages.unread.slice(0, 8).map((p) => `${p.page} (${p.state})`).join(', ')}${r.pages.unread.some((p) => p.state === 'cut off') ? '. Cut off: printed wider than its paper. Print it smaller, or drop the web page itself' : ''}` : 'every page was read as text'); html('bar', ''); lamp(r.gate.last);
   } else if (no) {
     S.view = null; document.querySelector('.hold').dataset.empty = `${r.refused.word === 'FLAT' ? 'Nothing moves in one of the two windows.' : `${r.refused.have} moves is too short.`} The instrument does not answer.`;
     lamp(null, { word: r.refused.word, why: `${r.refused.why}. This has ${r.refused.have}; it needs ${r.refused.need}.` }); html('peak', ''); html('bar', ''); for (const id of ['spectrum', 'time']) { const c = $(id); c.width = c.width; }
@@ -336,7 +337,7 @@ addEventListener('hashchange', unfold); for (const a of document.querySelectorAl
 for (const b of document.querySelectorAll('[data-open]')) b.addEventListener('click', () => { scope.scrollIntoView(); example(b.dataset.open); });
 $('again').addEventListener('click', async () => {
   say('againsay', 'working them out from the record');
-  try { const [one, run, three, four] = await Promise.all(['run', 'run-2', 'run-3', 'run-4'].map((f) => json(`./data/${f}.json`))), as = (made, r) => JSON.stringify(made) === JSON.stringify(r.rulings); html('againsay', as(rulings2(run), run) && as(rulings(one), one) && as(rulings3(three), three) && as(rulings4(four), four) ? `<span class="pass">All eighteen come out the same, from ${run.series.length} series, ${run.rulings[14].of.toLocaleString('en-GB')} noise readings and ${run.again.length} repeats. So do round one’s thirteen, the third run’s six and the fourth’s five.</span>` : '<span class="fail">They do not come out the same.</span>'); } catch (e) { say('againsay', e.message); }
+  try { const [one, run, three, four, five] = await Promise.all(['run', 'run-2', 'run-3', 'run-4', 'run-5'].map((f) => json(`./data/${f}.json`))), as = (made, r) => JSON.stringify(made) === JSON.stringify(r.rulings); html('againsay', as(rulings2(run), run) && as(rulings(one), one) && as(rulings3(three), three) && as(rulings4(four), four) && as(rulings5(five), five) ? `<span class="pass">All eighteen come out the same, from ${run.series.length} series, ${run.rulings[14].of.toLocaleString('en-GB')} noise readings and ${run.again.length} repeats. So do round one’s thirteen, the third run’s six, the fourth’s five and the fifth’s six.</span>` : '<span class="fail">They do not come out the same.</span>'); } catch (e) { say('againsay', e.message); }
 });
 $('duel').addEventListener('click', () => {
   say('duelsay', 'spreading the points'); setTimeout(() => {

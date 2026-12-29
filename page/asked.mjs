@@ -3,7 +3,7 @@
 // (data/textbook.json), stitched futures (data/rolls.json).
 import * as T from './tell.mjs';
 import { SPOKEN } from './names.mjs';
-import { counts, pct } from './fourth.mjs';
+import { counts, pct, totals } from './fourth.mjs';
 
 const many = (x) => Number(x).toLocaleString('en-GB'), cap = (s) => s[0].toUpperCase() + s.slice(1), named = (ids) => T.and(ids.map((id) => SPOKEN[id]));
 const say = (q, a) => `<p><b>“${q}”</b> ${a}</p>`;
@@ -12,7 +12,7 @@ const say = (q, a) => `<p><b>“${q}”</b> ${a}</p>`;
 export const still = (s) => s.series.filter((x) => x.cycle.turns + x.rhythm.turns === 0).length;
 
 export const asked = (d, { cycles, rhythms, tries, noises }) => {
-  const { steady: s, textbook: t, lamp, rolls, fourth } = d, uk = counts(fourth.run.uk), us = counts(fourth.run.us), roll = (step) => rolls.steps.find((x) => x.step === step), more = t.own - t.series.filter((x) => x.yes && x.own > 0).length, gone = t.series.filter((x) => x.yes && !x.back).map((x) => x.id), also = t.series.filter((x) => !x.yes && x.own > 0).map((x) => x.id);
+  const { steady: s, textbook: t, lamp, rolls, fourth, fifth } = d, uk = counts(fourth.run.uk), us = counts(fourth.run.us), [ukp, usp] = [fifth.run.uk, fifth.run.us].map(totals), roll = (step) => rolls.steps.find((x) => x.step === step), more = t.own - t.series.filter((x) => x.yes && x.own > 0).length, gone = t.series.filter((x) => x.yes && !x.back).map((x) => x.id), also = t.series.filter((x) => !x.yes && x.own > 0).map((x) => x.id);
   return `
   <p>A language model that had never seen this page read it from the top in seven roles; nobody from outside took part. These are the questions it came back with that the page did not answer yet.</p>
   <h3>The trader</h3>
@@ -44,7 +44,7 @@ export const asked = (d, { cycles, rhythms, tries, noises }) => {
   ${say('And trends, and unit roots?', 'It reads moves, not levels: log returns, or differences where a series goes below zero and remembers its level. Each window’s own mean is taken out. The slowest cycle tried comes round four times in a window, so a trend cannot pass for one.')}
   ${say('Why not simply use Fisher’s test?', `Fisher’s test asks whether the tallest peak of one window is too tall for white noise. We ran it, at 1%, on the earlier window of all ${t.series.length} sealed series, after the runs. It said yes to ${T.count(t.said)}, and ${T.count(t.back)} of those waves came back${gone.length ? `: ${named(gone)} did not` : ''}. The instrument had a living cycle in ${t.series.every((x) => !x.yes || x.own > 0) ? `all ${T.count(t.said)}` : `${T.count(t.series.filter((x) => x.yes && x.own > 0).length)} of them`} and in ${T.count(also.length)} more: ${named(also)}. <a href="data/textbook.json">Each of them</a>.`)}
   <h3>The analyst</h3>
-  ${say('How far can I trust the lines it pulls out?', `On every British filing of one day, ${pct(uk.right, uk.judged)} of the lines a tag can judge were what it says. On every American annual report of one day, ${pct(us.right, us.judged)}. Each comes with its page or its row, so you can look. <a href="#fourth">The fourth run</a>.`)}
+  ${say('How far can I trust the lines it pulls out?', `On every British filing of one day, ${pct(uk.right, uk.judged)} of the lines a tag can judge were what it says. On every American annual report of one day, ${pct(us.right, us.judged)}. Both were web pages. Two other days’ filings were printed to PDF and read off the paper: ${pct(ukp.right, ukp.judged)} and ${pct(usp.right, usp.judged)}${fifth.run.rulings.find((x) => x.id === 26).verdict === 'MET' ? '' : ', and the American bar was 97%: <a href="#failed">why it fell short</a>'}. Each line comes with its page or its row, so you can look. <a href="#fourth">The fourth run</a> and <a href="#fifth">the fifth</a>.`)}
   ${say('And the units, the currency, the group?', `A figure is taken as it is printed, in the statement’s own unit and currency. Only this year against last year counts, and both stand in the same one. It goes for the group’s figures: a line whose tag belongs to one company or segment inside it was counted as wrong.`)}
   ${say('What does RISING say about a company?', 'That each of its three statements has a line that improved on last year, and at least one of them has none that went the other way. A cost or a debt that grew has gone the other way. It compares two years, line by line, and forecasts nothing.')}
   ${say('Why is nearly every small company NO READ?', 'Most of them file a balance sheet and nothing else. That feeds one reader of three, and a verdict needs all three. The lines are still yours: save them as CSV.')}`;

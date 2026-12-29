@@ -72,6 +72,20 @@ tags their filers put on them.
 | 23 | A filing with two years in it gives at least one line | MET | 18,764 of 18,951 | **MET** |
 <!-- /fourth -->
 
+**The fifth run** (`CLAIMS-5.md`, `SEAL-5.json`, `data/run-5.json`): does it read a PDF as it reads the web page? Every filing of two
+other days, printed to PDF by Chrome and read off the paper, held against the same tags.
+
+<!-- fifth -->
+| | Ruling | Predicted | Count | Verdict |
+|---|---|---|---|---|
+| 24 | What it reads off a print of British accounts is what the filer’s own tag says | MET | 54,400 of 54,459 | **MET** |
+| 25 | The lines British filers tagged for both years are found on paper | MET | 49,678 of 50,347 | **MET** |
+| 26 | What it reads off a print of American annual reports is what the filer’s own tag says | MET | 1,949 of 2,022 | **NOT MET** |
+| 27 | The lines American filers tagged for both years are found on paper | MET | 1,684 of 1,802 | **MET** |
+| 28 | A print with two years in it gives at least one line | MET | 24,383 of 24,637 | **MET** |
+| 29 | What it reads off the web page it reads off its print | MET | 59,519 of 59,563 | **MET** |
+<!-- /fifth -->
+
 **Round one** (`CLAIMS.md`, `SEAL.json`, `data/run.json`): thirteen rulings on twelve series. Eleven held.
 
 Five checks were made after the runs, and change nothing in them: whether the answer holds still from bar to bar

@@ -1,5 +1,16 @@
 # Read cold, in the roles of buyers
 
+## Before the fifth run went live
+
+No reader asked this one. The analyst drops a folder of accounts, and most people keep theirs as PDFs; what had been counted were web
+pages. So prints were counted, in public, against the tags of the web pages they were made from.
+
+| Role | What was wrong | What the page does now |
+|---|---|---|
+| analyst | a set of accounts dropped as a PDF lost one tagged line in nine | each page is put back together before it is read: the fifth run |
+| analyst | in some prints this year and last year changed places, because each date of a narrow heading wraps by itself | the heading is put together from its two whole dates, and by the sheet's own date where there are two ways |
+| analyst | a page wider than its paper was read with its last figures cut in half | it is named and not read, and the instrument says what to do about it |
+
 ## Before the fourth run went live
 
 The page with the fourth run on it was read again the same morning, by another language model that had never seen it, as a trader, a

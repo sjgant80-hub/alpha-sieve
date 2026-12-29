@@ -1,5 +1,5 @@
 // below.mjs — everything under the instrument, written from the records. Nothing here is typed in by hand that a file in
-// this repository can say: the build reads the four sealed runs' records, the gate record, the prices and the reading that
+// this repository can say: the build reads the five sealed runs' records, the gate record, the prices and the reading that
 // opens the page, and test/page.test.mjs holds the page to being exactly this. Round two leads, with the run that tried its
 // two failures again; round one is kept whole beneath them.
 import * as T from './tell.mjs';
@@ -9,8 +9,10 @@ import { NAMES, SPOKEN } from './names.mjs';
 import { FAILED, SMALLER } from './failed.mjs';
 import { costs, table, usd } from './costs.mjs';
 import { fourth as whole, counts, pct } from './fourth.mjs';
+import { fifth as printed } from './fifth.mjs';
 import { asked } from './asked.mjs';
 import { SHARES } from '../src/rulings4.mjs';
+import { ALIKE } from '../src/rulings5.mjs';
 
 /** ends(sigma) → what a move at the very end of a window counts for, beside one in its middle (spectrum.mjs, taper) */
 const ends = (sigma) => { const x = 100 * Math.exp(-0.5 / sigma ** 2); return `${x < 1 ? x.toFixed(1) : Math.round(x)}%`; };
@@ -22,6 +24,8 @@ const many = (x) => Number(x).toLocaleString('en-GB'), src = (href, s) => `<a cl
 export const GOOD = { MEASURED: 1, MET: 1, WINS: 1 };
 const tagOf = (v) => (GOOD[v] ? 'cy' : v === 'TIES' ? 'gd' : 'rd');
 const fold = (id, title, hint, body, open = false) => `<details class="honest" id="${id}"${open ? ' open' : ''}><summary>${title}<span>${hint}</span></summary><div class="in">${body}</div></details>`;
+/** cut(a, b) → a share in whole per cent, never rounded up */
+const cut = (a, b) => `${Math.floor((100 * a) / b)}%`;
 const signed = (x, d = 3) => `${Number(x) >= 0 ? '+' : '−'}${Math.abs(Number(x)).toFixed(d)}`;
 const duel = (q) => `Won ${q.wins}, tied ${q.ties}, lost ${q.losses}, mean gap ${signed(q.mean)}`;
 
@@ -51,6 +55,12 @@ export const ASKED = (r, round = 2) => {
     21: () => ['What it reads off American annual reports is what the filer’s own tag says', `At least ${100 * SHARES.us.right}%. Of the first reader’s lines ${many(q.first.count)} of ${many(q.first.of)} were right.`, 'lines'],
     22: () => ['The lines American filers tagged for both years are found', `At least ${100 * SHARES.us.found}% of them. The first reader found ${many(q.first.count)}.`, 'lines'],
     23: () => ['A filing with two years in it gives at least one line', `At least ${100 * SHARES.read}% of them in each country: ${many(q.uk.read)} of ${many(q.uk.of)} British and ${many(q.us.read)} of ${many(q.us.of)} American. The first reader managed ${many(q.uk.first)} and ${many(q.us.first)}.`, 'filings'],
+    24: () => ['What it reads off a print of British accounts is what the filer’s own tag says', `At least ${100 * SHARES.uk.right}% of the lines a tag can judge. Read off the same print before, ${many(q.first.count)} of ${many(q.first.of)} were right.`, 'lines'],
+    25: () => ['The lines British filers tagged for both years are found on paper', `At least ${100 * SHARES.uk.found}% of them. Before, ${many(q.first.count)} were.`, 'lines'],
+    26: () => ['What it reads off a print of American annual reports is what the filer’s own tag says', `At least ${100 * SHARES.us.right}%. Before, ${many(q.first.count)} of ${many(q.first.of)} were right.`, 'lines'],
+    27: () => ['The lines American filers tagged for both years are found on paper', `At least ${100 * SHARES.us.found}% of them. Before, ${many(q.first.count)} were.`, 'lines'],
+    28: () => ['A print with two years in it gives at least one line', `At least ${100 * SHARES.read}% of them in each country: ${many(q.uk.read)} of ${many(q.uk.of)} British and ${many(q.us.read)} of ${many(q.us.of)} American. Before, ${many(q.uk.first)} and ${many(q.us.first)}.`, 'filings'],
+    29: () => ['What it reads off the web page it reads off its print', `At least ${100 * ALIKE}% of the lines in each country: ${many(q.uk.same)} of ${many(q.uk.of)} British and ${many(q.us.same)} of ${many(q.us.of)} American.`, 'lines'],
   };
   return all[r.id]();
 };
@@ -92,27 +102,27 @@ export function found(run) {
 }
 
 export function below(d) {
-  const { run, gates, prices, sources, receipt: r, path, seal, bill, five, cpi, engine, organs, kernels, bars, sizes, first, third, fourth } = d, once = first.run, uk = counts(fourth.run.uk), us = counts(fourth.run.us), trips = fourth.seal.rehearsals;
+  const { run, gates, prices, sources, receipt: r, path, seal, bill, five, cpi, engine, organs, kernels, bars, sizes, first, third, fourth, fifth } = d, once = first.run, uk = counts(fourth.run.uk), us = counts(fourth.run.us), [ukp, usp] = [fifth.run.uk, fifth.run.us].map(counts), trips = [...fourth.seal.rehearsals, ...fifth.seal.rehearsals], red = trips.filter((x) => x.red), broke = red.filter((x) => x.red === 'broke').length;
   const { by, n, lived, beating, either, alarms, tries } = tally(run), was = tally(once), more = tally(third.run), quiet = n - either.length;
   const alive = r.peaks.findIndex((p) => p.alive), dead = r.peaks.map((p, k) => [p, k]).filter(([p]) => !p.alive).sort((a, b) => b[0].early - a[0].early)[0][1], unit = r.series.unit;
   const row = (s) => { const [bad, of] = fooled(run.noise.find((q) => q.id === s.id)), a = s.arms.instrument; return [`<b>${NAMES[s.id]}</b>`, many(s.moves), `${a.tried}→<b class="${a.alive ? 'pass' : 'fail'}">${a.alive}</b>`, periods(s), beats(s), `${Math.round((100 * s.counts['NO READ']) / s.moves)}%`, `${bad}/${of}`, `<button type="button" data-open="${s.id}" aria-label="Read ${NAMES[s.id]} here">Read</button>`]; };
   const row3 = (s) => { const a = s.arms.instrument; return [`<b>${NAMES[s.id]}</b>`, many(s.moves), `${a.tried}→<b class="${a.alive ? 'pass' : 'fail'}">${a.alive}</b>`, periods(s), a.alive ? T.share(s.size.arrived) : '—', beats(s), `${Math.round((100 * s.counts['NO READ']) / s.moves)}%`, `<button type="button" data-open="${s.id}" aria-label="Read ${NAMES[s.id]} here">Read</button>`]; };
   const now = { 11: by[11], 12: by[12], 6: more.by[6], 13: more.by[13] }, good = Object.values(now).filter((x) => GOOD[x.verdict]).length, slipped = was.by[11], stiff = was.by[12], slow = d.shrunk['us-cash'], trap = tally(third.again).by[13], all = [...sources.series, ...third.sources.series, ...first.sources.series], kinds = ['shuffle', 'walk', 'storm'];
-  const noises = sum(run.noise, (x) => sum(kinds, (k) => x[k].runs + 1)), rhythms = sum(run.noise, (x) => sum(kinds, (k) => x.beats[k].alarms)), cycles = alarms - rhythms, both = `${T.count(cycles)} cycles and ${T.count(rhythms)} rhythms`, read = fourth.run.rulings.every((x) => GOOD[x.verdict]);
+  const noises = sum(run.noise, (x) => sum(kinds, (k) => x[k].runs + 1)), rhythms = sum(run.noise, (x) => sum(kinds, (k) => x.beats[k].alarms)), cycles = alarms - rhythms, both = `${T.count(cycles)} cycles and ${T.count(rhythms)} rhythms`, read = fourth.run.rulings.every((x) => GOOD[x.verdict]), onpaper = fifth.run.rulings.every((x) => x.id === 26 || GOOD[x.verdict]), taken = fifth.run.rulings.find((x) => x.id === 26), wrongly = !GOOD[taken.verdict], mended = good + read + onpaper, failures = 6 + wrongly;
   const card = (id, count, words) => `<div class="win${GOOD[now[id].verdict] ? '' : ' lost'}"><div class="wn">${count}</div><p>${words}</p></div>`;
 
   return `
 <section class="pad alt" id="run"><div class="wrap sec">
   <p class="kline">Round two, sealed</p>
   <h2 class="claim" style="max-width:27ch"><b>${lived.length} of ${n}</b> fresh series kept a cycle into later time, and <b>${beating.length}</b> a rhythm. Noise fooled it <em>${alarms} times in ${many(tries)}</em>.</h2>
-  <p class="lede">Every rule and prediction was published before any of the twelve was read. Then it ran in public.</p>
+  <p class="lede">Every rule and prediction was published first. Then it ran in public.</p>
   <div class="stats">
     <div class="stat"><div class="n"><span class="now">${lived.length}</span><span class="was">/${n}</span></div><div class="lab">series whose earlier cycle <b>came back on the beat</b></div>${src('data/run-2.json', 'the record')}</div>
     <div class="stat"><div class="n"><span class="now">${beating.length}</span><span class="was">/${n}</span></div><div class="lab">series where <b>the hour, weekday or month</b> still said when it moves</div>${src('CLAIMS-2.md', 'the rule')}</div>
-    <div class="stat"><div class="n"><span class="${alarms ? 'wait' : 'now'}">${alarms}</span><span class="was">/${many(tries)}</span></div><div class="lab"><b>false alarms</b> on noise: ${both}</div>${src('data/run-2.json', 'the record')}</div>
+    <div class="stat"><div class="n"><span class="${alarms ? 'wait' : 'now'}">${alarms}</span><span class="was">/${many(tries)}</span></div><div class="lab"><b>false alarms</b> on noise</div>${src('data/run-2.json', 'the record')}</div>
     <div class="stat"><div class="n"><span class="${by[11].count === by[11].of ? 'now' : 'wait'}">${by[11].of - by[11].count}</span><span class="was">/${T.few(by[11].of / 1000)}k</span></div><div class="lab"><b>altered digits got through</b> the receipt check</div>${src('src/receipt2.mjs', 'the check')}</div>
     <div class="stat"><div class="n"><span class="now">${by[9].count}</span><span class="was">/${by[9].of}</span></div><div class="lab">readings made again, <b>the same to the last digit</b>: Linux, Chrome, Windows</div>${src(seal.run, 'the log')}</div>
-    <div class="stat"><div class="n"><span class="now">${gates.killed}</span><span class="was">/${gates.total}</span></div><div class="lab"><b>faults planted in the code</b>, caught by its tests</div>${src('data/gates.json', 'each file')}</div>
+    <div class="stat"><div class="n"><span class="now">${many(gates.killed)}</span><span class="was">/${many(gates.total)}</span></div><div class="lab"><b>faults planted in the code</b>, caught by its tests</div>${src('data/gates.json', 'each file')}</div>
   </div>
   <p class="words"><b>MEASURED</b> it is there. <b class="no">VOID</b> it is not. <b>MET</b> the rule held. <b class="no">NOT MET</b> it broke.</p>
   <div class="stack" id="rulings">${run.rulings.map((x) => ruling(x)).join('')}</div>
@@ -121,16 +131,18 @@ export function below(d) {
 </div></section>
 
 <section class="pad" id="fixed"><div class="wrap sec">
-  <p class="kline">Five failures</p>
-  <h2 class="claim" style="max-width:25ch">${good + read === 5 ? 'All five are <em>fixed</em>, and held on unseen data.' : `${cap(T.count(good + read))} ${good + read === 1 ? 'is' : 'are'} <em>fixed</em>. ${cap(T.count(5 - good - read))} still red, with the cause.`}</h2>
+  <p class="kline">${cap(T.count(failures))} failures</p>
+  <h2 class="claim" style="max-width:25ch">${mended === failures ? `All ${T.count(failures)} are <em>fixed</em>, and held on unseen data.` : `${cap(T.count(mended))} ${mended === 1 ? 'is' : 'are'} <em>fixed</em>. ${cap(T.count(failures - mended))} still <em class="no">red</em>.`}</h2>
   <div class="duel">
-    <div class="win${read ? '' : ' lost'}"><div class="wn">${many(uk.first.read)} → ${many(uk.read)}</div><p><b>Accounts it could read,</b> of one day’s ${many(uk.two)}. ${pct(uk.right, uk.judged)} of its lines match the filer’s own tags.</p></div>
-    ${card(12, `${stiff.count} → ${by[12].count} of ${by[12].of}`, `<b>The rigidity layer, on markets.</b> It moved the moves, and ironed the cycles out. Now every move stays put. Doing nothing scores ${by[12].detail.nothing}.`)}
-    ${card(11, `${slipped.of - slipped.count} → ${by[11].of - by[11].count}`, `<b>Altered digits past the receipt check.</b> Both hid in the signature’s own name. Now the signature covers it: ${many(by[11].of)} tried.`)}
-    ${card(6, `${by[6].count} of ${by[6].of} → ${now[6].count} of ${now[6].of}`, `<b>Cycles that arrive at the size promised.</b> One market’s moves had shrunk to ${T.share(slow.late / slow.early)}. Now the promise is a share of the usual move.`)}
-    ${card(13, `${trap.detail.before} → ${trap.of - trap.count}`, `<b>Files too short, and answered.</b> Old rule and new, on the same ${many(trap.of)} pieces. ${now[13].count === now[13].of ? `All ${many(now[13].of)}` : `${many(now[13].count)} of ${many(now[13].of)}`} from fresh series are refused.`)}
+    ${wrongly ? `<div class="win lost over"><div class="wn">${pct(taken.count, taken.of)}</div><p><b>American lines right off paper.</b> The bar was 97%: some came from the <a href="#failed">wrong table</a>.</p></div>` : ''}
+    <div class="win${read ? '' : ' lost'}"><div class="wn">${many(uk.first.read)} → ${many(uk.read)}</div><p><b>Accounts it could read,</b> of one day’s ${many(uk.two)}. ${pct(uk.right, uk.judged)} of its lines match <a href="#fourth">the filer’s own tags</a>.</p></div>
+    <div class="win${onpaper ? '' : ' lost'}"><div class="wn">${cut(ukp.first.found, ukp.there)} → ${cut(ukp.found, ukp.there)}</div><p><b>Lines it finds in a PDF.</b> Paper tears names apart. Now each page is <a href="#fifth">mended first</a>.</p></div>
+    ${card(12, `${stiff.count} → ${by[12].count} of ${by[12].of}`, `<b>The rigidity layer, on markets.</b> It ironed the cycles out. Now every move stays put.`)}
+    ${card(11, `${slipped.of - slipped.count} → ${by[11].of - by[11].count}`, `<b>Altered digits past the receipt check.</b> Both hid in the signature’s own name. Now it is covered: ${many(by[11].of)} tried.`)}
+    ${card(6, `${by[6].count} of ${by[6].of} → ${now[6].count} of ${now[6].of}`, `<b>Cycles that arrive at the size promised.</b> One market’s moves had shrunk to ${T.share(slow.late / slow.early)}. Now the promise follows the usual move.`)}
+    ${card(13, `${trap.detail.before} → ${trap.of - trap.count}`, `<b>Files too short, and answered.</b> Of ${many(trap.of)} pieces. ${now[13].count === now[13].of ? `All ${many(now[13].of)}` : `${many(now[13].count)} of ${many(now[13].of)}`} fresh ones are refused.`)}
   </div>
-  <p class="fnote"><a href="#failed">Causes and fixes</a> · <a href="#fourth">The fourth run</a></p>
+  <p class="fnote"><a href="#failed">Causes and fixes</a></p>
 </div></section>
 
 <section class="pad alt" id="series"><div class="wrap sec">
@@ -153,7 +165,7 @@ export function below(d) {
 <section class="pad" id="hands"><div class="wrap sec">
   <p class="kline">What it will not do</p>
   <h2 class="claim" style="max-width:24ch">It cannot leak your data, and it cannot place a trade.</h2>
-  <p class="lede"><b>Nothing leaves the browser, and there is no execution surface to attack.</b> No broker, no exchange key, no order button, and no code that could.</p>
+  <p class="lede"><b>Nothing leaves the browser, and there is no execution surface to attack.</b> No broker, no exchange key, no order button, no code that could.</p>
 </div></section>
 
 <section class="pad alt" id="more"><div class="wrap sec">
@@ -234,7 +246,7 @@ ${fold('desk', 'For a desk or a risk function', 'week by week', `
     <li><b>For the model file.</b> <a href="#paper">The paper</a> sets out the method, its limits, how it was tested and every failure. The sealed claims, the records and the tests are in the repository, and any reading can be made again from its data.</li>
   </ol>
   <h3>For an analyst with a folder of filings</h3>
-  <p>Drop the folder in. Each set of accounts is read in turn, and the lines its verdict stands on come back with their page numbers: this year beside last year, sorted by statement. It knows the names British and American accounts use. On every filing of one day at Companies House ${pct(uk.right, uk.judged)} of the lines it took were <a href="#fourth">what the filer’s own tag says</a>, and on every annual report of one day at the SEC ${pct(us.right, us.judged)}. A small company that files a balance sheet and nothing else gives one reader of the three something to stand on, so its verdict is NO READ, with its lines beside it. ${(() => { const no = once.filings.filter((f) => f.verdict === 'NO READ'), f = once.filings.find((x) => x.verdict !== 'NO READ') || no[0]; return `Of the ${T.count(once.filings.length)} sets of accounts in round one’s sealed run, ${T.count(no.length)} came out NO READ${f === no[0] ? '' : ` and the ${NAMES[f.id].split(',')[0]} came out ${f.verdict}`}.`; })()} A page that is only a picture is named, so nobody assumes it was read.</p>`)}
+  <p>Drop the folder in. Each set of accounts is read in turn, and the lines its verdict stands on come back with their page numbers: this year beside last year, sorted by statement. It knows the names British and American accounts use. On every filing of one day at Companies House ${pct(uk.right, uk.judged)} of the lines it took were <a href="#fourth">what the filer’s own tag says</a>, and on every annual report of one day at the SEC ${pct(us.right, us.judged)}. <a href="#fifth">Printed to PDF and read off the paper</a>, on another day of each, ${pct(ukp.right, ukp.judged)} and ${pct(usp.right, usp.judged)}. A small company that files a balance sheet and nothing else gives one reader of the three something to stand on, so its verdict is NO READ, with its lines beside it. ${(() => { const no = once.filings.filter((f) => f.verdict === 'NO READ'), f = once.filings.find((x) => x.verdict !== 'NO READ') || no[0]; return `Of the ${T.count(once.filings.length)} sets of accounts in round one’s sealed run, ${T.count(no.length)} came out NO READ${f === no[0] ? '' : ` and the ${NAMES[f.id].split(',')[0]} came out ${f.verdict}`}.`; })()} A page that is only a picture is named, so nobody assumes it was read.</p>`)}
 ${fold('people', 'What it does for each of you', 'trader, risk, technology, compliance, finance', `
   <div class="roles">
     <div class="box"><h4>The trader or quant</h4><p>Your series never goes through anyone else’s cloud. You find out in half a minute whether a cycle lives outside the window you found it in, which test killed it if it does not, and at which hours, weekdays or months the series really moves. Noise fooled it with ${both} in ${many(tries)} tries: that is the rate you are working with. When its lamp said RISING or FALLING, the next move went that way ${d.lamp.right} times in ${d.lamp.lit}.</p></div>
@@ -280,9 +292,9 @@ ${fold('risks', 'The hard questions, answered', 'including where it stops', `
   <h3>“A spectral reader always finds something in noise.”</h3>
   <p>That is why the noise came first. In round two each of the twelve series was shuffled ${run.noise[0].shuffle.runs + 1} times, matched with ${run.noise[0].walk.runs + 1} random walks, and dealt out into ${run.noise[0].storm.runs + 1} storms: its own moves in a random order, under busy and quiet spells laid down by dice. That is ${many(noises)} noise series, each tried for a cycle and for a rhythm. They raised ${alarms} false alarms: ${both}. Round one had ${was.alarms} in ${many(was.tries)}. At this level luck puts a survivor in three or more of twelve series less than once in a thousand runs. In round two ${T.count(lived.length)} had a cycle and ${T.count(beating.length)} a rhythm. In the third run, on twelve more, it was ${T.count(more.lived.length)} and ${T.count(more.beating.length)}.</p>
   <h3>“Did you rebuild it until it passed?”</h3>
-  <p>Never on the data it is judged by. Round two was built on the eighteen series of round one, the twelve it was judged on and the six it was built from, and those are never counted again. Then the rules were sealed, and twelve series nobody here had read were tried, once. Two rulings fell and stay fallen in <a href="data/run-2.json">that record</a>. Their causes were put right, the rules were sealed again, and twelve more unread series were tried, once. No bound moved. What was changed is written in <a href="CLAIMS-2.md">round two’s claims</a> and <a href="CLAIMS-3.md">the third run’s</a>. The fourth run read two days of filings that nobody here had opened, and <a href="CLAIMS-4.md">its claims</a> list every rehearsal before it with its numbers.</p>
+  <p>Never on the data it is judged by. Round two was built on the eighteen series of round one, the twelve it was judged on and the six it was built from, and those are never counted again. Then the rules were sealed, and twelve series nobody here had read were tried, once. Two rulings fell and stay fallen in <a href="data/run-2.json">that record</a>. Their causes were put right, the rules were sealed again, and twelve more unread series were tried, once. No bound moved. What was changed is written in <a href="CLAIMS-2.md">round two’s claims</a> and <a href="CLAIMS-3.md">the third run’s</a>. The fourth run and the fifth each read two days of filings that nobody here had opened, and <a href="CLAIMS-4.md">the claims</a> of <a href="CLAIMS-5.md">both</a> list every rehearsal before them with its numbers.</p>
   <h3>“Was there a run you are not telling us about?”</h3>
-  <p>Count them. Round one was made here, on a laptop, from a seal that was public first. Round two, the third run and the fourth were made on GitHub’s own machines. So were three rehearsals on series already used, and ${T.count(trips.length)} of the fourth run on other days’ filings. ${cap(T.count(trips.filter((x) => x.red).length))} of those show red in the log: ${T.count(trips.filter((x) => x.red === 'broke').length)} broke, and in ${T.count(trips.filter((x) => x.red && x.red !== 'broke').length)} the new reader’s tests did not yet catch every fault planted in it. All of them stand in <a href="${REPO}/actions">its public log</a>, each with its time and the commit it was made from.</p>
+  <p>Count them. Round one was made here, on a laptop, from a seal that was public first. The four after it were made on GitHub’s own machines. So were three rehearsals on series already used, and ${T.count(trips.length)} on other days’ filings: ${T.count(fourth.seal.rehearsals.length)} of the fourth run and ${T.count(fifth.seal.rehearsals.length)} of the fifth. ${cap(T.count(red.length))} of those show red in the log: ${T.count(broke)} broke, and in ${T.count(red.length - broke)} the new code’s tests did not yet catch every fault planted in it. All of them stand in <a href="${REPO}/actions">its public log</a>, each with its time and the commit it was made from.</p>
   <h3>“How did you choose the series?”</h3>
   <p>By name, before any value of them was analysed: power, currencies, fuels, yields, governments’ cash and debt, economic releases and banks’ filings. Each had to be public, free to pass on and long enough for two windows. Twelve went into each run, and all twelve are reported, every time.</p>
   <h3>“Everyone knows power prices have a daily shape.”</h3>
@@ -315,6 +327,7 @@ ${fold('sign', 'The case for whoever signs', 'one page', `
   <p><b>What to decide.</b> Let one desk drop its ten most-used cyclical arguments in this week and keep the zip of receipts. That costs an afternoon.</p>`)}
 ${fold('failed', 'What failed, and what was done about it', 'every one, with its cause', FAILED(d))}
 ${fold('fourth', 'The fourth run', 'does it read accounts as the people who filed them do?', whole(fourth, REPO, fourth.run.rulings.map((x) => ruling(x, 4, true)).join('')))}
+${fold('fifth', 'The fifth run', 'does it read a PDF as it reads the web page?', printed(fifth, REPO, fifth.run.rulings.map((x) => ruling(x, 5, true)).join('')))}
 ${fold('third', 'The third run', 'two failures tried again, on twelve more series', `
   <p>Two rulings fell in round two. Each cause was put right, and the rules were sealed at ${T.day(third.seal.at)} UTC in commit <a href="${REPO}/commit/${third.seal.commit}">${third.seal.commit.slice(0, 7)}</a>, ${third.seal.files} files, before any of twelve more series was read. Then it was <a href="${third.seal.run}">run in public</a>. No bound moved. Beside the two, what the instrument claims to find was looked for again: a cycle lived in ${T.count(more.lived.length)} of the twelve, and a rhythm in ${T.count(more.beating.length)}. Round two’s twelve were read again first, <a href="${third.seal.rehearsal}">in public</a>, as a rehearsal: <a href="data/run-3-rehearsal.json">both rulings hold there now</a>, and each series gave its sealed receipt again, but for the size.</p>
   <div class="stack">${third.run.rulings.map((x) => ruling(x, 3, true)).join('')}</div>
@@ -326,13 +339,13 @@ ${fold('round1', 'Round one, as it fell', `${was.held} of 13 held`, `
 ${fold('smaller', 'What was made smaller, and why', 'named, not hidden', SMALLER())}
 ${fold('sources', 'Where the data came from', `${all.length} files, ${first.sources.filings.length} filings, every licence`, `
   <p>Each file is pinned by SHA-256, with its publisher, its licence, its address and the day it was fetched, in <a href="data/sources-3.json">data/sources-3.json</a> for the third run, <a href="data/sources-2.json">data/sources-2.json</a> for round two and <a href="data/sources.json">data/sources.json</a> for round one. No value was changed or invented. Each was fetched before the seal that pins it, by a script that prints how many rows came and from which day to which, and none of the values. Every file of the third run and of round two came straight from its publisher, on ${T.day(sources.series[0].retrieved)}. ${cap(T.count(d.through.length))} of round one’s came through FRED, the St Louis Fed’s library, so each was <a href="data/publishers.json">compared with its publisher’s own copy</a>: ${sum(d.through, (x) => x.same) === sum(d.through, (x) => x.rows) ? `all ${many(sum(d.through, (x) => x.rows))} values are the same` : `${many(sum(d.through, (x) => x.same))} of ${many(sum(d.through, (x) => x.rows))} values are the same`}.</p>
-  <p>The fourth run read <a href="${fourth.run.uk.address}">one day’s file from Companies House</a>, which keeps each for about a week, and every annual report in <a href="${fourth.run.us.address}">one day’s index at the SEC</a>. No filing is kept here. The size and the SHA-256 of the file and of the index are in <a href="data/run-4.json">its record</a>.</p>
+  <p>The fourth run read <a href="${fourth.run.uk.address}">one day’s file from Companies House</a>, which keeps each for about a week, and every annual report in <a href="${fourth.run.us.address}">one day’s index at the SEC</a>. The fifth read <a href="${fifth.run.uk.address}">another file</a> and <a href="${fifth.run.us.address}">another index</a>. No filing is kept here. The size and the SHA-256 of each file and index are in <a href="data/run-4.json">the fourth’s record</a> and <a href="data/run-5.json">the fifth’s</a>.</p>
   ${table(['Series or filing', 'Publisher', 'Licence', '#rows', 'File'], [...third.sources.series.map((s) => [`<b>${NAMES[s.id]}</b><br>the third run, sealed`, `<a href="${s.page}">${s.publisher}</a>`, s.licence, many(s.rows), `<a href="${s.file}" download>CSV</a>`]), ...sources.series.map((s) => [`<b>${NAMES[s.id]}</b><br>round two, ${s.role === 'tape' ? 'the trade tape' : 'sealed'}`, `<a href="${s.page}">${s.publisher}</a>`, s.licence, many(s.rows), `<a href="${s.file}" download>CSV</a>`]), ...first.sources.series.map((s) => [`<b>${NAMES[s.id]}</b><br>${{ sealed: 'round one, sealed', development: 'used to build it, never counted', example: 'opens the page. Used to build it, never counted' }[s.role]}`, `<a href="${s.page}">${s.publisher}</a>`, s.licence, many(s.rows), `<a href="${s.file}" download>CSV</a>`]), ...first.sources.filings.map((s) => [`<b>${NAMES[s.id]}</b>`, `<a href="${s.page}">${s.publisher}</a>`, s.licence, '—', `<a href="${s.file}" download>PDF</a>`])], 'cards')}
   <p>Contains BMRS data © Elexon Limited copyright and database right 2026, under the <a href="https://www.elexon.co.uk/bsc/data/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/">BMRS data licence</a>. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. German prices: Bundesnetzagentur | SMARD.de, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, reshaped into two columns. New Zealand prices: Electricity Authority Te Mana Hiko, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, reshaped into two columns. Source of the exchange rates: Board of Governors of the Federal Reserve System. Source: U.S. Energy Information Administration (${T.day(sources.series[0].retrieved)}). Source: European Central Bank. Source: Eurostat. British power demand: Supported by National Energy SO Open Data.</p>`)}
 ${fold('paper', 'The full write-up', 'two PDFs to keep or pass on', `
-  <p><a href="paper/alpha-sieve-paper.pdf" download>The paper</a>: the method, every ruling of all four sealed runs against its prediction, every series, what failed and how to repeat it.</p>
+  <p><a href="paper/alpha-sieve-paper.pdf" download>The paper</a>: the method, every ruling of all five sealed runs against its prediction, every series, what failed and how to repeat it.</p>
   <p><a href="paper/alpha-sieve-brochure.pdf" download>The brochure</a>: two pages for whoever signs.</p>
-  <p>The claims as sealed, word for word: <a href="CLAIMS.md">round one’s</a>, <a href="CLAIMS-2.md">round two’s</a>, <a href="CLAIMS-3.md">the third run’s</a> and <a href="CLAIMS-4.md">the fourth’s</a>.</p>
+  <p>The claims as sealed, word for word: <a href="CLAIMS.md">round one’s</a>, <a href="CLAIMS-2.md">round two’s</a>, <a href="CLAIMS-3.md">the third run’s</a>, <a href="CLAIMS-4.md">the fourth’s</a> and <a href="CLAIMS-5.md">the fifth’s</a>.</p>
   <p><a href="docs/walkthrough.md">Read cold, in the roles of buyers</a>: what each role could not find on this page, and what was changed for it.</p>`)}
 </div></section>
 <footer><div class="wrap sec">

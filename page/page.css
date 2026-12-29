@@ -110,8 +110,8 @@
 .words{font:500 13px/1.9 var(--mono);color:var(--soft);margin:30px 0 14px;max-width:none}.words b{color:var(--cyan);font-weight:500;margin-left:16px}.words b:first-child{margin-left:0}.words b.no{color:var(--red)}
 .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:4px 34px;margin:6px 0 12px;align-items:start}
 .rule .tag{font-size:12px;padding:5px 12px}.rule .tag.gd{animation:none}.rule .pre{font:500 11.5px/1.5 var(--mono);color:var(--muted);display:block;margin-top:5px}
-.duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:40px}#fixed .duel .wn{font-size:clamp(27px,3.7vw,52px)}#fixed .duel .win:first-child{grid-column:1/-1}
-.duel .win .wn{font-size:clamp(34px,5vw,64px)}.duel .win.lost .wn{color:var(--red)}.duel .win p{color:var(--soft);font-size:14.5px;line-height:1.5;margin:14px 0 0}
+.duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:40px}#fixed .duel .wn{font-size:clamp(27px,3.7vw,52px)}
+.duel .win .wn{font-size:clamp(34px,5vw,64px)}.duel .win.lost .wn{color:var(--red)}.duel .over{grid-column:1/-1}#fixed .claim .no{color:var(--red)}.duel .win p{color:var(--soft);font-size:14.5px;line-height:1.5;margin:14px 0 0}
 :is(#more,#run) details.honest{max-width:none;margin:10px 0 0}#more details.honest:first-of-type{margin-top:44px}
 :is(#more,#run) details.honest summary{font-size:15px;color:var(--ink);padding:19px 22px;min-height:58px}
 :is(#more,#run) details.honest summary span{color:var(--muted);font-size:12.5px;margin-left:12px}

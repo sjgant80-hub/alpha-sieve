@@ -13,8 +13,10 @@ export const KINDS = {
   'cash from operations': 'Cash from operations', 'change in cash': 'Change in cash', 'cash at the end': 'Cash at the end', 'what is owed': 'What is owed, in all', 'what is owed within a year': 'Owed within a year', 'what is owed later': 'Owed later',
   'what is owned outright': 'Owned outright: net assets, equity', borrowings: 'Borrowings',
 };
+/** totals(x) → what was right of what could be judged, and found of what was there, over every kind of line */
+export const totals = (x) => ({ right: total(x, 'right'), judged: total(x, 'right') + total(x, 'other'), found: total(x, 'found'), there: total(x, 'there') });
 /** counts(register) → its totals, by the reader the page uses now and by the one it had before */
-export const counts = (r) => { const of = (x) => ({ right: total(x, 'right'), judged: total(x, 'right') + total(x, 'other'), found: total(x, 'found'), there: total(x, 'there') }); return { ...of(r), unjudged: total(r, 'unjudged'), read: r.read, two: r.two, filings: r.filings, first: { ...of(r.first), read: r.first.read } }; };
+export const counts = (r) => ({ ...totals(r), unjudged: total(r, 'unjudged'), read: r.read, two: r.two, filings: r.filings, first: { ...totals(r.first), read: r.first.read } });
 /** WHY → what was wrong with the first reader, in the words of the sealed claims */
 export const WHY = 'The cells of a row came apart when each held a block of its own. A bracket with a space in it lost its minus sign. Dates such as 5.4.26 were not seen as years. British names, turnover and creditors and shareholders’ funds, were not known. And the first table that fitted was believed, whoever’s figures it held.';
 /** low(d) → why some cells of the table are low, and what the lines counted as wrong are, by what their filer called them */

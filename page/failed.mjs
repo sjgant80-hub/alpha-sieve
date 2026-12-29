@@ -6,7 +6,8 @@ import { SPOKEN } from './names.mjs';
 import { layer } from '../src/rulings2.mjs';
 import { RULES5 } from '../vendor/fifth-number/src/look5.mjs';
 import { BOUNDS } from '../src/rulings.mjs';
-import { first as cold } from './fourth.mjs';
+import { first as cold, totals, pct } from './fourth.mjs';
+import { torn } from './fifth.mjs';
 
 const many = (x) => Number(x).toLocaleString('en-GB'), span = (list, d) => `${Math.min(...list).toFixed(d)} and ${Math.max(...list).toFixed(d)}`, cap = (s) => s[0].toUpperCase() + s.slice(1);
 const all = (k, n) => (k === n ? `all ${T.count(n)}` : T.count(k)), GOOD = ['MEASURED', 'MET', 'WINS'], spread = (s, which) => s.pulse.pinned[which] && s.pulse.pinned[which].late, row = (run, id) => run.rulings.find((x) => x.id === id);
@@ -51,21 +52,31 @@ const TWO = {
     fixed: () => 'The layer is worth having, and it is not worth more than a well-set running average. We claim no win here.',
   },
 };
+/** the fifth run's: where the lines that were wrong came from was read off the filings the record names, afterwards */
+const FIVE = {
+  26: {
+    title: 'What it reads off a print of American annual reports is what the filer’s own tag says',
+    what: (r, run) => { const w = totals(run.us.web); return `${many(r.count)} of ${many(r.of)} lines were right, ${pct(r.count, r.of)}, and the bar was 97%. The web pages of the same reports give ${pct(w.right, w.judged)}, so it is the line reader that fell short, and not the paper.`; },
+    cause: (r) => `We opened every one of the ${r.of - r.count}. 41 came from the wrong table: 16 from two companies whose year had been broken in two, so that part of a year was held against a whole one; 14 from the accounts of a parent, a subsidiary or a joint venture by itself; 6 from a table of one quarter; 5 from a summary. 10 were the wrong line of the right table, and 5 went wrong on paper alone. The other 17 are the line the statement prints, under a tag our list does not have, and they count as wrong all the same.`,
+    fixed: () => 'A table has to be the company’s own statement, for a whole year, before it is read, and a broken year is named and not compared. A fresh day of filings decides whether that closes it.',
+  },
+};
 /** the third run's own and the fourth's, should any of their rulings not hold: filled in from the record */
 const THREE = {}, FOUR = {};
 
 const told = (round, r, c, label, run, d) => `<h3>${round}, ruling ${r.id}. ${c.title}: <span class="${c.tie ? 'pend' : 'fail'}">${r.verdict}</span></h3><p>${c.what(r, run, d)}</p><p><b>${c.tie ? 'Why' : 'Cause'}.</b> ${c.cause(r, run, d)}</p><p><b>${label}.</b> ${c.fixed(d)}</p>`;
 const fell = (run) => run.rulings.filter((r) => !GOOD.includes(r.verdict)), after = (c, id, run) => (c.tie ? 'What it means' : GOOD.includes(row(run, id).verdict) ? 'Fixed' : 'What was done');
-/** FAILED(d, where) → every ruling of the sealed runs that did not hold, the newest first, and before them the failure no ruling
- *  had asked about: a cold reader found it. where: how its last sentence points to the fourth run */
-export const FAILED = (d, where) => [
+/** FAILED(d, where, there) → every ruling of the sealed runs that did not hold, the newest first, and before them the two failures no
+ *  ruling had asked about: our own count found one and a cold reader the other. where, there: how each points to the run that tried it */
+export const FAILED = (d, where, there) => [
+  ...fell(d.fifth.run).map((r) => told('The fifth run', r, FIVE[r.id], 'Next', d.fifth.run, d)), torn(d.fifth, there),
   ...fell(d.fourth.run).map((r) => told('The fourth run', r, FOUR[r.id], 'Next', d.fourth.run, d)), cold(d.fourth, where),
   ...fell(d.third.run).map((r) => told('The third run', r, THREE[r.id], 'Next', d.third.run, d)),
   ...fell(d.run).map((r) => told('Round two', r, TWO[r.id], after(TWO[r.id], r.id, d.third.run), d.run, d)),
   ...fell(d.first.run).map((r) => told('Round one', r, ONE[r.id], after(ONE[r.id], r.id, d.run), d.first.run, d)),
 ].join('');
 /** MISSING(d) → the rulings that did not hold and have no cause here, by run */
-export const MISSING = (d) => [['round one', d.first.run, ONE], ['round two', d.run, TWO], ['the third run', d.third.run, THREE], ['the fourth run', d.fourth.run, FOUR]].flatMap(([name, run, known]) => fell(run).filter((r) => !known[r.id]).map((r) => `${name}, ${r.id}`));
+export const MISSING = (d) => [['round one', d.first.run, ONE], ['round two', d.run, TWO], ['the third run', d.third.run, THREE], ['the fourth run', d.fourth.run, FOUR], ['the fifth run', d.fifth.run, FIVE]].flatMap(([name, run, known]) => fell(run).filter((r) => !known[r.id]).map((r) => `${name}, ${r.id}`));
 
 export const SMALLER = () => `<ul>
   <li><b>The third run asks six rulings, not all eighteen.</b> Two are the ones that fell in round two. Four are what the instrument claims to find. What was corrected touches only the size of the promise and which files are answered, and round two’s twelve series read again gave the same receipts but for that size, so the other rulings stand as they fell.</li>
@@ -75,7 +86,7 @@ export const SMALLER = () => `<ul>
   <li><b>The trade tape covers five days.</b> That is long enough to try the minute of the hour on, and too short for the hour of the day or the weekday. A longer tape of your own gets both.</li>
   <li><b>Windows stop at 2,048 moves.</b> Longer ones would take a laptop minutes a reading, and the bar is already set by 1,999 copies of each kind. A longer series is read over its last 4,096 moves.</li>
   <li><b>A filing gets the gate and no spectrum.</b> It holds two years a line, and two numbers have no cycle. The deposits in the sealed runs are the banks’ quarterly filings, 171 quarters each, and those did get the whole trial.</li>
-  <li><b>Accounts are read in two countries’ English.</b> British and American filings are what it was built for and tried on, as web pages, PDF or Word. The fourth run tried the web pages, because those carry their filers’ tags to be judged by.</li>
+  <li><b>Accounts are read in two countries’ English.</b> British and American filings are what it was built for and tried on, as web pages, PDF or Word. The fourth run tried the web pages, because those carry their filers’ tags to be judged by. The fifth tried the same kind of page printed to PDF by a browser. A glossy report that a designer laid out in columns has not been counted.</li>
   <li><b>One series was swapped before round two’s seal.</b> The page that carries US goods imports was printed whole while its address was being checked, so it had been seen. German industrial output took its place.</li>
   <li><b>One label in round one’s claims is wrong.</b> They call the UK series the volume of retail sales. The file that was read is the value. The claims are left as they were sealed, and the correction is here.</li>
 </ul>`;
