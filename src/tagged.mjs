@@ -19,17 +19,17 @@ export const NAMES = {
     ['RevenueFromContractWithCustomerExcludingAssessedTax', 'RevenueFromContractWithCustomerIncludingAssessedTax', 'InterestAndDividendIncomeOperating', 'InterestIncomeOperating', 'InterestIncomeExpenseNet', 'InterestIncomeExpenseOperatingNet', 'RegulatedAndUnregulatedOperatingRevenue', 'RegulatedOperatingRevenue', 'RealEstateRevenueNet', 'GrossInvestmentIncomeOperating', 'NetFinanceIncomeCosts']],
   'what it cost': [['CostsAndExpenses', 'BenefitsLossesAndExpenses', 'OperatingCostsAndExpenses', 'Expenditure', 'TotalExpenditure'], ['OperatingExpenses', 'NoninterestExpense', 'CostOfRevenue', 'UtilitiesOperatingExpense', 'InvestmentIncomeInvestmentExpense']],
   'what operations made': [['OperatingIncomeLoss', 'OperatingProfitLoss'], []],
-  'what was left': [['NetIncomeLoss', 'ProfitLoss', 'NetIncomeExpenditureBeforeTransfersBetweenFundsOtherRecognisedGainsLosses'], ['NetIncomeLossAvailableToCommonStockholdersBasic', 'NetIncomeLossAttributableToParentDiluted', 'IncomeLossFromContinuingOperations', 'ProfitLossOnOrdinaryActivitiesAfterTax', 'ProfitLossAttributableToOwnersParent', 'NetIncreaseDecreaseInNetAssetsResultingFromOperations']],
+  'what was left': [['NetIncomeLoss', 'ProfitLoss', 'NetIncomeExpenditureBeforeTransfersBetweenFundsOtherRecognisedGainsLosses'], ['NetIncomeLossAvailableToCommonStockholdersBasic', 'NetIncomeLossAttributableToParentDiluted', 'IncomeLossFromContinuingOperations', 'IncomeLossFromContinuingOperationsIncludingPortionAttributableToNoncontrollingInterest', 'ProfitLossOnOrdinaryActivitiesAfterTax', 'ProfitLossAttributableToOwnersParent', 'NetIncreaseDecreaseInNetAssetsResultingFromOperations']],
   'what was left, all told': [['ComprehensiveIncomeNetOfTax', 'ComprehensiveIncomeNetOfTaxIncludingPortionAttributableToNoncontrollingInterest', 'ComprehensiveIncomeExpense'], ['ProfitLoss']],
   'cash from operations': [['NetCashProvidedByUsedInOperatingActivities', 'NetCashFlowsFromUsedInOperatingActivities', 'NetCashGeneratedFromOperations'], ['NetCashProvidedByUsedInOperatingActivitiesContinuingOperations']],
   'change in cash': [['CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect', 'CashAndCashEquivalentsPeriodIncreaseDecrease', 'IncreaseDecreaseInCashCashEquivalents'],
-    ['CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseExcludingExchangeRateEffect', 'CashAndCashEquivalentsPeriodIncreaseDecreaseExcludingExchangeRateEffect', 'IncreaseDecreaseInCashCashEquivalentsBeforeForeignExchangeDifferencesChangesInConsolidation', 'IncreaseDecreaseInCashCashEquivalentsAfterForeignExchangeDifferencesChangesInConsolidation']],
+    ['CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffectContinuingOperations', 'CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseExcludingExchangeRateEffect', 'CashAndCashEquivalentsPeriodIncreaseDecreaseExcludingExchangeRateEffect', 'IncreaseDecreaseInCashCashEquivalentsBeforeForeignExchangeDifferencesChangesInConsolidation', 'IncreaseDecreaseInCashCashEquivalentsAfterForeignExchangeDifferencesChangesInConsolidation']],
   'cash at the end': [['CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents'], ['CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations', 'CashAndCashEquivalentsAtCarryingValue', 'Cash', 'CashCashEquivalents', 'CashCashEquivalentsCashFlowValue', 'CashBankOnHand']],
   'what is owed': [['Liabilities', 'TotalLiabilities'], []],
-  'what is owed within a year': [['Creditors'], ['CurrentLiabilities']],
-  'what is owed later': [['Creditors'], ['NonCurrentLiabilities', 'Non-currentLiabilities']],
+  'what is owed within a year': [['Creditors', 'CurrentLiabilities', 'LiabilitiesCurrent'], []],
+  'what is owed later': [['Creditors', 'NonCurrentLiabilities', 'Non-currentLiabilities', 'LiabilitiesNoncurrent'], []],
   'what is owned outright': [['StockholdersEquity', 'StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest', 'PartnersCapital', 'MembersEquity', 'NetAssetsLiabilities', 'Equity', 'CharityFunds'], ['PartnersCapitalIncludingPortionAttributableToNoncontrollingInterest', 'EquityAttributableToOwnersParent', 'AssetsNet']],
-  borrowings: [['LongTermDebt', 'Borrowings'], ['LongTermDebtNoncurrent', 'DebtLongtermAndShorttermCombinedAmount', 'LongTermDebtAndCapitalLeaseObligations', 'LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities', 'DebtInstrumentCarryingAmount', 'UnsecuredLongTermDebt', 'LongTermLoansPayable', 'LongTermNotesPayable', 'NotesPayable']],
+  borrowings: [['LongTermDebt', 'Borrowings'], ['LongTermDebtNoncurrent', 'DebtLongtermAndShorttermCombinedAmount', 'LongTermDebtAndCapitalLeaseObligations', 'LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities', 'LongTermDebtAndLeaseObligationExcludingCurrentMaturities', 'DebtAndCapitalLeaseObligations', 'DebtInstrumentCarryingAmount', 'UnsecuredLongTermDebt', 'LongTermLoansPayable', 'LongTermNotesPayable', 'NotesPayable']],
 };
 /** creditors go by one name whenever they fall due: the term stands beside it */
 const TERM = { 'what is owed within a year': /^(?:WithinOneYear|CurrentFinancialInstruments)$/, 'what is owed later': /^(?:AfterOneYear|Non-?currentFinancialInstruments)$/i };
@@ -38,9 +38,14 @@ const SIGNED = new Set(['what operations made', 'what was left', 'what was left,
 /** British software often signs cash the other way round, what came in with a minus: there it is the page's own brackets and words that say which way it went */
 const CASH = new Set(['cash from operations', 'change in cash']), OUT = /\b(?:used|absorbed|outflow|decrease)\b/i, IN = /\b(?:generated|provided|inflow|increase)\b/i;
 const isTerm = (m) => Object.values(TERM).some((test) => test.test(m)), GROUP = /^(?:Consolidated|Group)$/;
+/** last year's figure as last year's accounts gave it is last year's figure, unless this year's give another; and what a company's owners hold of it is what is owned outright */
+const STATED = 'PreviouslyStatedAmount', OWNERS = 'TotalEquityAttributableToOwnersParentBeforeNon-controllingInterests';
 
 const MARK = 7e8, attr = (s, k) => (new RegExp(`(?:^|\\s)${k}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`).exec(s) || []).slice(1).find((x) => x !== undefined) ?? '';
 const bare = (s) => s.replace(/^.*:/, ''), words = (s) => s.replace(/<[^>]*>/g, ''), amount = (s) => Number(String(s).replace(/[^\d.]/g, ''));
+
+/** a bracket may stand in a cell of its own before the figure; a dash there is another column's nothing */
+const led = (before) => { const said = (s) => words(s).replace(/&nbsp;|&#160;/g, ' ').trimEnd(); return said(before).endsWith('(') || /[-–−]$/.test(said(before.replace(/^[\s\S]*<\/?(?:t[dhr]|p|div)\b[^>]*>/i, ''))); };
 
 export const facts = calm((text) => {
   const when = new Map(), list = [], open = [];
@@ -57,7 +62,7 @@ export const facts = calm((text) => {
     } else marked += inner;
     marked += m[0];
     if (m[1]) { open.pop(); continue; }
-    list.push({ name: bare(attr(m[2], 'name')), shown: '', at: list.length, scale: Number(attr(m[2], 'scale')), minus: attr(m[2], 'sign') === '-', bracket: /[(\-–−]\s*$/.test(words(text.slice(Math.max(0, m.index - 400), m.index)).replace(/&nbsp;|&#160;/g, ' ')), ...(when.get(attr(m[2], 'contextRef')) || { end: undefined, days: 0, members: [] }) });
+    list.push({ name: bare(attr(m[2], 'name')), shown: '', at: list.length, scale: Number(attr(m[2], 'scale')), minus: attr(m[2], 'sign') === '-', bracket: led(text.slice(Math.max(0, m.index - 400), m.index)), ...(when.get(attr(m[2], 'contextRef')) || { end: undefined, days: 0, members: [] }) });
     if (!/\/\s*$/.test(m[2])) open.push(list.length - 1);
   }
   return { marked: marked + text.slice(p), list };
@@ -77,11 +82,11 @@ export const judge = calm((text, reader, every) => {
   if (lines.length !== seen.length) return { years: two, lines: null, there: {} };
   // a year is as long as most of what is tagged for it: a quarter is not the year, nor are three years together
   const span = (end) => { const n = new Map(); for (const f of list) if (f.end === end && f.days > 0 && f.members.every((m) => GROUP.test(m))) n.set(f.days, (n.get(f.days) || 0) + 1); return [...n].sort((x, y) => y[1] - x[1])[0]?.[0]; };
-  const long = two.map(span), key = (f) => [f.name, f.end, f.days, ...f.members.filter((m) => !GROUP.test(m)).sort()].join(' '), grouped = new Map();
+  const long = two.map(span), key = (f) => [f.name, f.end, f.days, ...f.members.filter((m) => !GROUP.test(m)).sort()].join(' '), grouped = new Map(), said = new Set(list.filter((f) => !f.members.includes(STATED)).map(key));
   for (const f of list) if (f.members.some((m) => GROUP.test(m))) grouped.set(key(f), [...(grouped.get(key(f)) || []), amount(f.shown)]);
   /** is this fact that kind of line, for the whole company and the whole of that year? */
   const fits = (f, what, k, names = NAMES[what].flat()) => names.includes(f.name) && f.end === two[k] && (f.days === 0 || Math.abs(f.days - long[k]) < 32)
-    && f.members.every((m) => GROUP.test(m) || (what in TERM && f.name === 'Creditors' && TERM[what].test(m))) && (!grouped.has(key(f)) || f.members.some((m) => GROUP.test(m)) || grouped.get(key(f)).includes(amount(f.shown)));
+    && f.members.every((m) => GROUP.test(m) || (m === STATED && !said.has(key({ ...f, members: f.members.filter((x) => x !== STATED) }))) || (m === OWNERS && what === 'what is owned outright') || (what in TERM && f.name === 'Creditors' && TERM[what].test(m))) && (!grouped.has(key(f)) || f.members.some((m) => GROUP.test(m)) || grouped.get(key(f)).includes(amount(f.shown)));
   const out = { years: two, lines: [], there: {} };
   for (const line of taken.lines) {
     const { what, label, now, before } = line, places = new Set([...seen[line.row - 1].matchAll(/\b7\d{8}\b/g)].map((m) => Number(m[0]) - MARK)), here = list.filter((f) => places.has(f.at)), at = (x) => here.filter((f) => amount(f.shown) === Math.abs(x) && f.shown !== '');
@@ -95,7 +100,7 @@ export const judge = calm((text, reader, every) => {
     out.lines.push({ what, label, now, before, by, verdict, tags: [...a, ...b].map((f) => `${f.name}${f.members.map((m) => ` [${m}]`).join('')} ${f.end}`) });
   }
   for (const what of Object.keys(NAMES)) {
-    const tagged = (k) => list.filter((f) => amount(f.shown) > 0 && fits(f, what, k, NAMES[what][0]) && (!(what in TERM) || f.members.some((m) => TERM[what].test(m))));
+    const tagged = (k) => list.filter((f) => amount(f.shown) > 0 && fits(f, what, k, NAMES[what][0]) && (!(what in TERM) || f.name !== 'Creditors' || f.members.some((m) => TERM[what].test(m))));
     if (tagged(0).length === 0 || tagged(1).length === 0 || out.lines.some((l) => l.what === what && l.verdict === 'unjudged')) continue;
     out.there[what] = out.lines.some((l) => l.verdict === 'right' && (l.what === what || tagged(0).some((f) => amount(f.shown) === Math.abs(l.now))));
   }

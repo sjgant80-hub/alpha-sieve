@@ -18,8 +18,8 @@ import { added, rulings4, SHARES } from '../src/rulings4.mjs';
 import { check } from './seal.mjs';
 
 const DAYS = {
-  uk: { sealed: '2026-12-25', rehearsal: '2026-12-22', from: (d) => `https://download.companieshouse.gov.uk/Accounts_Bulk_Data-${d}.zip` },
-  us: { sealed: '2026-02-26', rehearsal: '2026-02-20', from: (d) => `https://www.sec.gov/Archives/edgar/daily-index/${d.slice(0, 4)}/QTR1/form.${d.replaceAll('-', '')}.idx` },
+  uk: { sealed: '2026-12-25', rehearsal: '2026-12-24', from: (d) => `https://download.companieshouse.gov.uk/Accounts_Bulk_Data-${d}.zip` },
+  us: { sealed: '2026-02-26', rehearsal: '2026-02-24', from: (d) => `https://www.sec.gov/Archives/edgar/daily-index/${d.slice(0, 4)}/QTR1/form.${d.replaceAll('-', '')}.idx` },
 };
 const args = process.argv.slice(2), re = args.indexOf('--rehearse'), rehearse = re >= 0 ? args.splice(re, 2)[1] : null, [part, id, ...more] = args, out = rehearse || 'data/run-4';
 const agent = { 'User-Agent': 'Mozilla/5.0 (compatible; data-fetch)' }, wait = (ms) => new Promise((f) => setTimeout(f, ms)), sha = (b) => createHash('sha256').update(b).digest('hex');

@@ -10,7 +10,8 @@ const MEMBER = (m) => `<xbrldi:explicitMember dimension="core:X">core:${m}</xbrl
 /** a date, or a start and an end, and whose it is */
 const context = (id, when, ...members) => `<xbrli:context id="${id}"><xbrli:entity><xbrli:identifier scheme="x">1</xbrli:identifier>${members.length ? `<xbrli:segment>${members.map(MEMBER).join('')}</xbrli:segment>` : ''}</xbrli:entity><xbrli:period>${Array.isArray(when) ? `<xbrli:startDate>${when[0]}</xbrli:startDate><xbrli:endDate>${when[1]}</xbrli:endDate>` : `<xbrli:instant>${when}</xbrli:instant>`}</xbrli:period></xbrli:context>`;
 const Y = { y: ['2025-01-01', '2025-12-31'], z: ['2024-01-01', '2024-12-31'], q: ['2025-10-01', '2025-12-31'], q0: ['2024-10-01', '2024-12-31'], t: ['2023-01-01', '2025-12-31'], s: ['2024-05-01', '2024-12-31'], e: ['2025-02-01', '2025-12-31'], f: ['2025-02-02', '2025-12-31'], i: '2025-12-31', j: '2024-12-31', k: '2023-12-31' };
-const HEADS = Object.entries(Y).flatMap(([id, when]) => [context(id, when), context(`${id}G`, when, 'Consolidated'), context(`${id}A`, when, 'AmericasSegment'), context(`${id}W`, when, 'WithinOneYear'), context(`${id}L`, when, 'AfterOneYear'), context(`${id}WG`, when, 'WithinOneYear', 'Group'), context(`${id}WA`, when, 'WithinOneYear', 'AmericasSegment')]).join('');
+const HEADS = Object.entries(Y).flatMap(([id, when]) => [context(id, when), context(`${id}G`, when, 'Consolidated'), context(`${id}A`, when, 'AmericasSegment'), context(`${id}W`, when, 'WithinOneYear'), context(`${id}L`, when, 'AfterOneYear'), context(`${id}WG`, when, 'WithinOneYear', 'Group'), context(`${id}WA`, when, 'WithinOneYear', 'AmericasSegment'),
+  context(`${id}P`, when, 'PreviouslyStatedAmount'), context(`${id}PG`, when, 'Consolidated', 'PreviouslyStatedAmount'), context(`${id}PA`, when, 'PreviouslyStatedAmount', 'AmericasSegment'), context(`${id}O`, when, 'TotalEquityAttributableToOwnersParentBeforeNon-controllingInterests')]).join('');
 /** one tagged figure: T('Revenues', 'y', '1,200', { sign: '-', scale: 3 }) */
 const T = (name, ctx, shown, { sign, scale = 0 } = {}) => `<ix:nonFraction name="us-gaap:${name}" contextRef="${ctx}" unitRef="u" decimals="0" scale="${scale}"${sign ? ` sign="${sign}"` : ''}>${shown}</ix:nonFraction>`;
 const line = (label, ...cells) => `<tr><td>${label}</td>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`;
@@ -27,7 +28,7 @@ test('facts: every tagged figure, whose it is, for when, and where it stands on 
   assert.ok(marked.endsWith('scale="3">700000000</ix:nonFraction> (<ix:nonFraction name="core:Loss" contextRef=\'zG\' sign=\'-\'><b></b>700000001</ix:nonFraction>)</p>'), marked.slice(-190));
   const two = J.facts(`${HEADS}${T('Net', 'i', T('Equity', 'iA', '-5'))} ${T('Net', 'j', '')} <ix:nonFraction name="a:Nil" contextRef="none" xsi:nil="true" /> 7`).list;
   assert.deepEqual(two.map((f) => [f.name, f.shown, f.at, f.members.length, f.end, f.days]), [['Net', '-5', 1, 0, '2025-12-31', 0], ['Equity', '-5', 1, 1, '2025-12-31', 0], ['Net', '', 2, 0, '2024-12-31', 0], ['Nil', '', 3, 0, undefined, 0]], 'two tags on one figure stand in one place');
-  for (const [before, want] of [['(', true], ['( ', true], ['-', true], ['–&nbsp;', true], ['(</td><td>', true], ['5 ', false], ['', false]]) assert.equal(J.facts(`<p>${before}${T('Net', 'i', '5')}</p>`).list[0].bracket, want, before);
+  for (const [before, want] of [['(', true], ['( ', true], ['-', true], ['–&nbsp;', true], ['(</td><td>', true], ['5 ', false], ['', false], ['<b>-</b>', true], ['-</td><td>', false], ['–</TD><TH class="a">', false], ['—</p><div>', false], ['</td><td>−', true], ['-</span><span>', true], ['-</tr><tr>', false], ['-</section><section>', true]]) assert.equal(J.facts(`<p>${before}${T('Net', 'i', '5')}</p>`).list[0].bracket, want, before);
   assert.deepEqual(J.facts('<context id="a"><segment><d:typedMember dimension="x"><x:name>One</x:name></d:typedMember></segment><period><instant>2025-12-31</instant></period></context><ix:nonFraction name="N" contextRef="a">1</ix:nonFraction>').list[0].members, ['One']);
   assert.deepEqual(J.facts('plain'), { marked: 'plain', list: [] });
 });
@@ -49,6 +50,18 @@ test('judge: a line is right when its amounts carry the name, for the whole comp
   assert.deepEqual([one(sales(T('Revenues', 'e', '1,200'), T('Revenues', 'z', '1,000'))), one(sales(T('Revenues', 'f', '1,200'), T('Revenues', 'z', '1,000')))], [yes, no], 'a year short of 31 days, and of 32');
   const first = line('More', ...['A', 'B', 'C', 'D'].map((n) => T(n, 's', '1'))), dated = line('More', ...['A', 'B', 'C', 'D'].flatMap((n) => [T(n, 'i', '1'), T(n, 'j', '1')])); assert.deepEqual(one(sales(T('Revenues', 'y', '1,200'), T('Revenues', 's', '1,000'), first)), yes, 'a first year of eight months is as long as that filing’s first year was'); assert.deepEqual(one(sales(T('Revenues', 'y', '1,200'), T('Revenues', 'z', '1,000'), dated)), yes, 'what is tagged for a day says nothing of how long the year was');
   assert.deepEqual(one(sales('-', T('Revenues', 'z', '1,000'))), yes, 'nothing in one year'); assert.deepEqual(J.judge(sales('-', '-'), reader).lines.map((l) => [l.verdict, l.by]), [['unjudged', 'no tag']]);
+});
+
+test('judge: last year’s figure as last year’s accounts gave it is last year’s, unless this year’s give another', () => {
+  const sales = (b, ...more) => one(page(PROFIT, line('Total revenues', T('Revenues', 'y', '1,200'), T('Revenues', b, '1,000')), ...more)), yes = ['right', 'its own tag'], no = ['other', 'its own tag'], again = (name, ctx, x) => line('Elsewhere', T(name, ctx, x), '7');
+  assert.deepEqual([sales('zP'), sales('zPG'), sales('zPA')], [yes, yes, no]); assert.deepEqual(sales('zP', again('Revenues', 'z', '900')), no, 'restated since'); assert.deepEqual(sales('zPG', again('Revenues', 'z', '900')), no, 'the group is the whole'); assert.deepEqual(sales('zPG', again('Revenues', 'zG', '900')), no);
+  assert.deepEqual([sales('zP', again('Other', 'z', '900')), sales('zP', again('Revenues', 'zA', '900')), sales('zP', again('Revenues', 'zP', '1,000'))], [yes, yes, yes], 'another line, a part of the company, or the same again');
+  assert.deepEqual(J.judge(page(PROFIT, line('What we took', T('Revenues', 'y', '1,200'), T('Revenues', 'zP', '1,000'))), reader).there, { 'what came in': false }, 'and it is there to be found');
+});
+
+test('judge: what the owners hold of a company is what is owned outright', () => {
+  const held = (label, name) => { const r = J.judge(page(SHEET, line(label, T(name, 'iO', '5'), T(name, 'jO', '4'))), reader); return [r.lines[0].verdict, r.there]; };
+  assert.deepEqual(held('Equity attributable to owners of the company', 'Equity'), ['right', { 'what is owned outright': true }]); assert.deepEqual(held('Total liabilities', 'Liabilities'), ['other', {}], 'and nothing else is');
 });
 
 test('judge: a line with no tag of its own is held against the same amounts elsewhere', () => {
@@ -81,7 +94,7 @@ test('judge: which way cash went is what a British page says, whichever way its 
 
 test('judge: creditors go by when they fall due', () => {
   const owed = (label, name, ctx, ctx2 = ctx.replace('i', 'j')) => one(page(SHEET, line(label, T(name, ctx, '5'), T(name, ctx2, '4')))), now = 'Creditors: amounts falling due within one year', later = 'Creditors: amounts falling due after more than one year', yes = ['right', 'its own tag'], no = ['other', 'its own tag'];
-  assert.deepEqual(owed(now, 'Creditors', 'iW'), yes); assert.deepEqual(owed(now, 'Creditors', 'iWG'), yes); assert.deepEqual(owed(now, 'Creditors', 'iL'), no); assert.deepEqual(owed(later, 'Creditors', 'iL'), yes); assert.deepEqual(owed(later, 'Creditors', 'iW'), no); assert.deepEqual(owed(now, 'Creditors', 'iWA'), no); assert.deepEqual(owed(now, 'CurrentLiabilities', 'i'), yes); assert.deepEqual(owed(now, 'CurrentLiabilities', 'iW'), no); assert.deepEqual(owed(now, 'Creditors', 'i'), yes, 'with no term beside it');
+  assert.deepEqual(owed(now, 'Creditors', 'iW'), yes); assert.deepEqual(owed(now, 'Creditors', 'iWG'), yes); assert.deepEqual(owed(now, 'Creditors', 'iL'), no); assert.deepEqual(owed(later, 'Creditors', 'iL'), yes); assert.deepEqual(owed(later, 'Creditors', 'iW'), no); assert.deepEqual(owed(now, 'Creditors', 'iWA'), no); assert.deepEqual(owed(now, 'CurrentLiabilities', 'i'), yes); assert.deepEqual(owed(now, 'CurrentLiabilities', 'iW'), no); assert.deepEqual([owed('Total current liabilities', 'LiabilitiesCurrent', 'i'), owed('Total non-current liabilities', 'LiabilitiesNoncurrent', 'i'), owed('Total current liabilities', 'LiabilitiesNoncurrent', 'i')], [yes, yes, no]); assert.deepEqual(owed(now, 'Creditors', 'i'), yes, 'with no term beside it');
 });
 
 test('judge: what the filer tagged for both years is there to be found', () => {
@@ -90,6 +103,7 @@ test('judge: what the filer tagged for both years is there to be found', () => {
   assert.deepEqual(there(sheet(line('Net assets', ...net('iA', 'jA')))), {}, 'a part is not there to be found'); assert.deepEqual(there(sheet(line('Net assets', T('NetAssetsLiabilities', 'i', '50'), '40'))), {}, 'nor one year'); assert.deepEqual(there(sheet(line('What we have', T('NetAssetsLiabilities', 'i', '0'), T('NetAssetsLiabilities', 'j', '0')))), {}, 'nor nothing');
   assert.deepEqual(there(sheet(line('Net assets', '7', '6'), line('What the company has', ...net()))), {}, 'where the line taken cannot be judged, nobody can say'); assert.deepEqual(there(sheet(line('Net assets', T('Strange', 'i', '7'), T('Strange', 'j', '6')), line('What we have', ...net()))), { 'what is owned outright': false });
   assert.deepEqual(there(sheet(line('What we owe', T('Creditors', 'iW', '5'), T('Creditors', 'jW', '4')), line('Later', T('Creditors', 'i', '5'), T('Creditors', 'j', '4')))), { 'what is owed within a year': false }, 'creditors with no term could be either');
+  assert.deepEqual(there(sheet(line('Total current liabilities', T('LiabilitiesCurrent', 'i', '5'), T('LiabilitiesCurrent', 'j', '4')), line('What we owe later', T('Non-currentLiabilities', 'i', '3'), T('Non-currentLiabilities', 'j', '2')))), { 'what is owed within a year': true, 'what is owed later': false }, 'a name that says when needs no term beside it');
   assert.deepEqual(there(page(PROFIT, line('Profit for the year', T('ProfitLoss', 'y', '5'), T('ProfitLoss', 'z', '4')), line('All told', T('ComprehensiveIncomeExpense', 'y', '5'), T('ComprehensiveIncomeExpense', 'z', '4')))), { 'what was left': true, 'what was left, all told': true }, 'the same amount taken under another heading');
   const sister = line('Total revenues', T('InterestIncomeExpenseNet', 'y', '5'), T('InterestIncomeExpenseNet', 'z', '4')); assert.deepEqual(there(page(PROFIT, sister)), {}, 'a sister name is right, and is not looked for'); assert.deepEqual(there(page(PROFIT, sister, line('Elsewhere', T('Revenues', 'y', '9'), T('Revenues', 'z', '8')))), { 'what came in': true }, 'and one line of a kind is enough');
 });
