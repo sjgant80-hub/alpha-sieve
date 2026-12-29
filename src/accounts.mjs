@@ -2,7 +2,8 @@
 // statements. Given one day's real UK accounts it found a line it could use in 17 of 2,092: the cells of a row came apart, a
 // bracket with a space in it lost its minus sign, 5.4.26 was not a year, and the names were not the ones they use here. This
 // reads both.
-//   rows(text)       → the lines of a filing saved as a web page: a row of a table is one line, however its cells are built
+//   rows(text)       → the lines of a filing saved as a web page: a row of a table is one line, however its cells are built, and
+//                      what the page's style hides is left out: it reads what a person sees
 //   heads(line)      → the year of each column a heading names, or [] when the line is anything else
 //   figures(line)    → { label, list }: the words of a line, and the figures it ends in
 //   items(pages)     → [{ page, row, table, statement, label, now, before }]   pages: [{ n, lines }], a row counted from 1

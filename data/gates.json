@@ -1,7 +1,7 @@
 {
  "witness": "v0.6",
- "total": 563,
- "killed": 563,
+ "total": 835,
+ "killed": 835,
  "clean": true,
  "files": {
   "src/calm.mjs": {
@@ -223,6 +223,24 @@
   "genome/cell.mjs": {
    "total": 12,
    "killed": 12,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/rulings4.mjs": {
+   "total": 8,
+   "killed": 8,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/accounts.mjs": {
+   "total": 150,
+   "killed": 150,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/tagged.mjs": {
+   "total": 114,
+   "killed": 114,
    "ignored": 0,
    "clean": true
   }

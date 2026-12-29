@@ -1,0 +1,14 @@
+{
+ "v": "alpha-sieve-seal/4",
+ "note": "every file that can change a result, frozen before the sealed run",
+ "files": {
+  "src/accounts.mjs": "33443ada099e20ce514d4df90962bbed809d19a57b7e7e9615c30d1fec302b37",
+  "src/tagged.mjs": "5c4347b0d602df750884385fb5898e7d5308d1f54aa555c11487af518ffc20d1",
+  "src/rulings4.mjs": "f4094e48a572af63201870423a6c7c0b5d93116ab0b3df596b05bb881c9cf825",
+  "src/calm.mjs": "d763fc91db6254d102b87adb33340f81b8348e00d7ae10a3165a11d3324e7949",
+  "src/filing.mjs": "9ac5e1fc3f04637efd05fe127552df4f990ce8400e3b3d4fe0391b85357b2277",
+  "CLAIMS-4.md": "9a74cd02ffd411c71c6311e228e9cf4561d1d33758a8c0f841ed5b6cc93ee2dd",
+  "scripts/run4.mjs": "9c978889cbcc930c3a4dae4afcc3b689a5a9e62a040b827cdba0692d83cc4ee2",
+  ".github/workflows/run-4.yml": "74655beb404f9e506dbc722e29378e9f46f2bf40b153d067875ac254dabbea00"
+ }
+}

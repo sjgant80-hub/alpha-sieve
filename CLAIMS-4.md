@@ -91,12 +91,16 @@ nothing here. They are what the predictions rest on.
 | 3, American, 20 February | no | 1,001 of 1,022, 97.95% | 861 of 910, 94.62% | 108 of 108 | 88 |
 | 4, British, 24 December | no | 90,230 of 90,457, 99.75% | 83,091 of 84,195, 98.69% | 39,417 of 39,798 | 481 |
 | 4, American, 24 February | no | 1,645 of 1,675, 98.21% | 1,406 of 1,475, 95.32% | 162 of 163 | 92 |
+| 5, British, 24 December again | yes, by the fourth | 91,083 of 91,185, 99.89% | 83,084 of 84,194, 98.68% | 39,401 of 39,798 | 481 |
+| 5, American, 24 February again | yes, by the fourth | 1,645 of 1,675, 98.21% | 1,406 of 1,475, 95.32% | 162 of 163 | 92 |
 
 After the third, totals with no name, statements over several pages and two periods ending in one year were read, and the judge was
 made stricter: it looks for what is owed within a year in both countries. After the fourth, one cause was behind 126 of the 227
 British lines read wrongly: text the page hides. Some accounts hide the sheet's date beside the date they print, and a nought beside
 a dash. So a first year's accounts were taken to have two years in them, and the number of a note was taken for an amount. That is
 what the rule about hidden text puts right. The American bounds were then raised, from 95% right and 85% found to 97% and 90%.
+The fifth read the days of the fourth again with that rule in: 102 British lines were wrong where 227 had been, and no American
+count moved.
 
 Parts of 23 December were read while the reader was being built. That day is in no table.
 
