@@ -1,0 +1,2681 @@
+{
+ "v": "alpha-sieve-run/4",
+ "rehearsal": false,
+ "seal": "80c9447dfefafc2321efcec644cfce16f93b67c2f973555a83b91bee5d1c2acc",
+ "shares": {
+  "uk": {
+   "right": 0.99,
+   "found": 0.95
+  },
+  "us": {
+   "right": 0.97,
+   "found": 0.9
+  },
+  "read": 0.95
+ },
+ "uk": {
+  "register": "uk",
+  "day": "2026-12-25",
+  "address": "https://download.companieshouse.gov.uk/Accounts_Bulk_Data-2026-12-25.zip",
+  "bytes": 183291431,
+  "sha256": "1eb498f72cfb75d3f3b99e3d83a09e765f9f79faef891af7ef987e8bc35c8226",
+  "listed": 20001,
+  "pages": 19978,
+  "filings": 19978,
+  "two": 18608,
+  "any": 18461,
+  "read": 18423,
+  "apart": 0,
+  "kinds": {
+   "what came in": {
+    "right": 285,
+    "tag": 285,
+    "other": 6,
+    "unjudged": 285,
+    "there": 273,
+    "found": 266
+   },
+   "what it cost": {
+    "right": 14,
+    "tag": 14,
+    "other": 7,
+    "unjudged": 8,
+    "there": 19,
+    "found": 14
+   },
+   "what operations made": {
+    "right": 224,
+    "tag": 224,
+    "other": 5,
+    "unjudged": 244,
+    "there": 222,
+    "found": 218
+   },
+   "what was left": {
+    "right": 503,
+    "tag": 480,
+    "other": 7,
+    "unjudged": 63,
+    "there": 591,
+    "found": 446
+   },
+   "what was left, all told": {
+    "right": 174,
+    "tag": 147,
+    "other": 1,
+    "unjudged": 34,
+    "there": 249,
+    "found": 200
+   },
+   "cash from operations": {
+    "right": 159,
+    "tag": 159,
+    "other": 3,
+    "unjudged": 83,
+    "there": 145,
+    "found": 144
+   },
+   "change in cash": {
+    "right": 111,
+    "tag": 111,
+    "other": 0,
+    "unjudged": 132,
+    "there": 0,
+    "found": 0
+   },
+   "cash at the end": {
+    "right": 173,
+    "tag": 139,
+    "other": 0,
+    "unjudged": 62,
+    "there": 0,
+    "found": 0
+   },
+   "what is owed": {
+    "right": 10,
+    "tag": 10,
+    "other": 0,
+    "unjudged": 1,
+    "there": 132,
+    "found": 12
+   },
+   "what is owed within a year": {
+    "right": 16184,
+    "tag": 16125,
+    "other": 15,
+    "unjudged": 575,
+    "there": 14538,
+    "found": 14494
+   },
+   "what is owed later": {
+    "right": 6774,
+    "tag": 6763,
+    "other": 1,
+    "unjudged": 657,
+    "there": 5197,
+    "found": 5181
+   },
+   "what is owned outright": {
+    "right": 17859,
+    "tag": 17430,
+    "other": 24,
+    "unjudged": 425,
+    "there": 17902,
+    "found": 17774
+   },
+   "borrowings": {
+    "right": 0,
+    "tag": 0,
+    "other": 5,
+    "unjudged": 0,
+    "there": 0,
+    "found": 0
+   }
+  },
+  "wrong": [
+   {
+    "filing": "Prod223_4380_01546040_20260430",
+    "what": "what it cost",
+    "label": "Total Expenditure",
+    "tags": [
+     "Expenditure [TotalUnrestrictedFunds] 2026-04-30",
+     "Expenditure 2025-04-30"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_02244750_20251231",
+    "what": "what is owned outright",
+    "label": "Net assets",
+    "tags": [
+     "TotalAssetsLessCurrentLiabilities 2025-12-31",
+     "TotalAssetsLessCurrentLiabilities 2024-12-31",
+     "TotalAssetsLessCurrentLiabilities 2025-12-31",
+     "TotalAssetsLessCurrentLiabilities 2024-12-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_02470082_20260331",
+    "what": "what it cost",
+    "label": "Total EXPENDITURE",
+    "tags": [
+     "OtherOperatingExpensesFormat1 2026-03-31",
+     "OtherOperatingExpensesFormat1 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_02547197_20260430",
+    "what": "what came in",
+    "label": "Total Income",
+    "tags": [
+     "IncomeEndowments [TotalUnrestrictedFunds] 2026-04-30",
+     "IncomeEndowments 2025-04-30"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_02547197_20260430",
+    "what": "what it cost",
+    "label": "Total Expenditure",
+    "tags": [
+     "Expenditure [TotalUnrestrictedFunds] 2026-04-30",
+     "Expenditure 2025-04-30",
+     "Expenditure [TotalUnrestrictedFunds] 2026-04-30",
+     "Expenditure 2025-04-30"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_02766675_20260331",
+    "what": "what came in",
+    "label": "Total INCOME AND ENDOWMENTS",
+    "tags": [
+     "IncomeEndowments [TotalUnrestrictedFunds] 2026-03-31",
+     "IncomeEndowments 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_03150505_20260331",
+    "what": "what operations made",
+    "label": "OPERATING SURPLUS",
+    "tags": [
+     "GrossProfitLoss 2026-03-31",
+     "GrossProfitLoss 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_03218318_20260331",
+    "what": "what came in",
+    "label": "Total INCOME AND ENDOWMENTS",
+    "tags": [
+     "IncomeEndowments [TotalUnrestrictedFunds] 2026-03-31",
+     "IncomeEndowments 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_03218318_20260331",
+    "what": "what is owed within a year",
+    "label": "Creditors: Amounts Falling Due Within One Year",
+    "tags": [
+     "Creditors [TotalUnrestrictedFunds] 2026-03-31",
+     "Creditors 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_03218318_20260331",
+    "what": "what it cost",
+    "label": "Total EXPENDITURE",
+    "tags": [
+     "Expenditure [TotalUnrestrictedFunds] 2026-03-31",
+     "Expenditure 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_03218318_20260331",
+    "what": "what was left",
+    "label": "NET INCOME",
+    "tags": [
+     "NetIncomeExpenditureBeforeTransfersBetweenFundsOtherRecognisedGainsLosses [TotalUnrestrictedFunds] 2026-03-31",
+     "NetIncomeExpenditureBeforeTransfersBetweenFundsOtherRecognisedGainsLosses 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_03734401_20260331",
+    "what": "what is owned outright",
+    "label": "Capital and Reserves",
+    "tags": [
+     "Equity [CapitalReserve] 2026-03-31",
+     "Equity [CapitalReserve] 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_04219673_20260331",
+    "what": "what was left",
+    "label": "NET INCOME",
+    "tags": [
+     "NetIncomeExpenditureBeforeTransfersBetweenFundsOtherRecognisedGainsLosses [TotalUnrestrictedFunds] 2026-03-31",
+     "NetIncomeExpenditureBeforeTransfersBetweenFundsOtherRecognisedGainsLosses 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_04363273_20260330",
+    "what": "what it cost",
+    "label": "Total EXPENDITURE",
+    "tags": [
+     "Expenditure [TotalUnrestrictedFunds] 2026-03-30",
+     "Expenditure 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_04363273_20260330",
+    "what": "what was left",
+    "label": "NET INCOME",
+    "tags": [
+     "NetIncomeExpenditureBeforeTransfersBetweenFundsOtherRecognisedGainsLosses [TotalUnrestrictedFunds] 2026-03-30",
+     "NetIncomeExpenditureBeforeTransfersBetweenFundsOtherRecognisedGainsLosses 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_05061933_20260331",
+    "what": "cash from operations",
+    "label": "Cash generated by operating activities",
+    "tags": [
+     "NetCashFlowsFromUsedInOperatingActivities 2026-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_05061933_20260331",
+    "what": "what came in",
+    "label": "Turnover",
+    "tags": [
+     "TurnoverRevenue 2026-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_05061933_20260331",
+    "what": "what is owed later",
+    "label": "Creditors: amounts falling due after more than one year",
+    "tags": [
+     "Creditors [AfterOneYear] 2026-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_05061933_20260331",
+    "what": "what is owed within a year",
+    "label": "Creditors: amounts falling due within one year",
+    "tags": [
+     "Creditors [WithinOneYear] 2026-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_05061933_20260331",
+    "what": "what operations made",
+    "label": "Operating profit",
+    "tags": [
+     "OperatingProfitLoss 2026-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_05061933_20260331",
+    "what": "what was left",
+    "label": "Profit for the financial year",
+    "tags": [
+     "ProfitLoss 2026-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_05188491_20251231",
+    "what": "what was left, all told",
+    "label": "Total comprehensive income for the financial year",
+    "tags": [
+     "ProfitLoss [RetainedEarningsAccumulatedLosses] 2025-12-31",
+     "ProfitLoss [RetainedEarningsAccumulatedLosses] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_05520254_20260331",
+    "what": "what is owed within a year",
+    "label": "Creditors: amounts falling due within one year",
+    "tags": [
+     "TradeCreditorsTradePayables 2026-03-31",
+     "TradeCreditorsTradePayables 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_06051519_20260331",
+    "what": "cash from operations",
+    "label": "Cash generated by operating activities",
+    "tags": [
+     "PurchasePropertyPlantEquipment 2026-03-31",
+     "PurchasePropertyPlantEquipment 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_06647282_20251231",
+    "what": "what is owed within a year",
+    "label": "Creditors: amounts falling due within one year",
+    "tags": [
+     "TradeCreditorsTradePayables 2025-12-31",
+     "TradeCreditorsTradePayables 2024-12-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_06882020_20260331",
+    "what": "what came in",
+    "label": "Total INCOME AND ENDOWMENTS",
+    "tags": [
+     "IncomeEndowments [TotalUnrestrictedFunds] 2026-03-31",
+     "IncomeEndowments 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_06882020_20260331",
+    "what": "what it cost",
+    "label": "Total EXPENDITURE",
+    "tags": [
+     "Expenditure [TotalUnrestrictedFunds] 2026-03-31",
+     "Expenditure 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_09480950_20260331",
+    "what": "what is owned outright",
+    "label": "Members Equity",
+    "tags": [
+     "Equity [FurtherSpecificReserve1ComponentTotalEquity] 2026-03-31",
+     "Equity [FurtherSpecificReserve1ComponentTotalEquity] 2025-03-31",
+     "Equity [FurtherSpecificReserve1ComponentTotalEquity] 2026-03-31",
+     "Equity [FurtherSpecificReserve1ComponentTotalEquity] 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_09782042_20260331",
+    "what": "what is owed within a year",
+    "label": "Creditors: amounts falling due within one year",
+    "tags": [
+     "TradeCreditorsTradePayables 2026-03-31",
+     "TradeCreditorsTradePayables 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_09923868_20251231",
+    "what": "borrowings",
+    "label": "Borrowings",
+    "tags": [
+     "TotalBorrowings 2025-12-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_09923868_20251231",
+    "what": "what was left",
+    "label": "Profit for the year",
+    "tags": [
+     "ProfitLoss [RetainedEarningsAccumulatedLosses] [Consolidated] 2025-12-31",
+     "ProfitLoss [RetainedEarningsAccumulatedLosses] [Consolidated] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_10070249_20260331",
+    "what": "what is owned outright",
+    "label": "Net assets",
+    "tags": [
+     "TotalAssetsLessCurrentLiabilities 2026-03-31",
+     "TotalAssetsLessCurrentLiabilities 2025-03-31",
+     "TotalAssetsLessCurrentLiabilities 2026-03-31",
+     "TotalAssetsLessCurrentLiabilities 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_10080653_20260331",
+    "what": "what is owned outright",
+    "label": "Net assets",
+    "tags": [
+     "TotalAssetsLessCurrentLiabilities 2026-03-31",
+     "TotalAssetsLessCurrentLiabilities 2025-03-31",
+     "TotalAssetsLessCurrentLiabilities 2026-03-31",
+     "TotalAssetsLessCurrentLiabilities 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_10740707_20251231",
+    "what": "borrowings",
+    "label": "Borrowings",
+    "tags": [
+     "TotalBorrowings [Non-currentFinancialInstruments] [Consolidated] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_10792504_20251231",
+    "what": "what is owned outright",
+    "label": "Net assets",
+    "tags": [
+     "TotalAssetsLessCurrentLiabilities 2025-12-31",
+     "TotalAssetsLessCurrentLiabilities 2024-12-31",
+     "TotalAssetsLessCurrentLiabilities 2025-12-31",
+     "TotalAssetsLessCurrentLiabilities 2024-12-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_11230631_20251231",
+    "what": "what came in",
+    "label": "Revenue",
+    "tags": [
+     "TurnoverRevenue [ContinuingOperations] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_11230631_20251231",
+    "what": "what operations made",
+    "label": "profit from operations",
+    "tags": [
+     "OperatingProfitLoss [ContinuingOperations] 2025-12-31",
+     "OperatingProfitLoss [ContinuingOperations] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_11438895_20260630",
+    "what": "what is owned outright",
+    "label": "Net liabilities",
+    "tags": [
+     "TotalAssetsLessCurrentLiabilities 2026-06-30",
+     "TotalAssetsLessCurrentLiabilities 2025-06-30"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_11874034_20260331",
+    "what": "what is owed within a year",
+    "label": "CURRENT LIABILITIES",
+    "tags": [
+     "TotalAssetsLessCurrentLiabilities 2026-03-31",
+     "TotalAssetsLessCurrentLiabilities 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_11879866_20260331",
+    "what": "what is owed within a year",
+    "label": "Creditors: amounts falling due within one year",
+    "tags": [
+     "Creditors [WithinOneYear] 2026-03-31",
+     "Creditors [WithinOneYear] 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_11879866_20260331",
+    "what": "what is owned outright",
+    "label": "Net liabilities",
+    "tags": [
+     "NetAssetsLiabilities 2026-03-31",
+     "NetAssetsLiabilities 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_12238384_20251231",
+    "what": "what is owed within a year",
+    "label": "Creditors: amounts falling due within one year",
+    "tags": [
+     "TradeCreditorsTradePayables 2025-12-31",
+     "TradeCreditorsTradePayables 2024-12-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_12365701_20251231",
+    "what": "what operations made",
+    "label": "Operating loss",
+    "tags": [
+     "OperatingProfitLoss [ContinuingOperations] 2025-12-31",
+     "OperatingProfitLoss [ContinuingOperations] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_12426980_20260331",
+    "what": "what is owned outright",
+    "label": "Net assets",
+    "tags": [
+     "TotalAssetsLessCurrentLiabilities 2026-03-31",
+     "TotalAssetsLessCurrentLiabilities 2025-03-31",
+     "TotalAssetsLessCurrentLiabilities 2026-03-31",
+     "TotalAssetsLessCurrentLiabilities 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_13293680_20251231",
+    "what": "what is owned outright",
+    "label": "Net assets",
+    "tags": [
+     "TotalAssetsLessCurrentLiabilities 2025-12-31",
+     "TotalAssetsLessCurrentLiabilities 2024-12-31",
+     "TotalAssetsLessCurrentLiabilities 2025-12-31",
+     "TotalAssetsLessCurrentLiabilities 2024-12-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_13309581_20251231",
+    "what": "borrowings",
+    "label": "Borrowings",
+    "tags": [
+     "BankBorrowingsOverdrafts [CurrentFinancialInstruments] 2025-12-31",
+     "BankBorrowingsOverdrafts [CurrentFinancialInstruments] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_13324954_20251231",
+    "what": "what operations made",
+    "label": "Operating profit",
+    "tags": [
+     "OperatingProfitLoss [ContinuingOperations] 2025-12-31",
+     "OperatingProfitLoss [ContinuingOperations] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_13792637_20251231",
+    "what": "borrowings",
+    "label": "Borrowings",
+    "tags": [
+     "TotalBorrowings [Non-currentFinancialInstruments] 2025-12-31",
+     "TotalBorrowings [Non-currentFinancialInstruments] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_13935937_20260331",
+    "what": "what is owned outright",
+    "label": "Net assets",
+    "tags": [
+     "TotalAssetsLessCurrentLiabilities 2026-03-31",
+     "TotalAssetsLessCurrentLiabilities 2025-03-31",
+     "TotalAssetsLessCurrentLiabilities 2026-03-31",
+     "TotalAssetsLessCurrentLiabilities 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_14434852_20260331",
+    "what": "what is owned outright",
+    "label": "Net assets",
+    "tags": [
+     "TotalAssetsLessCurrentLiabilities 2026-03-31",
+     "TotalAssetsLessCurrentLiabilities 2025-03-31",
+     "TotalAssetsLessCurrentLiabilities 2026-03-31",
+     "TotalAssetsLessCurrentLiabilities 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_14624593_20260331",
+    "what": "what is owned outright",
+    "label": "Net assets",
+    "tags": [
+     "TotalAssetsLessCurrentLiabilities 2026-03-31",
+     "TotalAssetsLessCurrentLiabilities 2025-03-31",
+     "TotalAssetsLessCurrentLiabilities 2026-03-31",
+     "TotalAssetsLessCurrentLiabilities 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_14627905_20260331",
+    "what": "what is owned outright",
+    "label": "Net assets",
+    "tags": [
+     "TotalAssetsLessCurrentLiabilities 2026-03-31",
+     "TotalAssetsLessCurrentLiabilities 2025-03-31",
+     "TotalAssetsLessCurrentLiabilities 2026-03-31",
+     "TotalAssetsLessCurrentLiabilities 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_14690202_20260228",
+    "what": "what is owned outright",
+    "label": "Net liabilities",
+    "tags": [
+     "NetAssetsLiabilities 2026-02-28",
+     "NetAssetsLiabilities 2025-02-28"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_14728588_20260331",
+    "what": "what is owned outright",
+    "label": "Net assets",
+    "tags": [
+     "TotalAssetsLessCurrentLiabilities 2026-03-31",
+     "TotalAssetsLessCurrentLiabilities 2025-03-31",
+     "TotalAssetsLessCurrentLiabilities 2026-03-31",
+     "TotalAssetsLessCurrentLiabilities 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_15135386_20260930",
+    "what": "what is owned outright",
+    "label": "Net assets",
+    "tags": [
+     "TotalAssetsLessCurrentLiabilities 2026-09-30",
+     "TotalAssetsLessCurrentLiabilities 2025-09-30",
+     "TotalAssetsLessCurrentLiabilities 2026-09-30",
+     "TotalAssetsLessCurrentLiabilities 2025-09-30"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_15319333_20260331",
+    "what": "what is owned outright",
+    "label": "Net assets",
+    "tags": [
+     "TotalAssetsLessCurrentLiabilities 2026-03-31",
+     "TotalAssetsLessCurrentLiabilities 2024-11-30",
+     "TotalAssetsLessCurrentLiabilities 2026-03-31",
+     "TotalAssetsLessCurrentLiabilities 2024-11-30"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_15651426_20260331",
+    "what": "what is owned outright",
+    "label": "Net assets",
+    "tags": [
+     "TotalAssetsLessCurrentLiabilities 2026-03-31",
+     "TotalAssetsLessCurrentLiabilities 2025-03-31",
+     "TotalAssetsLessCurrentLiabilities 2026-03-31",
+     "TotalAssetsLessCurrentLiabilities 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_15651435_20260331",
+    "what": "what is owned outright",
+    "label": "Net assets",
+    "tags": [
+     "TotalAssetsLessCurrentLiabilities 2026-03-31",
+     "TotalAssetsLessCurrentLiabilities 2025-03-31",
+     "TotalAssetsLessCurrentLiabilities 2026-03-31",
+     "TotalAssetsLessCurrentLiabilities 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_15713742_20260331",
+    "what": "what is owned outright",
+    "label": "Net assets",
+    "tags": [
+     "TotalAssetsLessCurrentLiabilities 2026-03-31",
+     "TotalAssetsLessCurrentLiabilities 2025-03-31",
+     "TotalAssetsLessCurrentLiabilities 2026-03-31",
+     "TotalAssetsLessCurrentLiabilities 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_15731720_20260331",
+    "what": "what is owned outright",
+    "label": "Net liabilities",
+    "tags": [
+     "NetAssetsLiabilities 2026-03-31",
+     "NetAssetsLiabilities 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_15880028_20260831",
+    "what": "what is owned outright",
+    "label": "Net assets",
+    "tags": [
+     "TotalAssetsLessCurrentLiabilities 2026-08-31",
+     "TotalAssetsLessCurrentLiabilities 2025-08-31",
+     "TotalAssetsLessCurrentLiabilities 2026-08-31",
+     "TotalAssetsLessCurrentLiabilities 2025-08-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_NI026107_20260331",
+    "what": "what is owed within a year",
+    "label": "Creditors: Amounts Falling Due Within One Year",
+    "tags": [
+     "Creditors [TotalUnrestrictedFunds] 2026-03-31",
+     "Creditors 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_NI026107_20260331",
+    "what": "what it cost",
+    "label": "Total EXPENDITURE",
+    "tags": [
+     "Expenditure [TotalUnrestrictedFunds] 2026-03-31",
+     "Expenditure 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_NI026107_20260331",
+    "what": "what was left",
+    "label": "NET INCOME",
+    "tags": [
+     "NetIncomeExpenditureBeforeTransfersBetweenFundsOtherRecognisedGainsLosses [TotalUnrestrictedFunds] 2026-03-31",
+     "NetIncomeExpenditureBeforeTransfersBetweenFundsOtherRecognisedGainsLosses 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_OC443588_20251231",
+    "what": "what is owed within a year",
+    "label": "Creditors: amounts falling due within one year",
+    "tags": [
+     "Creditors [CurrentFinancialInstruments] [WithinOneYear] 2025-12-31",
+     "Creditors [CurrentFinancialInstruments] [WithinOneYear] [PriorPeriodIncreaseDecrease] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_OC443588_20251231",
+    "what": "what is owned outright",
+    "label": "Net assets",
+    "tags": [
+     "NetAssetsLiabilities 2025-12-31",
+     "NetAssetsLiabilities [PriorPeriodIncreaseDecrease] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_SC253856_20251231",
+    "what": "borrowings",
+    "label": "Borrowings",
+    "tags": [
+     "BankBorrowingsOverdrafts [Non-currentFinancialInstruments] 2025-12-31",
+     "BankBorrowingsOverdrafts [Non-currentFinancialInstruments] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_SC352848_20260331",
+    "what": "what is owed within a year",
+    "label": "Creditors: amounts falling due within one year",
+    "tags": [
+     "TradeCreditorsTradePayables 2026-03-31",
+     "TradeCreditorsTradePayables 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_SC515839_20260331",
+    "what": "what is owed within a year",
+    "label": "Creditors: amounts falling due within one year",
+    "tags": [
+     "TradeCreditorsTradePayables 2026-03-31",
+     "TradeCreditorsTradePayables 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_SC548356_20260331",
+    "what": "what is owed within a year",
+    "label": "Creditors: amounts falling due within one year",
+    "tags": [
+     "TradeCreditorsTradePayables 2026-03-31",
+     "TradeCreditorsTradePayables 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_SC557311_20260331",
+    "what": "what is owed within a year",
+    "label": "Creditors: amounts falling due within one year",
+    "tags": [
+     "TradeCreditorsTradePayables 2026-03-31",
+     "TradeCreditorsTradePayables 2025-03-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_SC686511_20251231",
+    "what": "cash from operations",
+    "label": "Net cash flows from operations",
+    "tags": [
+     "NetCashGeneratedFromOperations 2025-12-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_SC686511_20251231",
+    "what": "what was left",
+    "label": "Loss for the year",
+    "tags": [
+     "ProfitLossOnOrdinaryActivitiesAfterTax 2024-12-31"
+    ]
+   },
+   {
+    "filing": "Prod223_4380_SC804540_20251231",
+    "what": "what is owed within a year",
+    "label": "Creditors: amounts falling due within one year",
+    "tags": [
+     "TradeCreditorsTradePayables 2025-12-31",
+     "TradeCreditorsTradePayables 2024-12-31"
+    ]
+   }
+  ],
+  "missed": {
+   "what was left": [
+    "Prod223_4380_00554838_20260331",
+    "Prod223_4380_00598103_20260331",
+    "Prod223_4380_00598558_20260331",
+    "Prod223_4380_01016625_20260331",
+    "Prod223_4380_01313561_20260331",
+    "Prod223_4380_01314814_20251231",
+    "Prod223_4380_01334814_20260331",
+    "Prod223_4380_01355036_20241229",
+    "Prod223_4380_01630629_20260331",
+    "Prod223_4380_02082996_20260331",
+    "Prod223_4380_02119389_20260430",
+    "Prod223_4380_02169566_20260331",
+    "Prod223_4380_02470082_20260331",
+    "Prod223_4380_02678773_20260430",
+    "Prod223_4380_02681368_20260331",
+    "Prod223_4380_02703089_20260731",
+    "Prod223_4380_02773105_20260331",
+    "Prod223_4380_03008596_20260430",
+    "Prod223_4380_03176191_20260331",
+    "Prod223_4380_03272152_20260331",
+    "Prod223_4380_03368245_20250930",
+    "Prod223_4380_03484946_20251231",
+    "Prod223_4380_03652451_20260331",
+    "Prod223_4380_03687441_20260331",
+    "Prod223_4380_03690461_20260331",
+    "Prod223_4380_03866908_20260331",
+    "Prod223_4380_03961982_20260331",
+    "Prod223_4380_04015695_20260331",
+    "Prod223_4380_04056384_20260331",
+    "Prod223_4380_04070559_20260331",
+    "Prod223_4380_04134387_20251231",
+    "Prod223_4380_04158258_20251231",
+    "Prod223_4380_04386901_20260331",
+    "Prod223_4380_04560445_20251231",
+    "Prod223_4380_04631225_20251231",
+    "Prod223_4380_04746202_20260228",
+    "Prod223_4380_04876070_20260831",
+    "Prod223_4380_05073853_20260331",
+    "Prod223_4380_05400242_20260331",
+    "Prod223_4380_05586343_20260331",
+    "Prod223_4380_05855106_20260331",
+    "Prod223_4380_06506016_20260331",
+    "Prod223_4380_06583156_20260331",
+    "Prod223_4380_06595070_20260531",
+    "Prod223_4380_06597731_20260331",
+    "Prod223_4380_07052145_20260331",
+    "Prod223_4380_07099027_20260430",
+    "Prod223_4380_07311760_20260331",
+    "Prod223_4380_07373603_20260930",
+    "Prod223_4380_07453091_20260331",
+    "Prod223_4380_07498158_20260331",
+    "Prod223_4380_07614423_20260331",
+    "Prod223_4380_07795515_20260331",
+    "Prod223_4380_07827792_20260331",
+    "Prod223_4380_08181555_20260331",
+    "Prod223_4380_08370782_20260331",
+    "Prod223_4380_08433170_20260331",
+    "Prod223_4380_08450340_20260331",
+    "Prod223_4380_08660912_20260326",
+    "Prod223_4380_08743380_20260331",
+    "Prod223_4380_08765045_20251231",
+    "Prod223_4380_08790123_20251231",
+    "Prod223_4380_08964519_20260331",
+    "Prod223_4380_09010130_20251231",
+    "Prod223_4380_09129035_20260331",
+    "Prod223_4380_09269751_20251231",
+    "Prod223_4380_09287021_20260331",
+    "Prod223_4380_09321330_20260331",
+    "Prod223_4380_09367628_20260331",
+    "Prod223_4380_09511816_20260331",
+    "Prod223_4380_09544131_20260331",
+    "Prod223_4380_09851330_20251231",
+    "Prod223_4380_09913916_20251231",
+    "Prod223_4380_10031781_20260331",
+    "Prod223_4380_10035548_20260331",
+    "Prod223_4380_10048676_20260331",
+    "Prod223_4380_10062026_20260331",
+    "Prod223_4380_10064165_20260331",
+    "Prod223_4380_10084453_20260331",
+    "Prod223_4380_10112772_20251231",
+    "Prod223_4380_10168740_20251231",
+    "Prod223_4380_10754718_20260531",
+    "Prod223_4380_10861052_20251231",
+    "Prod223_4380_10866043_20260331",
+    "Prod223_4380_10915785_20260331",
+    "Prod223_4380_10927982_20260331",
+    "Prod223_4380_11002631_20261031",
+    "Prod223_4380_11162017_20260331",
+    "Prod223_4380_11190669_20260331",
+    "Prod223_4380_11203319_20260228",
+    "Prod223_4380_11214821_20260331",
+    "Prod223_4380_11254127_20260331",
+    "Prod223_4380_11269011_20260331",
+    "Prod223_4380_11587225_20260405",
+    "Prod223_4380_11592929_20260405",
+    "Prod223_4380_11718054_20251231",
+    "Prod223_4380_11727488_20251231",
+    "Prod223_4380_11868699_20260331",
+    "Prod223_4380_11891695_20250331_revised_20261224123317",
+    "Prod223_4380_11936794_20260331",
+    "Prod223_4380_12109778_20260331",
+    "Prod223_4380_12318863_20260405",
+    "Prod223_4380_12368936_20260331",
+    "Prod223_4380_12437048_20260228",
+    "Prod223_4380_12829288_20251231",
+    "Prod223_4380_12889281_20260331",
+    "Prod223_4380_12993174_20260331",
+    "Prod223_4380_13007655_20260331",
+    "Prod223_4380_13074285_20260331",
+    "Prod223_4380_13200488_20260228",
+    "Prod223_4380_13246216_20251231",
+    "Prod223_4380_13599757_20251231",
+    "Prod223_4380_13678655_20251231",
+    "Prod223_4380_13704424_20251231",
+    "Prod223_4380_13790069_20251231",
+    "Prod223_4380_14319526_20251231",
+    "Prod223_4380_14472573_20251231",
+    "Prod223_4380_14608015_20251231",
+    "Prod223_4380_14631936_20260331",
+    "Prod223_4380_14717039_20260331",
+    "Prod223_4380_15272426_20260331",
+    "Prod223_4380_15400683_20260131",
+    "Prod223_4380_15459397_20260331",
+    "Prod223_4380_15459947_20260331",
+    "Prod223_4380_15460089_20260331",
+    "Prod223_4380_15460506_20260331",
+    "Prod223_4380_15463901_20260331",
+    "Prod223_4380_15503963_20260331",
+    "Prod223_4380_15543738_20260331",
+    "Prod223_4380_15546963_20260331",
+    "Prod223_4380_15547907_20260331",
+    "Prod223_4380_15584850_20260331",
+    "Prod223_4380_15585202_20260331",
+    "Prod223_4380_15648169_20260331",
+    "Prod223_4380_15674548_20260430",
+    "Prod223_4380_OC356751_20260331",
+    "Prod223_4380_OC384446_20260331",
+    "Prod223_4380_SC065156_20260430",
+    "Prod223_4380_SC275295_20260331",
+    "Prod223_4380_SC281476_20260331",
+    "Prod223_4380_SC323484_20260331",
+    "Prod223_4380_SC561874_20260331",
+    "Prod223_4380_SC686511_20251231",
+    "Prod223_4380_SC739767_20251231",
+    "Prod223_4380_SC762276_20260331"
+   ],
+   "what was left, all told": [
+    "Prod223_4380_00598103_20260331",
+    "Prod223_4380_02082996_20260331",
+    "Prod223_4380_02703089_20260731",
+    "Prod223_4380_03687441_20260331",
+    "Prod223_4380_04134387_20251231",
+    "Prod223_4380_04560445_20251231",
+    "Prod223_4380_04876070_20260831",
+    "Prod223_4380_05073853_20260331",
+    "Prod223_4380_05400242_20260331",
+    "Prod223_4380_05855106_20260331",
+    "Prod223_4380_06595070_20260531",
+    "Prod223_4380_06597731_20260331",
+    "Prod223_4380_07052145_20260331",
+    "Prod223_4380_07099027_20260430",
+    "Prod223_4380_07453091_20260331",
+    "Prod223_4380_07865184_20260331",
+    "Prod223_4380_08181555_20260331",
+    "Prod223_4380_08370782_20260331",
+    "Prod223_4380_08433170_20260331",
+    "Prod223_4380_08450340_20260331",
+    "Prod223_4380_08765045_20251231",
+    "Prod223_4380_09129035_20260331",
+    "Prod223_4380_09269751_20251231",
+    "Prod223_4380_09367628_20260331",
+    "Prod223_4380_10031781_20260331",
+    "Prod223_4380_10064165_20260331",
+    "Prod223_4380_10915785_20260331",
+    "Prod223_4380_11162017_20260331",
+    "Prod223_4380_11254127_20260331",
+    "Prod223_4380_11612554_20260331",
+    "Prod223_4380_12927294_20260331",
+    "Prod223_4380_13007655_20260331",
+    "Prod223_4380_13200488_20260228",
+    "Prod223_4380_14478762_20260630",
+    "Prod223_4380_14608015_20251231",
+    "Prod223_4380_14717039_20260331",
+    "Prod223_4380_15459397_20260331",
+    "Prod223_4380_15459947_20260331",
+    "Prod223_4380_15460089_20260331",
+    "Prod223_4380_15460506_20260331",
+    "Prod223_4380_15463901_20260331",
+    "Prod223_4380_15546963_20260331",
+    "Prod223_4380_15547907_20260331",
+    "Prod223_4380_15584850_20260331",
+    "Prod223_4380_15585202_20260331",
+    "Prod223_4380_15674548_20260430",
+    "Prod223_4380_SC275295_20260331",
+    "Prod223_4380_SC281476_20260331",
+    "Prod223_4380_SC686511_20251231"
+   ],
+   "what is owned outright": [
+    "Prod223_4380_00677843_20251231",
+    "Prod223_4380_01524039_20260331",
+    "Prod223_4380_01708681_20260331",
+    "Prod223_4380_01771272_20260331",
+    "Prod223_4380_01854013_20260331",
+    "Prod223_4380_02067808_20260331",
+    "Prod223_4380_02221536_20260331",
+    "Prod223_4380_03211438_20260331",
+    "Prod223_4380_03265174_20260331",
+    "Prod223_4380_03272382_20251231",
+    "Prod223_4380_03296134_20260331",
+    "Prod223_4380_03378476_20260331",
+    "Prod223_4380_03492636_20260331",
+    "Prod223_4380_03576950_20260331",
+    "Prod223_4380_03640937_20260331",
+    "Prod223_4380_03800926_20260331",
+    "Prod223_4380_03905765_20260331",
+    "Prod223_4380_04091038_20251231",
+    "Prod223_4380_04213211_20260331",
+    "Prod223_4380_04516353_20260331",
+    "Prod223_4380_04563683_20260331",
+    "Prod223_4380_04789141_20260331",
+    "Prod223_4380_05188491_20251231",
+    "Prod223_4380_05350623_20260331",
+    "Prod223_4380_05384535_20260331",
+    "Prod223_4380_05585336_20260331",
+    "Prod223_4380_05777172_20260430",
+    "Prod223_4380_06250067_20260630",
+    "Prod223_4380_06358063_20251231",
+    "Prod223_4380_06382483_20260401",
+    "Prod223_4380_06523752_20260331",
+    "Prod223_4380_06834543_20260331",
+    "Prod223_4380_06925467_20260331",
+    "Prod223_4380_07112898_20260430",
+    "Prod223_4380_07175596_20260331",
+    "Prod223_4380_07215650_20260331",
+    "Prod223_4380_07292611_20260331",
+    "Prod223_4380_07662673_20260331_revised_20261224110523",
+    "Prod223_4380_07831377_20251231",
+    "Prod223_4380_08113085_20260331",
+    "Prod223_4380_08182571_20251231",
+    "Prod223_4380_08360902_20260430",
+    "Prod223_4380_08406575_20260331",
+    "Prod223_4380_08446956_20260331",
+    "Prod223_4380_08751388_20260331",
+    "Prod223_4380_08798876_20260430",
+    "Prod223_4380_08798900_20260430",
+    "Prod223_4380_08884702_20260331",
+    "Prod223_4380_08911480_20260331",
+    "Prod223_4380_09021075_20260331",
+    "Prod223_4380_09069244_20260331",
+    "Prod223_4380_09347790_20260330",
+    "Prod223_4380_09362867_20260331",
+    "Prod223_4380_09480188_20260331",
+    "Prod223_4380_09480950_20260331",
+    "Prod223_4380_09483953_20260331",
+    "Prod223_4380_09513292_20260331",
+    "Prod223_4380_09532351_20260430",
+    "Prod223_4380_09737673_20260331",
+    "Prod223_4380_10728526_20260430",
+    "Prod223_4380_10806205_20260331",
+    "Prod223_4380_10938600_20260331",
+    "Prod223_4380_11007995_20260331",
+    "Prod223_4380_11246402_20251231",
+    "Prod223_4380_11258501_20260430",
+    "Prod223_4380_11511537_20260331",
+    "Prod223_4380_11816803_20260331",
+    "Prod223_4380_11879866_20260331",
+    "Prod223_4380_11911204_20260331",
+    "Prod223_4380_12262095_20260331",
+    "Prod223_4380_12505488_20260331",
+    "Prod223_4380_12526911_20260331",
+    "Prod223_4380_12909463_20260331",
+    "Prod223_4380_12909703_20260331",
+    "Prod223_4380_12916306_20260331",
+    "Prod223_4380_13124181_20260331",
+    "Prod223_4380_13305922_20260331",
+    "Prod223_4380_13441292_20260331",
+    "Prod223_4380_13693790_20251231",
+    "Prod223_4380_13805657_20250831",
+    "Prod223_4380_13870911_20260331",
+    "Prod223_4380_13890632_20260331",
+    "Prod223_4380_13976090_20260331",
+    "Prod223_4380_14014136_20260331",
+    "Prod223_4380_14036753_20260331",
+    "Prod223_4380_14096568_20260331",
+    "Prod223_4380_14134594_20260331",
+    "Prod223_4380_14134616_20260331",
+    "Prod223_4380_14134626_20260331",
+    "Prod223_4380_14134640_20260331",
+    "Prod223_4380_14490455_20260331",
+    "Prod223_4380_14673992_20260331",
+    "Prod223_4380_14675254_20260331_revised_20261224112403",
+    "Prod223_4380_14690202_20260228",
+    "Prod223_4380_14704717_20260331",
+    "Prod223_4380_14721186_20260331",
+    "Prod223_4380_14799439_20260331",
+    "Prod223_4380_15175811_20250930",
+    "Prod223_4380_15492634_20260331",
+    "Prod223_4380_15504442_20260331",
+    "Prod223_4380_15532017_20260331",
+    "Prod223_4380_15537824_20260331",
+    "Prod223_4380_15566980_20260331",
+    "Prod223_4380_15709874_20260331",
+    "Prod223_4380_15731720_20260331",
+    "Prod223_4380_15745318_20260331",
+    "Prod223_4380_15868283_20260331",
+    "Prod223_4380_15884515_20260331",
+    "Prod223_4380_15884534_20260331",
+    "Prod223_4380_15884550_20260331",
+    "Prod223_4380_15932772_20260331",
+    "Prod223_4380_16003052_20260331",
+    "Prod223_4380_16113671_20260331",
+    "Prod223_4380_16140087_20260331",
+    "Prod223_4380_16153100_20251231",
+    "Prod223_4380_OC347004_20260331",
+    "Prod223_4380_OC427497_20260331",
+    "Prod223_4380_OC446388_20260331",
+    "Prod223_4380_OC450856_20260331",
+    "Prod223_4380_SC155695_20250930",
+    "Prod223_4380_SC163598_20260331",
+    "Prod223_4380_SC173648_20251231",
+    "Prod223_4380_SC333645_20260331",
+    "Prod223_4380_SC357204_20260331",
+    "Prod223_4380_SC472574_20260331",
+    "Prod223_4380_SC821179_20260331",
+    "Prod223_4380_SO307591_20260331",
+    "Prod223_4380_SO308036_20260331"
+   ],
+   "what is owed": [
+    "Prod223_4380_02761162_20260630",
+    "Prod223_4380_03734401_20260331",
+    "Prod223_4380_03946282_20260331",
+    "Prod223_4380_04528581_20260405",
+    "Prod223_4380_04763033_20260331",
+    "Prod223_4380_05277013_20260331",
+    "Prod223_4380_05368708_20260331",
+    "Prod223_4380_05852663_20260331",
+    "Prod223_4380_06400404_20260331",
+    "Prod223_4380_07193923_20260331",
+    "Prod223_4380_07316260_20260331",
+    "Prod223_4380_07630953_20260331",
+    "Prod223_4380_07864332_20260331",
+    "Prod223_4380_08139175_20260331",
+    "Prod223_4380_08568269_20260331",
+    "Prod223_4380_08709758_20260331",
+    "Prod223_4380_08868872_20260331",
+    "Prod223_4380_08964349_20260331",
+    "Prod223_4380_09020011_20260531",
+    "Prod223_4380_09183837_20260331",
+    "Prod223_4380_09311443_20260331",
+    "Prod223_4380_09380353_20260331",
+    "Prod223_4380_09483953_20260331",
+    "Prod223_4380_09505711_20260331",
+    "Prod223_4380_09844939_20260831",
+    "Prod223_4380_09953260_20260331",
+    "Prod223_4380_10044280_20260331",
+    "Prod223_4380_10051540_20260331",
+    "Prod223_4380_10061786_20260331",
+    "Prod223_4380_10189478_20260531",
+    "Prod223_4380_10214622_20260331",
+    "Prod223_4380_10453282_20261031",
+    "Prod223_4380_10486470_20260331",
+    "Prod223_4380_10565574_20260331",
+    "Prod223_4380_10666354_20260331",
+    "Prod223_4380_10684202_20260331",
+    "Prod223_4380_10702250_20260331",
+    "Prod223_4380_10797498_20260630",
+    "Prod223_4380_10935726_20260331",
+    "Prod223_4380_11045844_20261130",
+    "Prod223_4380_11094049_20261031",
+    "Prod223_4380_11126860_20251231",
+    "Prod223_4380_11134350_20251231",
+    "Prod223_4380_11244273_20260330",
+    "Prod223_4380_11279924_20260331",
+    "Prod223_4380_11526387_20251231",
+    "Prod223_4380_11558880_20260405",
+    "Prod223_4380_11635306_20251231",
+    "Prod223_4380_11661646_20260331",
+    "Prod223_4380_11720529_20251231",
+    "Prod223_4380_11746476_20260331",
+    "Prod223_4380_11864412_20260331",
+    "Prod223_4380_11878254_20260331",
+    "Prod223_4380_12165623_20260331",
+    "Prod223_4380_12397962_20251231",
+    "Prod223_4380_12403820_20251231",
+    "Prod223_4380_12511854_20260331",
+    "Prod223_4380_12513764_20260331",
+    "Prod223_4380_12975727_20260331",
+    "Prod223_4380_13081980_20251231",
+    "Prod223_4380_13195258_20260331",
+    "Prod223_4380_13292314_20260331",
+    "Prod223_4380_13527934_20260731",
+    "Prod223_4380_13680505_20260331",
+    "Prod223_4380_13725420_20261130",
+    "Prod223_4380_13846557_20260331",
+    "Prod223_4380_13898731_20260331",
+    "Prod223_4380_13949172_20260331",
+    "Prod223_4380_13968576_20260331",
+    "Prod223_4380_13986485_20260331",
+    "Prod223_4380_14004710_20260331",
+    "Prod223_4380_14275661_20260831",
+    "Prod223_4380_14280433_20260405",
+    "Prod223_4380_14714781_20260331",
+    "Prod223_4380_14736685_20260331",
+    "Prod223_4380_14762810_20260331",
+    "Prod223_4380_14770269_20260331",
+    "Prod223_4380_14770348_20260331",
+    "Prod223_4380_14806311_20260430",
+    "Prod223_4380_14887284_20260331",
+    "Prod223_4380_15020842_20260331",
+    "Prod223_4380_15079609_20260831",
+    "Prod223_4380_15174155_20260930",
+    "Prod223_4380_15182904_20261031",
+    "Prod223_4380_15235025_20260331",
+    "Prod223_4380_15440187_20260331",
+    "Prod223_4380_15490557_20260331",
+    "Prod223_4380_15539431_20260331_revised_20261224031909",
+    "Prod223_4380_15540117_20260331",
+    "Prod223_4380_15543105_20260331",
+    "Prod223_4380_15545891_20260331",
+    "Prod223_4380_15548092_20260331",
+    "Prod223_4380_15550880_20260331",
+    "Prod223_4380_15564212_20260331",
+    "Prod223_4380_15588611_20260331",
+    "Prod223_4380_15657718_20260430",
+    "Prod223_4380_15659285_20260430",
+    "Prod223_4380_15881587_20260331",
+    "Prod223_4380_15923965_20260331",
+    "Prod223_4380_15945157_20260331",
+    "Prod223_4380_16101408_20260331",
+    "Prod223_4380_16511068_20261130",
+    "Prod223_4380_SC080182_20260331",
+    "Prod223_4380_SC321281_20260405",
+    "Prod223_4380_SC423178_20260405",
+    "Prod223_4380_SC501501_20260331",
+    "Prod223_4380_SC515835_20260405",
+    "Prod223_4380_SC539567_20260405",
+    "Prod223_4380_SC565449_20260405",
+    "Prod223_4380_SC569422_20260405",
+    "Prod223_4380_SC612057_20261031",
+    "Prod223_4380_SC612233_20250930_revised_20261224020621",
+    "Prod223_4380_SC622548_20260405",
+    "Prod223_4380_SC623705_20260331",
+    "Prod223_4380_SC649869_20260405",
+    "Prod223_4380_SC725481_20260331",
+    "Prod223_4380_SC740491_20260331",
+    "Prod223_4380_SC761204_20260331",
+    "Prod223_4380_SC802052_20260331",
+    "Prod223_4380_SC804244_20260331"
+   ],
+   "what came in": [
+    "Prod223_4380_02470082_20260331",
+    "Prod223_4380_02773105_20260331",
+    "Prod223_4380_04560445_20251231",
+    "Prod223_4380_05061933_20260331",
+    "Prod223_4380_06051519_20260331",
+    "Prod223_4380_10792729_20260331",
+    "Prod223_4380_11939777_20260331"
+   ],
+   "what is owed later": [
+    "Prod223_4380_02268711_20260331",
+    "Prod223_4380_03360919_20251231",
+    "Prod223_4380_03581440_20260331",
+    "Prod223_4380_04763033_20260331",
+    "Prod223_4380_05061933_20260331",
+    "Prod223_4380_07292611_20260331",
+    "Prod223_4380_07662673_20260331_revised_20261224110523",
+    "Prod223_4380_07965307_20260331",
+    "Prod223_4380_13305922_20260331",
+    "Prod223_4380_13693790_20251231",
+    "Prod223_4380_13792637_20251231",
+    "Prod223_4380_14675254_20260331_revised_20261224112403",
+    "Prod223_4380_14721186_20260331",
+    "Prod223_4380_14799439_20260331",
+    "Prod223_4380_15532017_20260331",
+    "Prod223_4380_16140087_20260331"
+   ],
+   "what is owed within a year": [
+    "Prod223_4380_00455725_20251231",
+    "Prod223_4380_02268711_20260331",
+    "Prod223_4380_02284815_20260331",
+    "Prod223_4380_02470082_20260331",
+    "Prod223_4380_02659766_20260331",
+    "Prod223_4380_04543022_20251231",
+    "Prod223_4380_04560445_20251231",
+    "Prod223_4380_04703160_20260331",
+    "Prod223_4380_04763033_20260331",
+    "Prod223_4380_05162813_20260331",
+    "Prod223_4380_05660654_20260331",
+    "Prod223_4380_05745852_20260331",
+    "Prod223_4380_06790194_20260331",
+    "Prod223_4380_07292611_20260331",
+    "Prod223_4380_07662673_20260331_revised_20261224110523",
+    "Prod223_4380_07965307_20260331",
+    "Prod223_4380_08360902_20260430",
+    "Prod223_4380_08579149_20251231",
+    "Prod223_4380_08884702_20260331",
+    "Prod223_4380_08916767_20260331",
+    "Prod223_4380_09318855_20260331",
+    "Prod223_4380_09923868_20251231",
+    "Prod223_4380_10740707_20251231",
+    "Prod223_4380_11260814_20260331",
+    "Prod223_4380_11561003_20251231",
+    "Prod223_4380_11874034_20260331",
+    "Prod223_4380_11879866_20260331",
+    "Prod223_4380_12365701_20251231",
+    "Prod223_4380_12365880_20251231",
+    "Prod223_4380_13305922_20260331",
+    "Prod223_4380_13324954_20251231",
+    "Prod223_4380_13328723_20251231",
+    "Prod223_4380_13693790_20251231",
+    "Prod223_4380_13805657_20250831",
+    "Prod223_4380_14704717_20260331",
+    "Prod223_4380_14721186_20260331",
+    "Prod223_4380_14799439_20260331",
+    "Prod223_4380_15532017_20260331",
+    "Prod223_4380_15709874_20260331",
+    "Prod223_4380_16113671_20260331",
+    "Prod223_4380_16140087_20260331",
+    "Prod223_4380_NI041462_20251231",
+    "Prod223_4380_OC403722_20260405",
+    "Prod223_4380_SC472574_20260331"
+   ],
+   "what operations made": [
+    "Prod223_4380_02470082_20260331",
+    "Prod223_4380_02773105_20260331",
+    "Prod223_4380_04560445_20251231",
+    "Prod223_4380_14830042_20250930"
+   ],
+   "cash from operations": [
+    "Prod223_4380_SC686511_20251231"
+   ],
+   "what it cost": [
+    "Prod223_4380_03650374_20260331",
+    "Prod223_4380_07759461_20260331",
+    "Prod223_4380_09478952_20260331",
+    "Prod223_4380_10792729_20260331",
+    "Prod223_4380_SC228815_20260331"
+   ]
+  },
+  "first": {
+   "two": 18608,
+   "any": 238,
+   "read": 233,
+   "apart": 0,
+   "kinds": {
+    "what came in": {
+     "right": 79,
+     "tag": 78,
+     "other": 3,
+     "unjudged": 30,
+     "there": 271,
+     "found": 75
+    },
+    "what it cost": {
+     "right": 0,
+     "tag": 0,
+     "other": 0,
+     "unjudged": 0,
+     "there": 19,
+     "found": 0
+    },
+    "what operations made": {
+     "right": 34,
+     "tag": 33,
+     "other": 3,
+     "unjudged": 3,
+     "there": 222,
+     "found": 32
+    },
+    "what was left": {
+     "right": 33,
+     "tag": 29,
+     "other": 2,
+     "unjudged": 10,
+     "there": 609,
+     "found": 35
+    },
+    "what was left, all told": {
+     "right": 6,
+     "tag": 1,
+     "other": 3,
+     "unjudged": 8,
+     "there": 259,
+     "found": 14
+    },
+    "cash from operations": {
+     "right": 23,
+     "tag": 23,
+     "other": 5,
+     "unjudged": 15,
+     "there": 146,
+     "found": 22
+    },
+    "change in cash": {
+     "right": 7,
+     "tag": 7,
+     "other": 0,
+     "unjudged": 7,
+     "there": 0,
+     "found": 0
+    },
+    "cash at the end": {
+     "right": 25,
+     "tag": 22,
+     "other": 0,
+     "unjudged": 11,
+     "there": 0,
+     "found": 0
+    },
+    "what is owed": {
+     "right": 0,
+     "tag": 0,
+     "other": 0,
+     "unjudged": 0,
+     "there": 132,
+     "found": 0
+    },
+    "what is owed within a year": {
+     "right": 0,
+     "tag": 0,
+     "other": 0,
+     "unjudged": 0,
+     "there": 14592,
+     "found": 0
+    },
+    "what is owed later": {
+     "right": 0,
+     "tag": 0,
+     "other": 0,
+     "unjudged": 0,
+     "there": 5217,
+     "found": 0
+    },
+    "what is owned outright": {
+     "right": 101,
+     "tag": 65,
+     "other": 2,
+     "unjudged": 7,
+     "there": 17955,
+     "found": 99
+    },
+    "borrowings": {
+     "right": 0,
+     "tag": 0,
+     "other": 0,
+     "unjudged": 0,
+     "there": 0,
+     "found": 0
+    }
+   },
+   "wrong": 18,
+   "missed": 0
+  }
+ },
+ "us": {
+  "register": "us",
+  "day": "2026-02-26",
+  "address": "https://www.sec.gov/Archives/edgar/daily-index/2026/QTR1/form.20260226.idx",
+  "bytes": 1762536,
+  "sha256": "3cce8979e6b1fdbc882bf9e93f9037c7255f9b619b27c3b625e8811c6c6c66e6",
+  "listed": 344,
+  "pages": 344,
+  "none": [],
+  "filings": 344,
+  "two": 343,
+  "any": 341,
+  "read": 341,
+  "apart": 1,
+  "kinds": {
+   "what came in": {
+    "right": 288,
+    "tag": 283,
+    "other": 10,
+    "unjudged": 3,
+    "there": 110,
+    "found": 102
+   },
+   "what it cost": {
+    "right": 259,
+    "tag": 257,
+    "other": 9,
+    "unjudged": 1,
+    "there": 134,
+    "found": 130
+   },
+   "what operations made": {
+    "right": 262,
+    "tag": 258,
+    "other": 6,
+    "unjudged": 0,
+    "there": 273,
+    "found": 262
+   },
+   "what was left": {
+    "right": 335,
+    "tag": 326,
+    "other": 3,
+    "unjudged": 0,
+    "there": 340,
+    "found": 335
+   },
+   "what was left, all told": {
+    "right": 274,
+    "tag": 271,
+    "other": 3,
+    "unjudged": 0,
+    "there": 285,
+    "found": 275
+   },
+   "cash from operations": {
+    "right": 333,
+    "tag": 319,
+    "other": 7,
+    "unjudged": 0,
+    "there": 333,
+    "found": 327
+   },
+   "change in cash": {
+    "right": 325,
+    "tag": 311,
+    "other": 9,
+    "unjudged": 1,
+    "there": 297,
+    "found": 285
+   },
+   "cash at the end": {
+    "right": 332,
+    "tag": 323,
+    "other": 2,
+    "unjudged": 1,
+    "there": 280,
+    "found": 274
+   },
+   "what is owed": {
+    "right": 302,
+    "tag": 301,
+    "other": 3,
+    "unjudged": 0,
+    "there": 311,
+    "found": 302
+   },
+   "what is owed within a year": {
+    "right": 270,
+    "tag": 270,
+    "other": 3,
+    "unjudged": 0,
+    "there": 272,
+    "found": 270
+   },
+   "what is owed later": {
+    "right": 35,
+    "tag": 35,
+    "other": 2,
+    "unjudged": 0,
+    "there": 36,
+    "found": 35
+   },
+   "what is owned outright": {
+    "right": 322,
+    "tag": 320,
+    "other": 8,
+    "unjudged": 0,
+    "there": 341,
+    "found": 322
+   },
+   "borrowings": {
+    "right": 153,
+    "tag": 148,
+    "other": 17,
+    "unjudged": 0,
+    "there": 113,
+    "found": 83
+   }
+  },
+  "wrong": [
+   {
+    "filing": "0000016875-26-000008",
+    "what": "borrowings",
+    "label": "Long-term debt",
+    "tags": []
+   },
+   {
+    "filing": "0000016875-26-000008",
+    "what": "what is owed within a year",
+    "label": "Current liabilities",
+    "tags": []
+   },
+   {
+    "filing": "0000025445-26-000009",
+    "what": "cash from operations",
+    "label": "Cash used for operating working capital",
+    "tags": [
+     "IncreaseDecreaseInOperatingCapital 2025-12-31",
+     "IncreaseDecreaseInOperatingCapital 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0000074260-26-000008",
+    "what": "change in cash",
+    "label": "Decrease in cash balances classified as held-for-sale",
+    "tags": [
+     "NetCashProvidedByUsedInDiscontinuedOperations 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0000074260-26-000008",
+    "what": "what came in",
+    "label": "Total operating revenues",
+    "tags": [
+     "TotalOperatingRevenues 2025-12-31",
+     "TotalOperatingRevenues 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0000078128-26-000050",
+    "what": "borrowings",
+    "label": "Long-term debt, excluding current portion",
+    "tags": [
+     "DebtInstrumentCarryingAmountNoncurrent 2025-12-31",
+     "DebtInstrumentCarryingAmountNoncurrent 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0000078128-26-000050",
+    "what": "cash at the end",
+    "label": "Cash and cash equivalents at end of year",
+    "tags": [
+     "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents [ParentCompanyMember] 2025-12-31"
+    ]
+   },
+   {
+    "filing": "0000078128-26-000050",
+    "what": "cash from operations",
+    "label": "Net cash flows used in operating activities",
+    "tags": [
+     "NetCashProvidedByUsedInOperatingActivities [ParentCompanyMember] 2025-12-31",
+     "NetCashProvidedByUsedInOperatingActivities [ParentCompanyMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0000078128-26-000050",
+    "what": "change in cash",
+    "label": "Net change in cash and cash equivalents",
+    "tags": [
+     "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect [ParentCompanyMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0000078890-26-000010",
+    "what": "change in cash",
+    "label": "Increase in restricted cash held for customers",
+    "tags": [
+     "IncreaseDecreaseInContractWithCustomerAsset 2025-12-31",
+     "IncreaseDecreaseInContractWithCustomerAsset 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0000314489-26-000013",
+    "what": "borrowings",
+    "label": "Long-term borrowings",
+    "tags": [
+     "OtherLongTermDebt 2025-12-31"
+    ]
+   },
+   {
+    "filing": "0000314489-26-000013",
+    "what": "what operations made",
+    "label": "Total operating income",
+    "tags": [
+     "Revenues [ParentCompanyMember] 2025-12-31",
+     "Revenues [ParentCompanyMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0000883948-26-000021",
+    "what": "what came in",
+    "label": "Total income",
+    "tags": [
+     "Revenues [ParentCompanyMember] 2025-12-31",
+     "Revenues [ParentCompanyMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0000883948-26-000021",
+    "what": "what it cost",
+    "label": "Total expenses",
+    "tags": [
+     "CostsAndExpenses [ParentCompanyMember] 2025-12-31",
+     "CostsAndExpenses [ParentCompanyMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0000887343-26-000088",
+    "what": "borrowings",
+    "label": "Borrowings",
+    "tags": [
+     "OtherBorrowings 2025-12-31",
+     "OtherBorrowings 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001005817-26-000027",
+    "what": "what operations made",
+    "label": "Total Operating Income",
+    "tags": [
+     "OperatingIncomeLoss [ParentCompanyMember] 2025-12-31",
+     "OperatingIncomeLoss [ParentCompanyMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001032208-26-000010",
+    "what": "cash from operations",
+    "label": "Net cash provided by operating activities",
+    "tags": [
+     "NetCashProvidedByUsedInOperatingActivities [SanDiegoGasAndElectricCompanyMember] 2025-12-31",
+     "NetCashProvidedByUsedInOperatingActivities [SanDiegoGasAndElectricCompanyMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001032208-26-000010",
+    "what": "change in cash",
+    "label": "Increase in cash and cash equivalents",
+    "tags": [
+     "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect [SanDiegoGasAndElectricCompanyMember] 2025-12-31",
+     "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect [SanDiegoGasAndElectricCompanyMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001057352-26-000020",
+    "what": "what is owned outright",
+    "label": "Equity attributable to NCI",
+    "tags": [
+     "MinorityInterest 2025-12-31"
+    ]
+   },
+   {
+    "filing": "0001096343-26-000020",
+    "what": "what is owed",
+    "label": "Total Liabilities",
+    "tags": []
+   },
+   {
+    "filing": "0001096343-26-000020",
+    "what": "what is owned outright",
+    "label": "Shareholders' equity",
+    "tags": []
+   },
+   {
+    "filing": "0001104659-26-019821",
+    "what": "cash from operations",
+    "label": "Net cash used in operating activities",
+    "tags": [
+     "NetCashProvidedByUsedInOperatingActivities [ParentCompanyMember] 2025-12-31",
+     "NetCashProvidedByUsedInOperatingActivities [ParentCompanyMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001104659-26-020477",
+    "what": "borrowings",
+    "label": "Long-term debt",
+    "tags": [
+     "LongTermLineOfCredit 2025-12-31",
+     "LongTermLineOfCredit 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001104659-26-020479",
+    "what": "borrowings",
+    "label": "Long-term debt, net",
+    "tags": [
+     "SeniorNotes 2025-12-31",
+     "SeniorNotes 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001166928-26-000010",
+    "what": "borrowings",
+    "label": "Long-term debt",
+    "tags": [
+     "OtherLongTermDebt 2025-12-31",
+     "OtherLongTermDebt 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001166928-26-000010",
+    "what": "change in cash",
+    "label": "Increase in cash value of bank-owned life insurance",
+    "tags": [
+     "BankOwnedLifeInsuranceIncome 2025-12-31",
+     "BankOwnedLifeInsuranceIncome 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001166928-26-000010",
+    "what": "what operations made",
+    "label": "Total operating income",
+    "tags": [
+     "OperatingIncomeLoss [ParentCompanyMember] 2025-12-31",
+     "OperatingIncomeLoss [ParentCompanyMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001193125-26-073498",
+    "what": "what it cost",
+    "label": "Total operating expenses",
+    "tags": [
+     "OperatingExpensesBeforeGainLossOnSaleOfAssets 2025-12-31",
+     "OperatingExpensesBeforeGainLossOnSaleOfAssets 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001193125-26-075954",
+    "what": "borrowings",
+    "label": "Long-term borrowings",
+    "tags": [
+     "LineOfCredit 2025-12-31"
+    ]
+   },
+   {
+    "filing": "0001193125-26-075954",
+    "what": "what operations made",
+    "label": "Total operating income",
+    "tags": [
+     "Revenues [ParentCompanyMember] 2025-12-31",
+     "Revenues [ParentCompanyMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001193125-26-076496",
+    "what": "what came in",
+    "label": "Total income",
+    "tags": [
+     "Revenues [ParentCompanyMember] 2025-12-31",
+     "Revenues [ParentCompanyMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001193125-26-076496",
+    "what": "what it cost",
+    "label": "Total expense",
+    "tags": [
+     "CostsAndExpenses [ParentCompanyMember] 2025-12-31",
+     "CostsAndExpenses [ParentCompanyMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001193125-26-076499",
+    "what": "what is owed later",
+    "label": "Total non-current liabilities",
+    "tags": [
+     "LiabilitiesNoncurrent [MerxAviationFinanceLLCMember] 2025-12-31",
+     "LiabilitiesNoncurrent [MerxAviationFinanceLLCMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001193125-26-076499",
+    "what": "what is owed within a year",
+    "label": "Total current liabilities",
+    "tags": [
+     "LiabilitiesCurrent [MerxAviationFinanceLLCMember] 2025-12-31",
+     "LiabilitiesCurrent [MerxAviationFinanceLLCMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001193125-26-076499",
+    "what": "what is owned outright",
+    "label": "Shareholders' equity",
+    "tags": [
+     "StockholdersEquity [MerxAviationFinanceLLCMember] 2025-12-31",
+     "StockholdersEquity [MerxAviationFinanceLLCMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001193125-26-076596",
+    "what": "what was left",
+    "label": "Net loss before investment losses",
+    "tags": [
+     "IncomeLossFromContinuingOperationsNetOfTaxBeforeEquityMethodInvestmentsAndNoncontrollingInterestTotal 2025-12-31",
+     "IncomeLossFromContinuingOperationsNetOfTaxBeforeEquityMethodInvestmentsAndNoncontrollingInterestTotal 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001193125-26-076747",
+    "what": "what came in",
+    "label": "Revenues",
+    "tags": [
+     "InvestmentBankingRevenue 2025-12-31",
+     "InvestmentBankingRevenue 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001193125-26-076782",
+    "what": "what was left, all told",
+    "label": "Comprehensive loss",
+    "tags": [
+     "ComprehensiveIncomeNetOfTaxIncludingNonControllingInterests 2025-12-31",
+     "ComprehensiveIncomeNetOfTaxIncludingNonControllingInterests 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001193125-26-076793",
+    "what": "what was left, all told",
+    "label": "Comprehensive loss",
+    "tags": [
+     "OtherComprehensiveIncomeLossTax 2025-12-31",
+     "OtherComprehensiveIncomeLossTax 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001193125-26-076801",
+    "what": "borrowings",
+    "label": "Long-term debt, less current portion",
+    "tags": [
+     "LongTermDebtNoncurrent [NonrelatedPartyMember] 2025-12-31",
+     "LongTermDebtNoncurrent [NonrelatedPartyMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001193125-26-076810",
+    "what": "what is owned outright",
+    "label": "Total stockholders' equity",
+    "tags": [
+     "StockholdersEquityBeforeTreasuryStock 2025-12-31",
+     "StockholdersEquityBeforeTreasuryStock 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001193125-26-077219",
+    "what": "what is owned outright",
+    "label": "Members' equity",
+    "tags": [
+     "MembersCapital 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001193125-26-077219",
+    "what": "what it cost",
+    "label": "Total other expenses",
+    "tags": [
+     "Non-OperatingIncomeExpenseIncludingInterestExpenses 2025-12-31",
+     "Non-OperatingIncomeExpenseIncludingInterestExpenses 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001193125-26-077441",
+    "what": "cash at the end",
+    "label": "Cash, end of period",
+    "tags": [
+     "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents [ProsharesShortVixShortTermFuturesEtfMember] 2025-12-31",
+     "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents [ProsharesShortVixShortTermFuturesEtfMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001193125-26-077441",
+    "what": "cash from operations",
+    "label": "Net cash provided by operating activities",
+    "tags": [
+     "NetCashProvidedByUsedInOperatingActivities [ProsharesShortVixShortTermFuturesEtfMember] 2025-12-31",
+     "NetCashProvidedByUsedInOperatingActivities [ProsharesShortVixShortTermFuturesEtfMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001193125-26-077441",
+    "what": "change in cash",
+    "label": "Net increase in cash",
+    "tags": [
+     "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect [ProsharesShortVixShortTermFuturesEtfMember] 2025-12-31",
+     "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect [ProsharesShortVixShortTermFuturesEtfMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001193125-26-077441",
+    "what": "what is owed",
+    "label": "Total liabilities",
+    "tags": [
+     "Liabilities [ProsharesShortVixShortTermFuturesEtfMember] 2025-12-31",
+     "Liabilities [ProsharesShortVixShortTermFuturesEtfMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001193125-26-077441",
+    "what": "what is owned outright",
+    "label": "Shareholders' equity",
+    "tags": [
+     "StockholdersEquity [ProsharesShortVixShortTermFuturesEtfMember] 2025-12-31",
+     "StockholdersEquity [ProsharesShortVixShortTermFuturesEtfMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001193125-26-077441",
+    "what": "what it cost",
+    "label": "Total expenses",
+    "tags": [
+     "OperatingExpenses [ProsharesShortVixShortTermFuturesEtfMember] 2025-12-31",
+     "OperatingExpenses [ProsharesShortVixShortTermFuturesEtfMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001193125-26-077441",
+    "what": "what was left",
+    "label": "Net income",
+    "tags": [
+     "NetIncomeLoss [ProsharesShortVixShortTermFuturesEtfMember] 2025-12-31",
+     "NetIncomeLoss [ProsharesShortVixShortTermFuturesEtfMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001193125-26-077458",
+    "what": "what came in",
+    "label": "Total investment income",
+    "tags": [
+     "InvestmentIncomeNet 2025-12-31",
+     "InvestmentIncomeNet 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001437749-26-005875",
+    "what": "borrowings",
+    "label": "Long-term debt",
+    "tags": [
+     "NotesPayableToBankNoncurrent 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001525221-26-000013",
+    "what": "what it cost",
+    "label": "Total operating expenses",
+    "tags": [
+     "OtherCostAndExpenseOperating 2025-12-31",
+     "OtherCostAndExpenseOperating 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001561680-26-000008",
+    "what": "what came in",
+    "label": "Total revenues",
+    "tags": [
+     "RevenueFromContractWithCustomerExcludingAssessedTax [HomebuildingSegmentMember] 2025-12-31",
+     "RevenueFromContractWithCustomerExcludingAssessedTax [HomebuildingSegmentMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001567094-26-000006",
+    "what": "what it cost",
+    "label": "Total Costs and Expenses",
+    "tags": [
+     "CostsAndExpensesOperatingAndNonoperating 2025-12-31",
+     "CostsAndExpensesOperatingAndNonoperating 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001579684-26-000010",
+    "what": "borrowings",
+    "label": "Long-term debt",
+    "tags": [
+     "MediumtermNotesNoncurrent 2025-12-31",
+     "MediumtermNotesNoncurrent 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001590750-26-000007",
+    "what": "borrowings",
+    "label": "Long-term debt, net",
+    "tags": [
+     "SecuredLongTermDebt 2025-12-31",
+     "SecuredLongTermDebt 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001622536-26-000017",
+    "what": "what operations made",
+    "label": "Operating Income",
+    "tags": [
+     "OperatingIncomeLoss 2024-12-31",
+     "OperatingIncomeLoss 2023-12-31"
+    ]
+   },
+   {
+    "filing": "0001624322-26-000018",
+    "what": "change in cash",
+    "label": "Increase in Cash Value of Life Insurance",
+    "tags": [
+     "LifeInsuranceCorporateOrBankOwnedChangeInValue 2025-12-31",
+     "LifeInsuranceCorporateOrBankOwnedChangeInValue 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001628280-26-011961",
+    "what": "borrowings",
+    "label": "Long-term debt",
+    "tags": [
+     "LongTermLineOfCredit 2025-12-31",
+     "LongTermLineOfCredit 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001628280-26-012237",
+    "what": "what operations made",
+    "label": "Operating loss",
+    "tags": [
+     "OperatingIncomeLoss [ParentCompanyMember] 2025-12-31",
+     "OperatingIncomeLoss [ParentCompanyMember] 2024-12-31",
+     "OperatingIncomeLoss [ParentCompanyMember] 2025-12-31",
+     "OperatingIncomeLoss [ParentCompanyMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001628280-26-012252",
+    "what": "borrowings",
+    "label": "Total debt",
+    "tags": [
+     "LongTermDebt [TangerIncMember] 2025-12-31",
+     "LongTermDebt [TangerIncMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001628280-26-012252",
+    "what": "cash from operations",
+    "label": "Net cash provided by operating activities",
+    "tags": [
+     "NetCashProvidedByUsedInOperatingActivities [TangerIncMember] 2025-12-31",
+     "NetCashProvidedByUsedInOperatingActivities [TangerIncMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001628280-26-012252",
+    "what": "change in cash",
+    "label": "Net increase in cash, cash equivalents and restricted cash",
+    "tags": [
+     "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect [TangerIncMember] 2025-12-31",
+     "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect [TangerIncMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001628280-26-012252",
+    "what": "what came in",
+    "label": "Total revenues",
+    "tags": [
+     "Revenues [TangerIncMember] 2025-12-31",
+     "Revenues [TangerIncMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001628280-26-012252",
+    "what": "what is owed",
+    "label": "Total liabilities",
+    "tags": [
+     "Liabilities [TangerIncMember] 2025-12-31",
+     "Liabilities [TangerIncMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001628280-26-012252",
+    "what": "what is owned outright",
+    "label": "Equity attributable to Tanger Inc",
+    "tags": [
+     "StockholdersEquity [TangerIncMember] 2025-12-31",
+     "StockholdersEquity [TangerIncMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001628280-26-012252",
+    "what": "what it cost",
+    "label": "Total expenses",
+    "tags": [
+     "OperatingExpenses [TangerIncMember] 2025-12-31",
+     "OperatingExpenses [TangerIncMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001628280-26-012252",
+    "what": "what was left",
+    "label": "Net income",
+    "tags": [
+     "ProfitLoss [TangerIncMember] 2025-12-31",
+     "ProfitLoss [TangerIncMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001628280-26-012252",
+    "what": "what was left, all told",
+    "label": "Comprehensive income",
+    "tags": [
+     "ComprehensiveIncomeNetOfTaxIncludingPortionAttributableToNoncontrollingInterest [TangerIncMember] 2025-12-31",
+     "ComprehensiveIncomeNetOfTaxIncludingPortionAttributableToNoncontrollingInterest [TangerIncMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001628280-26-012254",
+    "what": "borrowings",
+    "label": "Long-term debt",
+    "tags": [
+     "OtherLongTermDebtNoncurrent 2025-12-31",
+     "OtherLongTermDebtNoncurrent 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001628280-26-012270",
+    "what": "what came in",
+    "label": "Total revenue",
+    "tags": [
+     "RevenueFromContractWithCustomerExcludingAssessedTax [OperatingSegmentsMember] [ReportableSegmentMember] 2025-12-31",
+     "RevenueFromContractWithCustomerExcludingAssessedTax [OperatingSegmentsMember] [ReportableSegmentMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001737924-26-000014",
+    "what": "what came in",
+    "label": "Total investment income",
+    "tags": [
+     "GrossInvestmentIncomeOperating [InvestmentUnaffiliatedIssuerMember] 2025-12-31",
+     "GrossInvestmentIncomeOperating [InvestmentUnaffiliatedIssuerMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001766400-26-000014",
+    "what": "what is owned outright",
+    "label": "Total The Pennant Group, Inc. stockholders' equity",
+    "tags": [
+     "NetParentInvestment 2025-12-31",
+     "NetParentInvestment 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001781755-26-000018",
+    "what": "borrowings",
+    "label": "Long-term debt, less current portion",
+    "tags": [
+     "SecuredLongTermDebt 2025-12-31",
+     "SecuredLongTermDebt 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001822966-26-000018",
+    "what": "what is owed later",
+    "label": "Noncurrent liabilities",
+    "tags": [
+     "OtherLiabilitiesNoncurrent 2025-12-31",
+     "OtherLiabilitiesNoncurrent 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001834488-26-000007",
+    "what": "change in cash",
+    "label": "Net increase in cash and cash equivalents",
+    "tags": [
+     "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffectDisposalGroupIncludingDiscontinuedOperations 2025-12-31",
+     "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffectDisposalGroupIncludingDiscontinuedOperations 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001841666-26-000015",
+    "what": "what came in",
+    "label": "Total revenues",
+    "tags": [
+     "Revenues [OilAndGasMember] 2025-12-31",
+     "Revenues [OilAndGasMember] 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001934850-26-000026",
+    "what": "what it cost",
+    "label": "Total benefits and expenses",
+    "tags": [
+     "BenefitsLossesAndExpensesNet 2025-12-31",
+     "BenefitsLossesAndExpensesNet 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001944013-26-000095",
+    "what": "cash from operations",
+    "label": "Cash provided by operating working capital",
+    "tags": [
+     "IncreaseDecreaseInOperatingCapital 2025-12-31",
+     "IncreaseDecreaseInOperatingCapital 2024-12-31"
+    ]
+   },
+   {
+    "filing": "0001981599-26-000020",
+    "what": "borrowings",
+    "label": "Long-term debt, net of current portion",
+    "tags": [
+     "OtherLongTermDebtNoncurrent 2025-12-28",
+     "OtherLongTermDebtNoncurrent 2024-12-29"
+    ]
+   },
+   {
+    "filing": "0001999001-26-000048",
+    "what": "what is owed within a year",
+    "label": "Total Current Liabilities",
+    "tags": [
+     "LiabilitiesAndStockholdersEquity 2025-12-31",
+     "LiabilitiesAndStockholdersEquity 2024-12-31"
+    ]
+   }
+  ],
+  "missed": {
+   "cash from operations": [
+    "0000025445-26-000009",
+    "0000074260-26-000008",
+    "0000078128-26-000050",
+    "0001032208-26-000010",
+    "0001104659-26-019821",
+    "0001193125-26-077441"
+   ],
+   "what came in": [
+    "0000074260-26-000008",
+    "0000893538-26-000032",
+    "0001104659-26-020113",
+    "0001193125-26-073379",
+    "0001193125-26-076905",
+    "0001437749-26-005910",
+    "0001552000-26-000009",
+    "0001714899-26-000021"
+   ],
+   "what was left": [
+    "0000074260-26-000008",
+    "0001140361-26-006977",
+    "0001193125-26-076596",
+    "0001193125-26-077441",
+    "0001875444-26-000010"
+   ],
+   "change in cash": [
+    "0000074260-26-000008",
+    "0000078128-26-000050",
+    "0000078890-26-000010",
+    "0001032208-26-000010",
+    "0001140361-26-006977",
+    "0001166928-26-000010",
+    "0001193125-26-076548",
+    "0001193125-26-076604",
+    "0001193125-26-077441",
+    "0001551182-26-000007",
+    "0001624322-26-000018",
+    "0001628280-26-012019"
+   ],
+   "what is owed": [
+    "0000016875-26-000008",
+    "0001096343-26-000020",
+    "0001193125-26-073362",
+    "0001193125-26-076499",
+    "0001193125-26-076572",
+    "0001193125-26-076632",
+    "0001193125-26-077441",
+    "0001193125-26-077458",
+    "0001737924-26-000014"
+   ],
+   "what is owned outright": [
+    "0000016875-26-000008",
+    "0001057352-26-000020",
+    "0001096343-26-000020",
+    "0001185185-26-000677",
+    "0001193125-26-073362",
+    "0001193125-26-075069",
+    "0001193125-26-076499",
+    "0001193125-26-076572",
+    "0001193125-26-076632",
+    "0001193125-26-076810",
+    "0001193125-26-076813",
+    "0001193125-26-077219",
+    "0001193125-26-077441",
+    "0001193125-26-077458",
+    "0001193311-26-000007",
+    "0001499200-26-000002",
+    "0001693317-26-000003",
+    "0001737924-26-000014",
+    "0001766400-26-000014"
+   ],
+   "borrowings": [
+    "0000077543-26-000028",
+    "0000097745-26-000018",
+    "0000763744-26-000011",
+    "0001096343-26-000020",
+    "0001104659-26-020653",
+    "0001104659-26-020657",
+    "0001193125-26-073516",
+    "0001193125-26-076499",
+    "0001193125-26-076528",
+    "0001193125-26-076596",
+    "0001193125-26-076632",
+    "0001193125-26-077458",
+    "0001193311-26-000007",
+    "0001258602-26-000014",
+    "0001331875-26-000026",
+    "0001437749-26-005875",
+    "0001504008-26-000011",
+    "0001520006-26-000002",
+    "0001556739-26-000013",
+    "0001569187-26-000019",
+    "0001579684-26-000010",
+    "0001628280-26-011961",
+    "0001628280-26-012270",
+    "0001628280-26-012289",
+    "0001628280-26-012294",
+    "0001692787-26-000048",
+    "0001714174-26-000007",
+    "0001737924-26-000014",
+    "0001754195-26-000019",
+    "0001934850-26-000026"
+   ],
+   "what it cost": [
+    "0001104659-26-020655",
+    "0001193125-26-076905",
+    "0001493152-26-008155",
+    "0001525221-26-000013"
+   ],
+   "what operations made": [
+    "0000077543-26-000028",
+    "0000318300-26-000099",
+    "0001104659-26-020113",
+    "0001104659-26-020655",
+    "0001193125-26-076604",
+    "0001561680-26-000008",
+    "0001622536-26-000017",
+    "0001628280-26-012237",
+    "0001628280-26-012313",
+    "0001653477-26-000014",
+    "0001841666-26-000015"
+   ],
+   "what was left, all told": [
+    "0001032208-26-000010",
+    "0001104659-26-020249",
+    "0001193125-26-073362",
+    "0001193125-26-076782",
+    "0001193311-26-000007",
+    "0001384101-26-000010",
+    "0001628280-26-012240",
+    "0001628280-26-012352",
+    "0001875444-26-000010",
+    "0001907982-26-000026"
+   ],
+   "cash at the end": [
+    "0000078128-26-000050",
+    "0001104659-26-020249",
+    "0001193125-26-076604",
+    "0001193125-26-077441",
+    "0001576427-26-000014",
+    "0001739940-26-000006"
+   ],
+   "what is owed within a year": [
+    "0000016875-26-000008",
+    "0001999001-26-000048"
+   ],
+   "what is owed later": [
+    "0001193125-26-076547"
+   ]
+  },
+  "first": {
+   "two": 344,
+   "any": 211,
+   "read": 211,
+   "apart": 0,
+   "kinds": {
+    "what came in": {
+     "right": 161,
+     "tag": 75,
+     "other": 30,
+     "unjudged": 2,
+     "there": 111,
+     "found": 62
+    },
+    "what it cost": {
+     "right": 118,
+     "tag": 64,
+     "other": 21,
+     "unjudged": 1,
+     "there": 134,
+     "found": 70
+    },
+    "what operations made": {
+     "right": 72,
+     "tag": 26,
+     "other": 8,
+     "unjudged": 1,
+     "there": 272,
+     "found": 75
+    },
+    "what was left": {
+     "right": 94,
+     "tag": 33,
+     "other": 48,
+     "unjudged": 3,
+     "there": 339,
+     "found": 94
+    },
+    "what was left, all told": {
+     "right": 65,
+     "tag": 64,
+     "other": 14,
+     "unjudged": 0,
+     "there": 286,
+     "found": 66
+    },
+    "cash from operations": {
+     "right": 147,
+     "tag": 70,
+     "other": 20,
+     "unjudged": 1,
+     "there": 334,
+     "found": 145
+    },
+    "change in cash": {
+     "right": 69,
+     "tag": 20,
+     "other": 31,
+     "unjudged": 1,
+     "there": 299,
+     "found": 64
+    },
+    "cash at the end": {
+     "right": 162,
+     "tag": 133,
+     "other": 6,
+     "unjudged": 0,
+     "there": 282,
+     "found": 144
+    },
+    "what is owed": {
+     "right": 152,
+     "tag": 149,
+     "other": 10,
+     "unjudged": 0,
+     "there": 311,
+     "found": 152
+    },
+    "what is owed within a year": {
+     "right": 0,
+     "tag": 0,
+     "other": 0,
+     "unjudged": 0,
+     "there": 273,
+     "found": 1
+    },
+    "what is owed later": {
+     "right": 0,
+     "tag": 0,
+     "other": 0,
+     "unjudged": 0,
+     "there": 37,
+     "found": 0
+    },
+    "what is owned outright": {
+     "right": 155,
+     "tag": 141,
+     "other": 9,
+     "unjudged": 0,
+     "there": 342,
+     "found": 155
+    },
+    "borrowings": {
+     "right": 54,
+     "tag": 41,
+     "other": 15,
+     "unjudged": 3,
+     "there": 113,
+     "found": 30
+    }
+   },
+   "wrong": 212,
+   "missed": 0
+  }
+ },
+ "rulings": [
+  {
+   "id": 19,
+   "says": "what is read off British accounts is what the filer’s own tag says it is",
+   "predicted": "MET",
+   "verdict": "MET",
+   "count": 42470,
+   "of": 42544,
+   "need": 42119,
+   "detail": {
+    "unjudged": 2569,
+    "first": {
+     "count": 308,
+     "of": 326
+    }
+   }
+  },
+  {
+   "id": 20,
+   "says": "the lines British filers tagged for both years are found",
+   "predicted": "MET",
+   "verdict": "MET",
+   "count": 38749,
+   "of": 39268,
+   "need": 37305,
+   "detail": {
+    "first": {
+     "count": 277,
+     "of": 39422
+    }
+   }
+  },
+  {
+   "id": 21,
+   "says": "what is read off American annual reports is what the filer’s own tag says it is",
+   "predicted": "MET",
+   "verdict": "MET",
+   "count": 3490,
+   "of": 3572,
+   "need": 3465,
+   "detail": {
+    "unjudged": 6,
+    "first": {
+     "count": 1249,
+     "of": 1461
+    }
+   }
+  },
+  {
+   "id": 22,
+   "says": "the lines American filers tagged for both years are found",
+   "predicted": "MET",
+   "verdict": "MET",
+   "count": 3002,
+   "of": 3125,
+   "need": 2813,
+   "detail": {
+    "first": {
+     "count": 1058,
+     "of": 3133
+    }
+   }
+  },
+  {
+   "id": 23,
+   "says": "a filing with two years in it gives at least one line, in each register",
+   "predicted": "MET",
+   "verdict": "MET",
+   "count": 18764,
+   "of": 18951,
+   "need": 18004,
+   "detail": {
+    "uk": {
+     "read": 18423,
+     "of": 18608,
+     "first": 233,
+     "need": 17678
+    },
+    "us": {
+     "read": 341,
+     "of": 343,
+     "first": 211,
+     "need": 326
+    }
+   }
+  }
+ ]
+}

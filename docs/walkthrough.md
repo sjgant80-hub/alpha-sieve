@@ -1,5 +1,29 @@
 # Read cold, in the roles of buyers
 
+## After round two went live
+
+Later on 29 December 2026 a language model that had never seen the page read it from the top in seven roles: a futures trader, a
+chief risk officer, a CTO, a compliance lead, a CFO, an econometrician and an analyst with a folder of filings. Nobody from outside
+took part. It listed what did not agree with itself, and what each role still had to ask.
+
+| Role | What was wrong, missing or unclear | What the page does now |
+|---|---|---|
+| analyst | how well the lines of a filing are read. Nobody had measured it: the first reader gave a line in 17 of one day's 1,756 British accounts with two years in them, and took one region's sales for Apple's | a new reader, sealed and tried on every British filing of one day and every American annual report of another: the fourth run |
+| analyst | what RISING says about a company, and why small companies come out NO READ | both answered |
+| trader | whether it made money, how often noise fools it, what a stitched futures history does to it, and how to read hundreds of files | answered, with made futures histories read and counted (`data/rolls.json`), and `verify.mjs --read` for a whole folder with no browser |
+| risk | whether the answer flips from bar to bar | all 36 sealed series read again at each of their last twenty bars (`data/steady.json`) |
+| risk | when a reading was made, whose it is, and who outside has checked the method | each answered straight, the last with "nobody yet" |
+| technology | "nothing is installed", beside a copy kept for offline use | it says the browser keeps a copy, and that one button removes it |
+| technology | whether it has had a penetration test, and who is behind it | both answered straight |
+| compliance | whether a reading is an investment recommendation under UK MAR | answered from the articles themselves, linked |
+| compliance | whether somebody could keep only the good readings | a folder read in one go names every file in its table, the refused ones too |
+| finance | a five-year saving that did not follow from the rate printed beside it | it is worked out with the rate that is printed |
+| finance | which seats may be counted, and what an hour of staff time stands for | both said beside the boxes |
+| econometrician | the carried height in words, and how trends and unit roots are treated | both in words on the page and in symbols in the paper |
+| econometrician | how it compares with the textbook's own test | Fisher's test on the same 36 series (`data/textbook.json`) |
+| three of them | "13 false alarms" beside "7, 2 and 1" | three cycles and ten rhythms, said wherever the count is |
+| two of them | how many runs there were, and which data round two was built on | both counted out in the hard questions |
+
 ## Round two's page
 
 On 29 December 2026 the new page was read again from the top before it went live, in the same six roles and one more: an
@@ -16,7 +40,7 @@ was done.
 | compliance | whether round one's numbers are the publishers' own, since eleven of its files came through a library | each file compared with its publisher's own copy, date by date: 59,962 of 59,962 values the same (`data/publishers.json`) |
 | econometrician | whether there was a sealed run nobody mentions | both sealed runs of this round and three rehearsals stand in GitHub's public log, and the page links it |
 | finance | 117% printed as 120% | a size of 100% or more is given to the whole per cent |
-| analyst | which language of accounts it reads | it knows the lines by their English names |
+| analyst | which language of accounts it reads | it knows the names British and American accounts use |
 
 ## Round one's page
 

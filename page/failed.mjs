@@ -6,6 +6,7 @@ import { SPOKEN } from './names.mjs';
 import { layer } from '../src/rulings2.mjs';
 import { RULES5 } from '../vendor/fifth-number/src/look5.mjs';
 import { BOUNDS } from '../src/rulings.mjs';
+import { first as cold } from './fourth.mjs';
 
 const many = (x) => Number(x).toLocaleString('en-GB'), span = (list, d) => `${Math.min(...list).toFixed(d)} and ${Math.max(...list).toFixed(d)}`, cap = (s) => s[0].toUpperCase() + s.slice(1);
 const all = (k, n) => (k === n ? `all ${T.count(n)}` : T.count(k)), GOOD = ['MEASURED', 'MET', 'WINS'], spread = (s, which) => s.pulse.pinned[which] && s.pulse.pinned[which].late, row = (run, id) => run.rulings.find((x) => x.id === id);
@@ -50,19 +51,21 @@ const TWO = {
     fixed: () => 'The layer is worth having, and it is not worth more than a well-set running average. We claim no win here.',
   },
 };
-/** the third run's own, should any of its rulings not hold: filled in from its record */
-const THREE = {};
+/** the third run's own and the fourth's, should any of their rulings not hold: filled in from the record */
+const THREE = {}, FOUR = {};
 
 const told = (round, r, c, label, run, d) => `<h3>${round}, ruling ${r.id}. ${c.title}: <span class="${c.tie ? 'pend' : 'fail'}">${r.verdict}</span></h3><p>${c.what(r, run, d)}</p><p><b>${c.tie ? 'Why' : 'Cause'}.</b> ${c.cause(r, run, d)}</p><p><b>${label}.</b> ${c.fixed(d)}</p>`;
 const fell = (run) => run.rulings.filter((r) => !GOOD.includes(r.verdict)), after = (c, id, run) => (c.tie ? 'What it means' : GOOD.includes(row(run, id).verdict) ? 'Fixed' : 'What was done');
-/** FAILED(d) → every ruling of the three sealed runs that did not hold, the newest first */
-export const FAILED = (d) => [
+/** FAILED(d, where) → every ruling of the sealed runs that did not hold, the newest first, and before them the failure no ruling
+ *  had asked about: a cold reader found it. where: how its last sentence points to the fourth run */
+export const FAILED = (d, where) => [
+  ...fell(d.fourth.run).map((r) => told('The fourth run', r, FOUR[r.id], 'Next', d.fourth.run, d)), cold(d.fourth, where),
   ...fell(d.third.run).map((r) => told('The third run', r, THREE[r.id], 'Next', d.third.run, d)),
   ...fell(d.run).map((r) => told('Round two', r, TWO[r.id], after(TWO[r.id], r.id, d.third.run), d.run, d)),
   ...fell(d.first.run).map((r) => told('Round one', r, ONE[r.id], after(ONE[r.id], r.id, d.run), d.first.run, d)),
 ].join('');
 /** MISSING(d) → the rulings that did not hold and have no cause here, by run */
-export const MISSING = (d) => [['round one', d.first.run, ONE], ['round two', d.run, TWO], ['the third run', d.third.run, THREE]].flatMap(([name, run, known]) => fell(run).filter((r) => !known[r.id]).map((r) => `${name}, ${r.id}`));
+export const MISSING = (d) => [['round one', d.first.run, ONE], ['round two', d.run, TWO], ['the third run', d.third.run, THREE], ['the fourth run', d.fourth.run, FOUR]].flatMap(([name, run, known]) => fell(run).filter((r) => !known[r.id]).map((r) => `${name}, ${r.id}`));
 
 export const SMALLER = () => `<ul>
   <li><b>The third run asks six rulings, not all eighteen.</b> Two are the ones that fell in round two. Four are what the instrument claims to find. What was corrected touches only the size of the promise and which files are answered, and round two’s twelve series read again gave the same receipts but for that size, so the other rulings stand as they fell.</li>
@@ -72,6 +75,7 @@ export const SMALLER = () => `<ul>
   <li><b>The trade tape covers five days.</b> That is long enough to try the minute of the hour on, and too short for the hour of the day or the weekday. A longer tape of your own gets both.</li>
   <li><b>Windows stop at 2,048 moves.</b> The longest windows cost minutes on a laptop and the bar is already set by 1,999 copies of each kind. A longer series is read over its last 4,096 moves.</li>
   <li><b>A filing gets the gate and no spectrum.</b> It holds two years a line, and two numbers have no cycle. The deposits in the sealed runs are the banks’ quarterly filings, 171 quarters each, and those did get the whole trial.</li>
+  <li><b>Accounts are read in two countries’ English.</b> British and American filings are what it was built for and tried on, as web pages, PDF or Word. The fourth run tried the web pages, because those carry their filers’ tags to be judged by.</li>
   <li><b>One series was swapped before round two’s seal.</b> The page that carries US goods imports was printed whole while its address was being checked, so it had been seen. German industrial output took its place.</li>
   <li><b>One label in round one’s claims is wrong.</b> They call the UK series the volume of retail sales. The file that was read is the value. The claims are left as they were sealed, and the correction is here.</li>
 </ul>`;

@@ -12,7 +12,7 @@ try {
   for (const [name, html] of [['paper', paper(d)], ['brochure', brochure(d)]]) {
     const at = `paper/alpha-sieve-${name}.html`; writeFileSync(at, html);
     const p = await chrome.page(`${server.url}/${at}`); await p.eval('document.fonts.ready.then(() => 1)'); await p.sleep(300);
-    await p.pdf(`paper/alpha-sieve-${name}.pdf`, { displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: `<div style="width:100%;font:7px monospace;color:#6f8698;padding:0 17mm;display:flex;justify-content:space-between"><span>Alpha Sieve, round 2</span><span><span class="pageNumber"></span> of <span class="totalPages"></span></span></div>` });
+    await p.pdf(`paper/alpha-sieve-${name}.pdf`, { displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: `<div style="width:100%;font:7px monospace;color:#6f8698;padding:0 17mm;display:flex;justify-content:space-between"><span>Alpha Sieve</span><span><span class="pageNumber"></span> of <span class="totalPages"></span></span></div>` });
     rmSync(at); console.log(`paper/alpha-sieve-${name}.pdf`);
   }
 } finally { await chrome.close(); server.close(); }

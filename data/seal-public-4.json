@@ -1,0 +1,8 @@
+{ "commit": "365d64175db16170a1522ff6c43c3279ce1cd968", "at": "2026-12-29T06:35:11Z", "tag": "run-4", "run": "https://github.com/sjgant80-hub/alpha-sieve/actions/runs/52465548404",
+  "rehearsals": [
+    { "tag": "run-4-rehearsal-1", "commit": "e96eff9fc3084f11dc676dcabe5317c90e4700f8", "uk": "2026-12-26", "us": "2026-02-19", "red": "broke", "run": "https://github.com/sjgant80-hub/alpha-sieve/actions/runs/52448911514" },
+    { "tag": "run-4-rehearsal-2", "commit": "0b2788d57fb718073b4098221dc4375440c5ecc8", "uk": "2026-12-26", "us": "2026-02-19", "red": "tests missed planted faults", "run": "https://github.com/sjgant80-hub/alpha-sieve/actions/runs/52449377702" },
+    { "tag": "run-4-rehearsal-3", "commit": "c4d6884063a1f0c207a8daa488321afd86e30e54", "uk": "2026-12-22", "us": "2026-02-20", "red": null, "run": "https://github.com/sjgant80-hub/alpha-sieve/actions/runs/52452654285" },
+    { "tag": "run-4-rehearsal-4", "commit": "1cca89e4e78345251a925bc26065f28efda069dc", "uk": "2026-12-24", "us": "2026-02-24", "red": "tests missed planted faults", "run": "https://github.com/sjgant80-hub/alpha-sieve/actions/runs/52460886026" },
+    { "tag": "run-4-rehearsal-5", "commit": "72c2d6b5a1ffc0a99ea5124cd7eb7642fee1dcdf", "uk": "2026-12-24", "us": "2026-02-24", "red": null, "run": "https://github.com/sjgant80-hub/alpha-sieve/actions/runs/52464831249" }
+  ] }

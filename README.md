@@ -14,8 +14,8 @@ There is no order path: no broker, no keys, nothing that places, sizes or routes
 
 ## The sealed runs
 
-Before each run its claims were written, hashed with every kernel into a seal and pushed, and only then was any of its
-twelve series read. No bound moves after a run, and a ruling that falls stays in its record. The page works every ruling
+Before each run its claims were written, hashed with every kernel it rests on into a seal and pushed, and only then was any
+of its series or filings read. No bound moves after a run, and a ruling that falls stays in its record. The page works every ruling
 out from the records again.
 
 **Round two** (`CLAIMS-2.md`, `SEAL-2.json`, `data/run-2.json`): eighteen rulings on twelve fresh series, run in public on
@@ -58,7 +58,26 @@ cause put right, and the findings looked for again, on twelve more series nobody
 | 14 | The calendar’s rhythm comes back later | MEASURED | 8 of 12 | **MEASURED** |
 <!-- /third -->
 
+**The fourth run** (`CLAIMS-4.md`, `SEAL-4.json`, `data/run-4.json`): does it read a set of accounts as the people who filed it
+do? Every set of British accounts published for one day and every American annual report listed on another, held against the
+tags their filers put on them.
+
+<!-- fourth -->
+| | Ruling | Predicted | Count | Verdict |
+|---|---|---|---|---|
+| 19 | What it reads off British accounts is what the filer’s own tag says | MET | 42,470 of 42,544 | **MET** |
+| 20 | The lines British filers tagged for both years are found | MET | 38,749 of 39,268 | **MET** |
+| 21 | What it reads off American annual reports is what the filer’s own tag says | MET | 3,490 of 3,572 | **MET** |
+| 22 | The lines American filers tagged for both years are found | MET | 3,002 of 3,125 | **MET** |
+| 23 | A filing with two years in it gives at least one line | MET | 18,764 of 18,951 | **MET** |
+<!-- /fourth -->
+
 **Round one** (`CLAIMS.md`, `SEAL.json`, `data/run.json`): thirteen rulings on twelve series. Eleven held.
+
+Four checks were made after the runs, and change nothing in them: whether the answer holds still from bar to bar
+(`data/steady.json`), what the textbook's own test says of the same series (`data/textbook.json`), what a futures history
+stitched from contracts does to a reading (`data/rolls.json`), and why the fourth run found two kinds of British line less often
+(`data/missed.json`).
 
 Every ruling that did not hold is on the page and in `paper/alpha-sieve-paper.pdf`, with its cause, what was done about it
 and how it went when it was tried again.
@@ -72,8 +91,10 @@ node scripts/vendor.mjs --check              # every borrowed file is byte for b
 node scripts/check-page.mjs                  # the page walked in Chrome with the network recorded
 node scripts/check-release.mjs               # a visitor who comes back after a release, played in Chrome
 node verify.mjs receipt.json data.csv        # any receipt, checked offline and made again from its data
+node verify.mjs --read folder --out results  # every file in a folder read with no browser: signed receipts and one table
 node scripts/run2.mjs series aud             # one of round two's sealed readings, made again
 node scripts/run3.mjs series zar             # one of the third run's
+node scripts/{steady,textbook,rolls,missed}.mjs --check   # the four checks made after the runs
 ```
 
 Node 22 or later. No packages to install.

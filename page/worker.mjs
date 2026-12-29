@@ -1,32 +1,22 @@
 // worker.mjs — the heavy half of a reading, off the page's own thread. Every worker holds the same gated kernels the sealed
 // run used; the page shares the scrambled copies out between them and any one of them can finish the reading.
 //   { id, ask, … } in, { id, … } out. An ask that cannot be answered comes back as { id, why }.
-import { open } from '../src/open.mjs';
 import { aim, sheet, end } from '../src/instrument.mjs';
 import { start, sure } from '../src/enough.mjs';
 import { moves } from '../src/moves.mjs';
 import { wall } from '../src/wall.mjs';
 import { scan, peaks } from '../src/spectrum.mjs';
-import { scramble } from '../src/control.mjs';
-import { ofSeries, ofFiling, seal } from '../src/receipt.mjs';
-import { second, sign } from '../src/receipt2.mjs';
+import { ofSeries, seal } from '../src/receipt.mjs';
+import { sign } from '../src/receipt2.mjs';
 import { sized } from '../src/size.mjs';
 import * as pulse from '../src/pulse.mjs';
 import { strict } from '../src/strict.mjs';
 import { curve, path, pack, reopen } from '../src/export.mjs';
-import { items, evidence, html } from '../src/filing.mjs';
-import { extract } from '../vendor/docdec/pdftext.mjs';
+import { load, written, filing } from './reading.mjs';
 
 const kept = new Map();
 let opened = null;                                                          // the last reading with its dial set by the trial: a held one starts from it
 const hold = (key, value) => { kept.set(key, value); for (const k of [...kept.keys()].slice(0, -3)) if (k !== opened) kept.delete(k); };
-/** a table as a series, shuffled when noise is asked for. file: what a receipt must say about it so that it can be read again */
-const load = ({ text, name, choice, noise, rule }) => {
-  const s = open(text, name, choice);
-  if (!s || !s.ok) return { ok: false, why: s ? s.why : 'this file could not be read as a table' };
-  const t = sure(s, rule), read = { ...(noise || (choice && choice.how) ? { moves: moves(t.values, t.how).how } : {}), ...(noise ? { shuffled: noise } : {}) };
-  return { ...s, ...(noise ? scramble(t, 'shuffle', noise, rule) : {}), read };
-};
 
 const ASKS = {
   here() { return {}; },                                                    // every kernel it needs has loaded
@@ -57,14 +47,10 @@ const ASKS = {
   close({ key, sheets, beats, file, rule, seed, held }) {
     const { series: s, job, P } = kept.get(key), result = job.refused ? null : end(job, sheets, rule), about = { ...file, ...s.read }, { beats: _, ...first } = rule;
     if (held) return { receipt: ofSeries(about, s, { ...job, dial: { ...job.dial, sigma: held } }, result, rule) };
-    const body = second(ofSeries(about, s, job, result, rule), P, P ? pulse.close(P, beats, rule) : null);
+    const body = written(file, s, job, result, beats, P, rule);
     return { receipt: sign(seal(sized(body, job)), seed), was: { 1: seal(ofSeries(about, s, job, result, first)).receiptHash, 2: seal(body).receiptHash } };
   },
-  filing({ kind, bytes, text, pages, file, rule, seed }) {
-    const doc = kind === 'pdf' ? extract(bytes) : { ok: true, pages: pages || [{ n: 1, state: 'text', lines: html(text) }] };
-    if (!doc || !doc.ok) return { ok: false, why: `this PDF could not be read: ${doc ? doc.why : 'it is damaged'}` };
-    return { receipt: sign(seal(second(ofFiling(file, doc.pages, evidence(items(doc.pages)), rule))), seed) };
-  },
+  filing,
   check({ text }) { return { verdict: strict(text) }; },
   pack({ receipt, curve: c, path: p }) { return { bytes: pack(receipt, c, p) }; },
   reopen({ bytes }) { return reopen(bytes) || { why: 'this replay cannot be opened' }; },

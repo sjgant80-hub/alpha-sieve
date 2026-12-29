@@ -27,6 +27,8 @@ jobs:
         run: node scripts/gates.mjs --record
       - name: the digits the sealed run let through are refused now
         run: node scripts/after.mjs --check
+      - name: the four checks made after the runs are of the sealed records, and come out the same here
+        run: for f in steady textbook rolls missed; do node scripts/$f.mjs --check || exit 1; done
       - name: the gated files, for the mutation gate below
         id: list
         run: echo "files=$(node scripts/gates.mjs --list)" >> "$GITHUB_OUTPUT"

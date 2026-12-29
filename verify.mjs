@@ -6,10 +6,17 @@
 //   node verify.mjs receipt.json data.csv             all of that, then the whole reading again from the data itself
 //   node verify.mjs receipt.json --signer <print>     and refuse a receipt signed by anyone else
 //
-// It takes a receipt from any round. It ends with 0 when the receipt is good and 1 when it is not. The kernels below are the
-// page's own: only their import and export lines are rewritten, to fit in one file.
-import { readFileSync } from 'node:fs';
-import { basename } from 'node:path';
+//   node verify.mjs --read prices.csv accounts/       reads files and whole folders as the page does, with no browser: a signed
+//                                                     receipt for each and one table of them all, in a new folder
+//        --out <folder>                               its name (readings; a folder that is there already is never written in)
+//        --key <file>                                 the signing key, made the first time (alpha-sieve.key)
+//        --column <name>, --moves log|diff|asis       which column, and how its moves are taken, when it should not choose
+//
+// It takes a receipt from any round. It ends with 0 when the receipt is good, or when every file was read, and 1 when not. The
+// kernels below are the page's own: only their import and export lines are rewritten, to fit in one file.
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { basename, join } from 'node:path';
 // ── vendor/dual-map/hash.mjs
 const M0 = (() => {
 // dual-map · hash.mjs — the estate's own proven sha256 + canonical-JSON, vendored VERBATIM from
@@ -5541,8 +5548,217 @@ const evidence = calm((list) => {
 return { html, years, items, evidence };
 })();
 
-// ── vendor/seed-laptop/zip.mjs
+// ── src/accounts.mjs
 const M54 = (() => {
+// accounts.mjs — a set of accounts as evidence, whoever drew it up. filing.mjs was built on American and government
+// statements. Given one day's real UK accounts it found a line it could use in 17 of 2,092: the cells of a row came apart, a
+// bracket with a space in it lost its minus sign, 5.4.26 was not a year, and the names were not the ones they use here. This
+// reads both.
+//   rows(text)       → the lines of a filing saved as a web page: a row of a table is one line, however its cells are built, and
+//                      what the page's style hides is left out: it reads what a person sees
+//   heads(line)      → the year of each column a heading names, or [] when the line is anything else
+//   figures(line)    → { label, list }: the words of a line, and the figures it ends in
+//   items(pages)     → [{ page, row, table, statement, label, now, before }]   pages: [{ n, lines }], a row counted from 1
+//                      a line is taken when it ends in one figure for every column; one that could be read two ways is left out.
+//                      A total printed with no name is given its heading's, when the lines under that heading come to it
+//   evidence(items)  → { macro, flow, risk, lines }, as filing.mjs gives it: what supports a rise, what a fall, and where. A
+//                      report prints many tables: the first with two of the lines wanted is the statement, and another is read
+//                      only when it repeats one of them, or carries on within two tables of one that does, so that no part of a
+//                      company, and no other company, is taken for the whole
+const { html } = M53;
+const { calm } = M12;
+
+const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*', DATE = String.raw`(?:\d{4}-\d\d-\d\d|(?:\d{1,2}\.\d{1,2}\.|\d{1,2}/\d{1,2}/|\d{1,2}-\d{1,2}-|\d{1,2}(?:st|nd|rd|th)?[ ./-]+${MONTH}[ ,./-]+)(?:\d{4}|\d\d)\b|${MONTH}\.? \d{1,2},? \d{4}\b)`;
+const YEAR = new RegExp(`${DATE}|\\b(?:19|20)\\d\\d\\b`, 'gi'), SPAN = new RegExp(`(?:${DATE}) ?(?:to|until|[-–—]) ?(?=${DATE})`, 'gi');
+const FIGURE = /^(?:-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?\))$/, NIL = /^(?:[-–—]|nil)$/i, NOTE = /^[1-9]\d?$/, MARK = /^\(?[1-9]\d?(?:\.\d)?\)?$/, LONE = /^(?:[£$€]|\(? ?[£$€]? ?[\d,.]+ ?\)?|[-–—])$/;
+const TITLES = [
+  ['flow', /(?<!\bfree )\bcash ?flows?\b(?! hedg)/i],
+  ['risk', /\bbalance sheets?\b|\b(?:financial|of) (?:position|condition)\b|\bcapitali[sz]ation and liabilities\b/i],
+  ['macro', /\bstatements? of (?:[a-z]+ ){0,3}(?:income|loss(?:es)?|operations|earnings|profit|activities)\b|\bincome (?:statements?|and expenditure)\b|\bprofit (?:and|or|&) loss\b/i],
+];
+const OTHER = /\bnotes (?:to|forming)\b|\baccompanying notes\b|\bchanges in (?:[a-z’']+ )?equity\b|\baccounting policies\b/i;
+/** a part of the company shown by itself, or a digest: no statement of the company's */
+const ASIDE = /\bparent[- ](?:company[- ])?only\b|\bparent[- ]company statements?\b|\bcondensed financial information\b|\bsummari[sz]ed\b|\baverage (?:consolidated )?balance/i;
+/** a part of the year, beside the year */
+const PART = /\b(?:three|six|nine) months\b|\bquarters?\b/i;
+/** two companies side by side, and what may stand in a heading beside two dates */
+const BOTH = /(?=.*\b(?:group|consolidated)\b).*\b(?:company|parent|charity)\b/i, DATED = /\b(?:notes?|as|at|the|for|period|year|months?|ended|ending|from|to|restated|unaudited)\b/gi;
+/** the lines of a balance sheet that sum others up: they have no note */
+const SUM = /^(?:net|total|capital and|shareholders?|members|equity)\b/i;
+const KEYS = {
+  macro: [
+    ['what came in', 1, /^(?:total |net |operating |group )*(?:revenues?|sales|turnover)(?:,? net)?$|^(?:total|net) interest income$|^(?:total |group )*(?:income|incoming resources)(?: and endowments)?$|^total investment income$/],
+    ['what it cost', -1, /^total (?:(?:benefits|claims|losses|costs? of (?:sales|revenues?|goods sold))(?:,? and |, ))*(?:operating |other |non-?interest )*(?:costs?|expenses?|expenditure|resources expended)(?: and (?:operating )?(?:expenses?|losses)(?:, net)?)?$|^expenditure$/],
+    ['what operations made', 1, /^(?:group |total )?(?:operating (?:income|profit|loss|earnings|surplus|deficit)|(?:net )?(?:income|earnings|profit|loss) from operations)$/],
+    ['what was left', 1, /^(?!.*(?:attributable|applicable|available|allocated|allocable) to (?:[a-z-]+ )?(?:non-?controlling|minority))(?:net (?:income|earnings|profit|loss|surplus)(?:$| (?:for|after|including|attributable|applicable|available|and (?:total )?comprehensive)\b| before (?!.*tax))|(?:retained )?(?:profit|loss|surplus|deficit) (?:for the (?:financial )?(?:year|period)|after tax)|net increase in net assets (?:resulting )?from operations)/],
+    ['what was left, all told', 1, /^(?:total )?comprehensive (?:net )?(?:income|loss|earnings)\b(?!.*(?:controlling|minority))/],
+  ],
+  flow: [
+    ['cash from operations', 1, /^(?:total )?net (?:cash.*)?operating activities$|^net operating cash$|^(?:total |net )*cash (?:generated|provided|used|absorbed|from|flows?|inflow|outflow)(?!.*(?:investing|financing|discontinued|by continuing)).*operati/],
+    ['change in cash', 1, /^(?:net )?(?:cash )?(?:increase|decrease|changes?|movement)(?: (?:or )?(?:increase|decrease))? (?:in|to) (?:unrestricted |restricted |and )*cash(?! flow)(?!.*(?:discontinued|held (?:for sale|by)|surrender|collateral|consolidation))|^net (?:increase|decrease|change)$/],
+    ['cash at the end', 1, /^(?:(?:unrestricted |restricted |and |total )*cash\b.*|balances?,?(?: at)? )?\b(?:end|ending|close)\b/],
+  ],
+  risk: [
+    ['what is owed', -1, /^total liabilities$/],
+    ['what is owed within a year', -1, /^(?:total )?(?:creditors ?[:–—-]? ?)?(?:amounts? )?(?:falling )?due within (?:one|1) year$|^(?:total )?current liabilities$/],
+    ['what is owed later', -1, /^(?:total )?(?:creditors ?[:–—-]? ?)?(?:amounts? )?(?:falling )?due after (?:more than )?(?:one|1) year$|^(?:total )?(?:non-?current|long-term) liabilities$/],
+    ['what is owned outright', 1, /^net (?:assets|liabilities)(?: attributable to [a-z ’']+)?$|^(?:total |equity )*(?:shareholders?|members|stockholders?)[’']?s?[’']? (?:funds|equity|deficit|investment)$|^total (?!.*(?:liabilities|mezzanine|temporary|redeemable|accumulated|borrowed))(?:.* )?(?:equity|deficit|capital|fund balance|funds|net assets)$|^(?:total )?capital and reserves$|^(?:total )?equity attributable to (?!.*(?:controlling|minority))/],
+    ['borrowings', -1, /^(?:total |net )?(?:long-term )?(?:debt(?: obligations)?|borrowings|borrowed funds)(?:,? ?[–—-]? ?(?:net|less|excluding)\b.*)?$/],
+  ],
+};
+/** where a statement has several lines of a kind: the total before its parts, and the debt still owed after a year before what falls due within it */
+const BEST = { 'what came in': /^total (?!interest)/, 'what it cost': /non-?interest/, borrowings: /long-term|\bcurrent\b/, 'what is owed within a year': /within/, 'what is owed later': /after/ };
+const LOSS = /^(?:net |operating |retained |cash |flows? )*(?:loss|liabilities|deficit|decrease|outflow|used|absorbed)\b/;
+
+/** a page is what a person sees on it: an element its style hides is not read, nor anything inside it. One that never ends hides nothing */
+const HIDES = /\bstyle\s*=\s*(?:"[^"]*|'[^']*)\bdisplay\s*:\s*none\b/i, ALONE = /^(?:br|hr|img|input|col)$/i;
+const seen = (text) => {
+  let out = '', from = 0, at = 0, name = null, deep = 0;
+  for (const m of text.matchAll(/<(\/?)([a-z][\w:-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/gi)) {
+    const what = m[2].toLowerCase(); if (m[3].endsWith('/')) continue;
+    if (name === null) { if (!m[1] && HIDES.test(m[3]) && !ALONE.test(what)) { name = what; deep = 1; at = m.index; } continue; }
+    if (what !== name) continue;
+    if (m[1]) deep--; else deep++;
+    if (deep === 0) { out += `${text.slice(from, at)} `; from = m.index + m[0].length; name = null; }
+  }
+  return out + text.slice(from);
+};
+const ROW = '\u0001';
+/** a block inside a row of a table ends nothing; the row does. A tag inside a word does not break it, nor a > inside a quoted attribute end it */
+const rows = calm((text) => {
+  let deep = 0;
+  const laid = seen(text).replace(/<ix:header\b[\s\S]*?<\/ix:header>/gi, ' ').replace(/<(\/?[a-z][\w:-]*)(?:"[^"]*"|'[^']*'|[^'">])*>/gi, '<$1>').replace(/(?<=[a-z])(?:<\/?(?:span|font|a|b|i|u|em|strong|ix:[a-z]+)>)+(?=[a-z])/gi, '').replace(/<(\/?)(tr|p|div|h\d|li|br)>/gi, (tag, end, name) => {
+    if (name.toLowerCase() !== 'tr') return deep > 0 ? ' ' : tag;
+    deep = Math.max(0, deep + (end ? -1 : 1));
+    return end ? `${ROW}</tr>` : '</tr>';
+  });
+  // where every cell has a line of its own, a lone figure, year or money sign belongs to the line before it; after a row that
+  // has its figures already it is the page's number
+  let open = false; const out = [];
+  for (const line of html(laid)) {
+    const text = line.replaceAll(ROW, '').trim();
+    if (text === '') continue;
+    if (open && LONE.test(text)) { out[out.length - 1] += ` ${text}`; continue; }
+    out.push(text); open = !line.endsWith(ROW) || figures(text).list.length === 0;
+  }
+  return out;
+});
+
+/** the day a date names, however it is written */
+const day = (date) => date.match(/\d+|[a-z]{3,}/gi).map((x) => (/\d/.test(x) ? Number(x) % 100 : 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(x.slice(0, 3).toLowerCase()) / 3 + 1)).sort().join();
+const heads = calm((line) => {
+  const bare = line.replace(/\b(?:company|registered|registration)?(?: registration)? ?(?:no\b\.?|number)[ :.]*[a-z]{0,2}\d+/gi, ' ').replace(SPAN, ' '), left = bare.replace(YEAR, ' ').replace(/[£$€] ?[’']?000s?\b/g, ' ');
+  if (/\d{3}|\d[.,]\d|\.$|respectively|(?:increase|decrease|change).*\bfrom\b/i.test(left) || /\d (?:vs\b|versus)/i.test(bare) || left.split(/[^a-z]+/i).filter((w) => w.length > 1).length > 14) return [];
+  const dates = bare.match(YEAR) || [], list = dates.map((d) => { const y = /^\d{4}-/.test(d) ? d.slice(0, 4) : d.match(/(\d{4}|\d\d)$/)[1]; return Number(y.length === 2 ? `20${y}` : y); });
+  // a line of two years, or of two days, and nothing else, both in one year, is two periods that ended in it
+  const twin = list.length === 2 && !/[a-z]/i.test(left.replace(DATED, '')) && (dates[0].length === 4 ? dates[1].length === 4 : dates[1].length === 4 ? !/[a-z]/i.test(bare) : day(dates[0]) !== day(dates[1]));
+  return twin || new Set(list).size > 1 ? list : [];
+});
+
+const amount = (t) => (NIL.test(t) ? 0 : Number(t.replace(/[^\d.]/g, '')) * (/[(-]/.test(t) ? -1 : 1));
+const figures = calm((line) => {
+  const words = line.replace(/[£$€]/g, ' ').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').trim().split(/\s+/), list = [];
+  while (FIGURE.test(words[words.length - 1]) || NIL.test(words[words.length - 1])) list.unshift(words.pop());
+  if (list.length > 1 && /\d and$/.test(words.join(' '))) words.push(list.shift());                          // "net of discounts of 10 and 12": both are part of the name
+  return { label: words.join(' '), list };
+});
+
+/** (loss)/profit, profit/(loss) and profit/loss are the first of the two; a (loss) by itself is a loss; a note's number is no part of a name */
+const plain = (label) => label.replace(/(?<!(?:increase|profit|surplus|income|assets) ?\/? ?)\((loss|deficit|decrease)\)(?= (?:in|for|before|after|on|from)\b)/gi, '$1').replace(/ ?\/ ?\([^)]*\)|\([^)]*\) ?\/ ?|\([^)]*\)/g, ' ').replace(/\b([a-z]+) ?\/ ?[a-z]+\b/gi, '$1').replace(/\s*\bnotes?\b[\d, and]*$/i, '').replace(/(?: \d{1,2}[a-z]?(?: ?[,/&] ?\d{1,2}[a-z]?)*)+$/i, '').replace(/[.:$\s]+$/, '').replace(/ ?& ?/g, ' and ').replace(/\s+/g, ' ').trim();
+
+/** a date with a line to itself, or a period ended on one: a heading that gives each column a line */
+const alone = (line) => line !== undefined && line.replace(YEAR, '').replace(/\b(?:notes?|for|the|\d+ (?:months|weeks|days)|years?|period|ended|ending|unaudited)\b|[£$€\s]/gi, '') === '';
+/** two days over two years: a heading whose rows are the day of each column, and then its year */
+const OVER = new RegExp(`^(\\d\\d? ${MONTH}) (\\d\\d? ${MONTH}) (\\d{4}) (\\d{4})[£$€ ]*$`, 'i');
+/** where a year's column is: the last of its first run, so that of three funds and their total it is the total */
+const seat = (columns, y) => { let k = columns.indexOf(y); while (columns[k + 1] === y) k++; return k; };
+
+const items = calm((pages) => {
+  const out = []; let table = 0;
+  for (const { n, lines } of pages) {
+    let statement = null, columns = [], noted = false, reached = 0, above = '', aside = -9, parts = [], filled = false;
+    const at = (i) => { const own = heads(lines[i]), two = `${lines[i - 1]} ${lines[i]}`; return own.length > 0 ? own : OVER.test(two) ? heads(two.replace(OVER, '$1 $3 $2 $4')) : alone(lines[i]) && alone(lines[i - 1]) ? heads(two) : own; };
+    lines.forEach((raw, i) => {
+      const titled = (l) => TITLES.find(([, test]) => test.test(l.replace(/[()]/g, ''))), line = raw.replace(/\s+/g, ' ').trim(), row = figures(line), years = at(i);
+      let { label, list } = row;
+      const sum = years.length === 0 && (list.length > 1 || list.some((t) => t.includes(','))), short = line.length < 160 && !/[.;]$/.test(line) && !(line.endsWith(':') && line.split(' ').length > 8), title = short && !sum && i - aside > 4 && (titled(line) || (titled(above) ? undefined : titled(`${above} ${line}`)));                                      // a title may run over two lines
+      if (ASIDE.test(line)) { if (list.length > 0) return; statement = null; aside = i; } else if (!sum && OTHER.test(line)) statement = null;                    // a row of figures is no title
+      else if (title && lines.slice(i, i + 9).some((_, k) => at(i + k).length > 0)) { statement = title[0]; reached = 0; table++; filled = false; }
+      if (years.length > 0) {
+        if (filled) { table++; filled = false; }                                                            // another heading of years is another table
+        const near = lines.slice(Math.max(0, i - 2), i + 1), twin = years.length === 2 && years[0] === years[1];
+        columns = new Set(years).size < years.length && near.some((l) => PART.test(l) || (twin && BOTH.test(l))) ? [] : twin ? [years[0], years[0] - 1] : years; parts = []; noted = lines.slice(Math.max(0, i - 1), i + 2).some((l) => /\bnotes?\b/i.test(l)); above = ''; return;
+      }
+      if (list.length === 0) {
+        const funds = line.split(' ').filter((w) => !/^funds?$/i.test(w));                                  // a column for each fund, then the total of each year
+        if (/ total total$/i.test(funds.join(' ')) && columns.length === 2) columns = [...funds.slice(1).map(() => columns[0]), columns[1]];
+        if (short && statement !== null && /[a-z]/i.test(line)) parts = [{ name: plain(line).replace(/ (?:from|on)$/i, ''), sums: [] }, ...parts].slice(0, 9);
+        above = short ? line : ''; return;                                                                  // a sentence is no part of a title or a name
+      }
+      const was = above; above = '';
+      if (statement === null || columns.length === 0 || line.length > 400) return;
+      // last year | name | this year: a year on either side of the name
+      const first = label.split(' ')[0], each = [...new Set(columns)], fit = () => [each, columns].find((c) => list.length === c.length || (list.length === c.length + 1 && MARK.test(list[0])));
+      if (columns.length === 2 && columns[0] === Math.min(...columns) && FIGURE.test(first)) { label = label.slice(first.length + 1); list = [...list.slice(0, -1), first, list[list.length - 1]]; }
+      // the same figures twice on a row: the line, and what the lines come to so far
+      if (fit() === undefined && list.slice(-each.length).join() === list.slice(-2 * each.length, -each.length).join()) list = list.slice(0, -each.length);
+      const wide = fit();
+      if (wide === undefined) return;
+      const own = list.slice(list.length - wide.length), sums = own.map(amount);
+      const unnamed = !/[a-z]/i.test(label) || /^total$/i.test(label);
+      if (unnamed) {                                                // a total with no name of its own is its heading's, when what stands under that heading comes to it
+        const whole = parts.find((p) => p.sums.length === sums.length && p.sums.every((x, k) => Math.abs(x - sums[k]) < 1.5 * places(sums[k])));
+        if (whole === undefined || /^other\b/i.test(whole.name)) return;
+        label = `Total ${whole.name}`;
+      } else if (!/^total\b/i.test(label)) for (const p of parts) p.sums = p.sums.length === 0 ? sums : p.sums.map((x, k) => x + sums[k]);
+      const newest = Math.max(...each), last = Math.max(...each.filter((y) => y !== newest)), name = plain(/^(?:creditors|debtors)/i.test(was) ? `${was} ${label}` : label);     // whose amounts they are is on the line above
+      if (list.length > wide.length) reached = parseInt(list[0].replace('(', ''), 10);
+      // a small number first may be a note's, with a year left blank: it is only when the notes have not got near it that it is a figure
+      else if (noted && !(statement === 'risk' && SUM.test(name)) && NOTE.test(own[0]) && Number(own[0]) < reached + 10 && (Math.abs(sums[1]) > 99 || (statement === 'risk' && sums[1] < 0))) return;
+      const lost = LOSS.test(name.toLowerCase()) && own.every((t) => amount(t) >= 0) ? -1 : 1, of = (y) => lost * amount(own[seat(wide, y)]) || 0;     // a loss with no bracket on its row is a loss, and cash used is cash gone
+      out.push({ page: n, row: i + 1, table, statement, label: name, now: of(newest), before: of(last), ...(unnamed ? { unnamed } : {}) }); filled = true;
+    });
+  }
+  return out;
+});
+
+/** the same two amounts, or the same printed in thousands or in millions */
+const places = (x) => 10 ** -(String(x).split('.')[1] || '').length;
+const alike = (a, b) => [1e-6, 1e-3, 1, 1e3, 1e6].some((k) => [[a.now, b.now], [a.before, b.before]].every(([x, y]) => Math.abs(Math.abs(x) - k * Math.abs(y)) <= 0.6 * (k === 1 ? 0 : Math.max(places(x), k * places(y)))));
+/** the line of its kind a statement is known by. Debt by itself, twice, is what falls due within a year and then the rest */
+const known = (what, hits) => {
+  const name = (x) => x.label.toLowerCase(), named = hits.filter((x) => !x.unnamed), made = hits.filter((x) => x.unnamed), best = (l) => l.filter((x) => BEST[what]?.test(name(x)));
+  return best(named)[0] || best(made).pop() || (what === 'borrowings' ? named.filter((x) => name(x) === name(named[0])).pop() : named[0]) || made.pop();     // a total with no name may be one on the way: the last is the one
+};
+const evidence = calm((list) => {
+  const out = { lines: [] };
+  for (const [reader, keys] of Object.entries(KEYS)) {
+    out[reader] = [0, 0];
+    const tables = new Map();
+    for (const x of list) if (x.statement === reader) for (const [what, , test] of keys) if (test.test(x.label.toLowerCase().replace(/^consolidated /, ''))) { if (!tables.has(x.table)) tables.set(x.table, {}); (tables.get(x.table)[what] ||= []).push(x); }
+    const all = [...tables].filter(([, t]) => !(t['what came in'] || []).some((x) => x.now === 100 && x.before === 100));                 // a table of percentages
+    // the first table with two of the lines is the statement. Another is the company's own when it repeats one of them, or when it has
+    // none of them and stands no more than two tables from one that does: a statement may run over three pages
+    const [, first] = all.find(([, t]) => Object.keys(t).length > 1) || all[0] || [], both = (t) => Object.keys(t).filter((what) => what in first), own = all.filter(([, t]) => both(t).some((what) => t[what].some((a) => first[what].some((b) => alike(a, b)))));
+    const kept = all.filter((x) => own.includes(x) || (both(x[1]).length === 0 && own.some(([at]) => Math.abs(at - x[0]) < 3))).map(([, t]) => t).sort((a, b) => Object.keys(b).length - Object.keys(a).length);
+    for (const [what, sign] of keys) {
+      const from = kept.find((t) => what in t);
+      if (from === undefined) continue;
+      const { table, unnamed, ...line } = known(what, from[what]);
+      const same = Math.sign(line.now) === Math.sign(line.before), size = (x) => (sign === -1 && same ? Math.abs(x) : x);   // a cost is a cost with or without brackets
+      const way = sign * Math.sign(size(line.now) - size(line.before)) || 0;
+      if (way === 1) out[reader][0]++;
+      if (way === -1) out[reader][1]++;
+      out.lines.push({ reader, what, way, ...line });
+    }
+  }
+  return out;
+});
+return { rows, heads, figures, items, evidence };
+})();
+
+// ── vendor/seed-laptop/zip.mjs
+const M55 = (() => {
 // ════════════════════════════════════════════════════════════════
 // src/parse/zip.mjs — read a ZIP archive (and so DOCX and XLSX), only ever inside the sandbox (claim L2b).
 //
@@ -5632,7 +5848,7 @@ return { MAX_ENTRIES, crc32, safeName, entries, read };
 })();
 
 // ── vendor/seed-laptop/xml.mjs
-const M55 = (() => {
+const M56 = (() => {
 // ════════════════════════════════════════════════════════════════
 // src/parse/xml.mjs — the XML inside DOCX and XLSX, read only ever inside the sandbox (claim L2b).
 //
@@ -5728,7 +5944,7 @@ return { MAX_DEPTH, decode, tree, walk, textIn, local };
 })();
 
 // ── vendor/seed-laptop/office.mjs
-const M56 = (() => {
+const M57 = (() => {
 // ════════════════════════════════════════════════════════════════
 // src/parse/office.mjs — DOCX and XLSX, read only ever inside the sandbox (claims L2a, L2b).
 //
@@ -5737,8 +5953,8 @@ const M56 = (() => {
 //   docx(bytes, inflateRaw)      → { ok, paragraphs: [text], tables: [[[cell text]]] } | refusal
 //   xlsx(bytes, inflateRaw)      → { ok, sheets: [{ name, cells: { A1: text | number | boolean } }] } | refusal
 // ════════════════════════════════════════════════════════════════
-const { entries, read } = M54;
-const { tree, walk, textIn, local } = M55;
+const { entries, read } = M55;
+const { tree, walk, textIn, local } = M56;
 
 const no = (why) => ({ ok: false, why });
 const td = new TextDecoder('utf-8');
@@ -5860,7 +6076,7 @@ return { macroOf, docx, cellIndex, xlsx };
 })();
 
 // ── vendor/docdec/inflate.mjs
-const M57 = (() => {
+const M58 = (() => {
 // inflate.mjs — DEFLATE (RFC 1951) and zlib (RFC 1950) decoding in whole-number arithmetic. It is the one decompressor the PDF reader stands on: a PDF's pages are
 // stored squeezed, and a reader that cannot unsqueeze them can read nothing. Written here, not fetched, so the same bytes decode the same way in a browser tab, a worker
 // and the offline runner, with no package and no network. Pure and total: junk in is { ok:false, why }, never a throw; a stream may not claim more than `max` bytes.
@@ -6037,7 +6253,7 @@ return { MAX_OUT, adler32, inflateRaw, zlib, default: DEFAULT };
 })();
 
 // ── src/drop.mjs
-const M58 = (() => {
+const M59 = (() => {
 // drop.mjs — what was dropped on the page, told by its own bytes and never by its name, and turned into what the readers
 // take: text for the series reader, pages of lines for the filing reader.
 //   kind(bytes)       → { kind: 'table' | 'web' | 'pdf' | 'word' | 'excel' | 'replay' | 'receipt' } or { kind: null, why }
@@ -6047,10 +6263,10 @@ const M58 = (() => {
 //                       either one answers { ok: false, why } for a file it cannot read, and never rejects
 //   book(sheets)      → the text of the fullest sheet        sheet(cells) → one sheet, Excel's day numbers written as dates
 //   pages(document)   → the lines of { paragraphs, tables, order }
-const { cellIndex, docx, xlsx } = M56;
-const { entries, read } = M54;
-const { tree, local } = M55;
-const { inflateRaw } = M57;
+const { cellIndex, docx, xlsx } = M57;
+const { entries, read } = M55;
+const { tree, local } = M56;
+const { inflateRaw } = M58;
 const { calm } = M12;
 
 const MARKS = [
@@ -6130,8 +6346,571 @@ const word = safely(async (bytes) => {
 return { text, kind, sheet, book, pages, excel, word };
 })();
 
+// ── vendor/light/codec.mjs
+const M60 = (() => {
+// ════════════════════════════════════════════════════════════════
+// light/codec.mjs — LIGHT's codec: any bytes ⇄ LIGHT bytes, lossless. The one codec the estate's organs import.
+//
+// A context-mixing arithmetic coder. Each bit of the input is predicted from what came before it at seven depths —
+// the bit's place in its byte; the last 1, 2, 3 and 4 bytes; the current word; and the longest earlier stretch that
+// matches the last few bytes (the match model, which carries long repeats) — the seven guesses are mixed by weights
+// that learn as they go, and the mixed probability drives a 32-bit binary arithmetic coder. Prediction IS the
+// compression: the better the model knows the material, the fewer bits it spends. A shared dictionary primes the model
+// (its tables AND its match history) before the first byte, so a short message that both sides partly know costs little.
+// That is what "a language both sides speak" means, measured in bytes.
+//
+// Integers only. No Math.exp, no Math.log, no float that could round differently in another engine: the encoder in
+// Node and the decoder in a browser must make the same prediction for every bit, or the stream is noise. Every value
+// stays a whole number below 2^53. Pure and total: junk in is { ok:false, why }, never a throw.
+//
+//   prime(dictBytes)          → a model that has read the dictionary (a snapshot; encode and decode copy it, never change it)
+//   encode(bytes, primed?, opts?)  → { ok, bytes }   varint length · 4-byte check of the input · the arithmetic code
+//   decode(light, primed?, opts?)  → { ok, bytes } | { ok:false, why }   the check must match, or nothing is returned;
+//                                   opts.max bounds what a stream may claim to hold (callers decoding a stranger's
+//                                   bytes pass their own small bound)
+//   squash(d), stretch(p)     → the integer logistic and its inverse (exported for the tests)
+// ════════════════════════════════════════════════════════════════
+
+const MAX_BYTES = 64 * 1024 * 1024;
+const fits = (n) => n <= MAX_BYTES;
+const TBITS = 20;                                       // each hashed context table: 2^20 bit-states
+const INPUTS = 7;                                       // o0, o1, o2, o3, o4, word, match
+const T = 1 << TBITS;
+const OFF = [0, 256, 65792, 65792 + T, 65792 + 2 * T, 65792 + 3 * T, 65792 + 4 * T];
+const MATCH = OFF[6], TOTAL = MATCH + 64;                      // match states: 32 length buckets × the bit it expects
+const HBITS = 18, MINLEN = 6;                                  // the match model's index: 2^18 contexts of 6 bytes
+// the table sizes are fixed. Pinned so that a mutation to the constants above throws at load — a killed mutant — rather
+// than computing a vast TOTAL and allocating gigabytes (which would OOM a small CI runner instead of failing a test).
+if (TOTAL !== 4260160) throw new RangeError('codec TOTAL out of range');
+if (HBITS !== 18) throw new RangeError('codec HBITS out of range');
+const LIMIT = 20, W_INIT = 16384, W_MAX = 1 << 19, LR = 14;
+
+// the logistic 4096/(1+e^(-d/256)), as 33 fixed points and straight-line interpolation between them
+const SQ = [1, 2, 3, 6, 10, 16, 27, 45, 73, 120, 194, 310, 488, 747, 1101, 1546, 2047, 2549, 2994, 3348, 3607, 3785, 3901, 3975, 4022, 4050, 4068, 4079, 4085, 4089, 4092, 4093, 4094];
+function squash(d) {
+  const c = Math.max(-2047, Math.min(2047, Math.trunc(Number(d)) || 0));
+  const w = c & 127, i = (c >> 7) + 16;
+  return (SQ[i] * (128 - w) + SQ[i + 1] * w + 64) >> 7;
+}
+const ST = new Int16Array(4096);
+{
+  let at = 0;
+  for (let x = -2047; x <= 2047; x++) { const v = squash(x); for (let j = at; j <= v; j++) ST[j] = x; at = v + 1; }
+  ST.fill(2047, at);
+}
+const stretch = (p) => ST[p];
+// how far a state moves towards each new bit, in 1/32768ths: 2/(2n+3) of the way, fast while young, slower with age
+const DT = new Int32Array(LIMIT + 1);
+for (let n = 0; n <= LIMIT; n++) DT[n] = Math.floor(65536 / (2 * n + 3));
+
+function freshModel(room) {
+  return { P: new Uint16Array(TOTAL).fill(32768), N: new Uint8Array(TOTAL), W: new Int32Array(512 * INPUTS).fill(W_INIT),
+    ht: new Int32Array(1 << HBITS), buf: new Uint8Array(room), len: 0, hist: 0, hist2: 0, word: 0, mptr: 0, mlen: 0 };
+}
+function copyModel(m, room) {
+  const buf = new Uint8Array(m.len + room); buf.set(m.buf.subarray(0, m.len));
+  return { P: m.P.slice(), N: m.N.slice(), W: m.W.slice(), ht: m.ht.slice(), buf, len: m.len, hist: m.hist, hist2: m.hist2, word: m.word, mptr: m.mptr, mlen: m.mlen };
+}
+
+// LENDING a primed model to one message, so a short message does not pay for copying 14 MB of tables: the message
+// writes straight into the primed tables, the first write to each slot records what the slot held, and giveBack puts
+// every one of them back before encode or decode returns. The weights (14 KB) and the history are copied as before.
+// A message over IN_PLACE copies the whole model instead. Both paths make the same predictions bit for bit (tested).
+const IN_PLACE = 1 << 20;
+function lend(m, room) {
+  if (!m.E) { m.E = new Uint32Array(TOTAL); m.EH = new Uint32Array(1 << HBITS); m.ep = 0; }
+  m.ep = (m.ep + 1) >>> 0;
+  if (m.ep === 0) { m.E.fill(0); m.EH.fill(0); m.ep = 1; }        // the stamp wrapped after 2^32 messages: start clean
+  const buf = new Uint8Array(m.len + room); buf.set(m.buf.subarray(0, m.len));
+  return { model: { P: m.P, N: m.N, W: m.W.slice(), ht: m.ht, buf, len: m.len, hist: m.hist, hist2: m.hist2, word: m.word, mptr: m.mptr, mlen: m.mlen },
+    log: { ep: m.ep, E: m.E, EH: m.EH, J: new Int32Array(4096), jn: 0, H: new Int32Array(1024), hn: 0 } };
+}
+function giveBack(m, log) {
+  for (let i = 0; i !== log.jn; i += 2) { const v = log.J[i + 1]; m.P[log.J[i]] = v & 0xffff; m.N[log.J[i]] = v >>> 16; }
+  for (let i = 0; i !== log.hn; i += 2) m.ht[log.H[i]] = log.H[i + 1];
+}
+const block = (x, salt) => ((Math.imul(x, 0x9E3779B1) ^ Math.imul(salt, 0x85EBCA77)) >>> (32 - TBITS + 8)) << 8;   // a 256-slot block per context
+
+// One model walking one stream: p() is the probability that the next bit is 1; learn(y, p) takes the bit in; save()
+// writes the walker's running state back into the model (prime keeps it; encode and decode throw their copy away).
+// Written out input by input: this loop runs eight times a byte, and every name below is a local.
+function walker(m, log) {
+  const P = m.P, N = m.N, W = m.W, buf = m.buf, ht = m.ht, E = log ? log.E : null, EH = log ? log.EH : null, ep = log ? log.ep : 0;
+  let hist = m.hist, hist2 = m.hist2, word = m.word, mptr = m.mptr, mlen = m.mlen, len = m.len;
+  let c0 = 1, k = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, bw = 0, ws = 0;
+  let s0 = 0, s1 = 0, s2 = 0, s3 = 0, s4 = 0, s5 = 0, s6 = -1, t0 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
+  const bases = () => {
+    b1 = OFF[1] + ((hist & 0xff) << 8); b2 = OFF[2] + block(hist & 0xffff, 2); b3 = OFF[3] + block(hist & 0xffffff, 3);
+    b4 = OFF[4] + block(hist, 4); bw = OFF[5] + block(word, 5);
+  };
+  bases();
+  const keep = (s) => {                                            // a lent model: what this slot held, the first time only
+    E[s] = ep;
+    if (log.jn === log.J.length) { const g = new Int32Array(log.J.length * 2); g.set(log.J); log.J = g; }
+    log.J[log.jn] = s; log.J[log.jn + 1] = P[s] | (N[s] << 16); log.jn += 2;
+  };
+  const state = (s, y) => { if (E && E[s] !== ep) keep(s); const n = N[s]; P[s] += ((y ? 65535 - P[s] : -P[s]) * DT[n]) >> 15; if (n < LIMIT) N[s] = n + 1; };
+  const weight = (i, t, err) => { W[ws + i] = Math.max(-W_MAX, Math.min(W_MAX, W[ws + i] + ((t * err + 32768) >> 16))); };
+  return {
+    p() {
+      s0 = c0; s1 = b1 | c0; s2 = b2 | c0; s3 = b3 | c0; s4 = b4 | c0; s5 = bw | c0; s6 = -1;
+      if (mlen !== 0) { const e = buf[mptr]; if (((e | 256) >> (8 - k)) === c0) s6 = MATCH + Math.min(mlen, 31) * 2 + ((e >> (7 - k)) & 1); }
+      ws = (c0 + (s6 !== -1 ? 256 : 0)) * INPUTS;
+      t0 = ST[P[s0] >>> 4]; t1 = ST[P[s1] >>> 4]; t2 = ST[P[s2] >>> 4]; t3 = ST[P[s3] >>> 4]; t4 = ST[P[s4] >>> 4]; t5 = ST[P[s5] >>> 4];
+      t6 = s6 !== -1 ? ST[P[s6] >>> 4] : 0;
+      const dot = t0 * W[ws] + t1 * W[ws + 1] + t2 * W[ws + 2] + t3 * W[ws + 3] + t4 * W[ws + 4] + t5 * W[ws + 5] + t6 * W[ws + 6];
+      const d = Math.max(-2047, Math.min(2047, Math.floor(dot / 65536)));   // squash, inlined: 1..4094
+      const f = d & 127, i = (d >> 7) + 16;
+      return (SQ[i] * (128 - f) + SQ[i + 1] * f + 64) >> 7;
+    },
+    learn(y, q) {
+      const err = ((y << 12) - q) * LR;                                // |t·err| < 2^26: each shift below is an exact floor
+      weight(0, t0, err); weight(1, t1, err); weight(2, t2, err); weight(3, t3, err); weight(4, t4, err); weight(5, t5, err); weight(6, t6, err);
+      state(s0, y); state(s1, y); state(s2, y); state(s3, y); state(s4, y); state(s5, y);
+      if (s6 !== -1) state(s6, y);
+      c0 = (c0 << 1) | y; k++;
+      if (k === 8) {
+        const byte = c0 & 255;
+        buf[len] = byte; len++;
+        if (mlen !== 0 && buf[mptr] === byte) { mlen = Math.min(mlen + 1, 65535); mptr++; } else mlen = 0;
+        hist2 = ((hist2 << 8) | (hist >>> 24)) & 0xffff;
+        hist = ((hist << 8) | byte) >>> 0;
+        const wordy = (byte >= 48 && byte <= 57) || (byte >= 65 && byte <= 90) || (byte >= 97 && byte <= 122) || byte >= 128;
+        word = wordy ? Math.imul(word ^ byte, 0x01000193) >>> 0 : 0;
+        if (len >= MINLEN) {
+          const h = ((Math.imul(hist, 0x9E3779B1) ^ Math.imul(hist2, 0x85EBCA77)) >>> 0) >>> (32 - HBITS);
+          if (mlen === 0) {
+            const at = ht[h];
+            if (at !== 0) {
+              const top = Math.min(32, at);                               // compare back at most 32 bytes, never before 0
+              let L = 0;
+              while (L !== top && buf[at - 1 - L] === buf[len - 1 - L]) L++;
+              if (L >= MINLEN) { mlen = L; mptr = at; }
+            }
+          }
+          if (EH && EH[h] !== ep) {
+            EH[h] = ep;
+            if (log.hn === log.H.length) { const g = new Int32Array(log.H.length * 2); g.set(log.H); log.H = g; }
+            log.H[log.hn] = h; log.H[log.hn + 1] = ht[h]; log.hn += 2;
+          }
+          ht[h] = len;
+        }
+        c0 = 1; k = 0; bases();
+      }
+    },
+    save() { m.hist = hist; m.hist2 = hist2; m.word = word; m.mptr = mptr; m.mlen = mlen; m.len = len; },
+  };
+}
+
+/** A model that has read `dict`: pass it to encode and decode as the shared dictionary. */
+function prime(dict) {
+  const d = dict instanceof Uint8Array ? dict : new Uint8Array(0);
+  const m = freshModel(d.length), w = walker(m);
+  for (let i = 0; i < d.length; i++) for (let b = 7; b >= 0; b--) { const y = (d[i] >> b) & 1; w.learn(y, w.p()); }
+  w.save();
+  return m;
+}
+
+// FNV-1a over the input: four bytes that let decode refuse a stream it did not read correctly
+function check(bytes) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < bytes.length; i++) h = Math.imul(h ^ bytes[i], 0x01000193);
+  return h >>> 0;
+}
+const isPrimed = (m) => !!m && m.P instanceof Uint16Array && m.P.length === TOTAL && m.N instanceof Uint8Array && m.buf instanceof Uint8Array;
+// the model a message is coded with: a lent primed model (short), a copy of it (long), or a fresh one (no dictionary)
+function start(primed, room, copy) {
+  if (!isPrimed(primed)) return { model: freshModel(room), log: null };
+  return room <= IN_PLACE && copy !== true ? lend(primed, room) : { model: copyModel(primed, room), log: null };
+}
+const opt = (o) => (o && typeof o === 'object' ? o : {});
+
+/** bytes → LIGHT bytes. opts.copy: code with a copy of the primed model even when short (the tests use it) */
+function encode(bytes, primed, opts) {
+  if (!(bytes instanceof Uint8Array)) return { ok: false, why: 'not bytes' };
+  if (!fits(bytes.length)) return { ok: false, why: 'more than ' + MAX_BYTES + ' bytes' };
+  const out = [];
+  for (let n = bytes.length; ; ) { const b = n % 128; n = Math.floor(n / 128); if (n === 0) { out.push(b); break; } out.push(b | 128); }
+  const c = check(bytes);
+  out.push(c >>> 24, (c >>> 16) & 255, (c >>> 8) & 255, c & 255);
+  const run = start(primed, bytes.length, opt(opts).copy), w = walker(run.model, run.log);
+  let x1 = 0, x2 = 0xffffffff;
+  try {
+    for (let i = 0; i < bytes.length; i++) {
+      for (let b = 7; b >= 0; b--) {
+        const y = (bytes[i] >> b) & 1, q = w.p(), r = x2 - x1;
+        const mid = x1 + (r >>> 12) * q + (((r & 4095) * q) >>> 12);
+        if (y) x2 = mid; else x1 = mid + 1;
+        w.learn(y, q);
+        for (let g = 0; g < 32 && ((x1 ^ x2) & 0xff000000) === 0; g++) { out.push(x2 >>> 24); x1 = (x1 << 8) >>> 0; x2 = ((x2 << 8) | 255) >>> 0; }   // the cap (max valid renorm is 2) only bounds a runaway, so no kernel can hang
+      }
+    }
+  } finally { if (run.log) giveBack(primed, run.log); }
+  out.push(x1 >>> 24, (x1 >>> 16) & 255, (x1 >>> 8) & 255, x1 & 255);
+  return { ok: true, bytes: Uint8Array.from(out) };
+}
+
+/** LIGHT bytes → bytes, or a reason. opts.max: refuse a stream that says it holds more (default MAX_BYTES); opts.copy as encode */
+function decode(light, primed, opts) {
+  if (!(light instanceof Uint8Array)) return { ok: false, why: 'not bytes' };
+  let n = 0, at = 0, scale = 1, done = false;
+  for (let k = 0; k !== 5 && !done; k++) {
+    if (at === light.length) return { ok: false, why: 'no length' };
+    const b = light[at++];
+    n += (b & 127) * scale; scale *= 128;
+    done = b < 128;
+  }
+  if (!done) return { ok: false, why: 'no length' };
+  const o = opt(opts), max = Number.isSafeInteger(o.max) && o.max >= 0 ? Math.min(o.max, MAX_BYTES) : MAX_BYTES;
+  if (n > max) return { ok: false, why: 'more than ' + max + ' bytes' };
+  if (light.length < at + 4) return { ok: false, why: 'no check' };
+  const want = ((light[at] << 24) | (light[at + 1] << 16) | (light[at + 2] << 8) | light[at + 3]) >>> 0;
+  at += 4;
+  const run = start(primed, n, o.copy), w = walker(run.model, run.log);
+  let x1 = 0, x2 = 0xffffffff, x = 0;
+  for (let j = 0; j !== 4; j++) x = ((x << 8) | (light[at++] | 0)) >>> 0;
+  const out = new Uint8Array(n);
+  try {
+    for (let i = 0; i !== n; i++) {
+      let c = 0;
+      for (let b = 0; b < 8; b++) {
+        const q = w.p(), r = x2 - x1;
+        const mid = x1 + (r >>> 12) * q + (((r & 4095) * q) >>> 12);
+        const y = x <= mid ? 1 : 0;
+        if (y) x2 = mid; else x1 = mid + 1;
+        w.learn(y, q);
+        c = (c << 1) | y;
+        for (let g = 0; g < 32 && ((x1 ^ x2) & 0xff000000) === 0; g++) { x1 = (x1 << 8) >>> 0; x2 = ((x2 << 8) | 255) >>> 0; x = ((x << 8) | (light[at++] | 0)) >>> 0; }   // same cap as encode, so the two stay in step
+      }
+      out[i] = c;
+    }
+  } finally { if (run.log) giveBack(primed, run.log); }
+  if (check(out) !== want) return { ok: false, why: 'the check does not match: wrong dictionary, or the bytes were changed' };
+  return { ok: true, bytes: out };
+}
+return { MAX_BYTES, fits, TBITS, INPUTS, squash, stretch, IN_PLACE, prime, encode, decode };
+})();
+
+// ── vendor/light/sha256.mjs
+const M61 = (() => {
+// light/sha256.mjs — SHA-256 (FIPS 180-4), pure and synchronous, so a dictionary's id and a vault entry's hash are the
+// same bytes in Node and in a browser tab. Total: anything that is not a Uint8Array is hashed as no bytes.
+//   sha256(bytes) → Uint8Array(32)      hex(bytes) → lowercase hex
+const K = new Uint32Array([0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786,
+  0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
+  0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb,
+  0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f,
+  0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2]);
+const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+
+function sha256(input) {
+  const bytes = input instanceof Uint8Array ? input : new Uint8Array(0);
+  const l = bytes.length, blocks = Math.floor((l + 8) / 64) + 1, buf = new Uint8Array(blocks * 64);
+  buf.set(bytes); buf[l] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(buf.length - 8, Math.floor(l / 0x20000000)); dv.setUint32(buf.length - 4, (l * 8) >>> 0);
+  const H = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+  const w = new Uint32Array(64);
+  for (let o = 0; o < buf.length; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+    }
+    let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+      const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
+  }
+  const out = new Uint8Array(32), ov = new DataView(out.buffer);
+  for (let i = 0; i < 8; i++) ov.setUint32(i * 4, H[i]);
+  return out;
+}
+const hex = (u8) => Array.from(u8 instanceof Uint8Array ? u8 : [], (b) => b.toString(16).padStart(2, '0')).join('');
+return { sha256, hex };
+})();
+
+// ── vendor/light/vault.mjs
+const M62 = (() => {
+// ════════════════════════════════════════════════════════════════
+// light/vault.mjs — many files as one LIGHT vault: how a store (the memory, a ledger, a folder of records) is kept in
+// LIGHT. One solid stream, so what files share — headings, keys, whole lines — is paid for once. Every entry carries the
+// SHA-256 of its bytes, and unpack refuses the vault unless every one matches; a path that could reach outside its
+// folder is refused too. Pure and total.
+//
+//   'LVT1' · version 1 · dictionary id (u32, 0 = none) · LIGHT codec bytes of:
+//      varint count · count × (varint path length · UTF-8 path · varint size · 32-byte SHA-256) · the files' bytes, in order
+//
+//   pack(entries, { dictId, primed })  → { ok, bytes, files, in }     entries = [{ path, bytes }]
+//   unpack(vault, dictFor, { max })    → { ok, entries } | { ok:false, why }
+//   safePath(path)                     → whether a path stays inside the folder it is unpacked into
+// ════════════════════════════════════════════════════════════════
+const { encode, decode, MAX_BYTES } = M60;
+const { sha256 } = M61;
+
+const VMAGIC = Object.freeze([0x4c, 0x56, 0x54, 0x31]);  // 'LVT1'
+const VVERSION = 1, VHEADER = 9, MAX_FILES = 100000, MAX_PATH = 1024;
+const te = new TextEncoder();
+
+/** A relative path of plain segments: no root, no drive, no '..', no backslash, no control characters. */
+function safePath(p) {
+  if (typeof p !== 'string' || p.length === 0 || p.length > MAX_PATH) return false;
+  if (p.startsWith('/') || p.includes('\\') || /^[a-zA-Z]:/.test(p) || /[\u0000-\u001f]/.test(p)) return false;
+  return p.split('/').every((seg) => seg.length > 0 && seg !== '.' && seg !== '..');
+}
+
+function varint(out, n) { for (;;) { const b = n % 128; n = Math.floor(n / 128); if (n === 0) { out.push(b); return; } out.push(b | 128); } }
+
+function pack(entries, opts) {
+  const o = opts && typeof opts === 'object' ? opts : {};
+  const dictId = Number.isInteger(o.dictId) && o.dictId >= 0 && o.dictId <= 0xffffffff ? o.dictId : 0;
+  if (dictId !== 0 && !o.primed) return { ok: false, why: 'a dictionary id needs its primed model' };
+  if (!Array.isArray(entries) || entries.length > MAX_FILES) return { ok: false, why: 'entries is a list of at most ' + MAX_FILES };
+  const seen = new Set(), head = [];
+  let size = 0;
+  varint(head, entries.length);
+  for (const e of entries) {
+    if (!e || !safePath(e.path)) return { ok: false, why: 'a path is not safe: ' + String(e && e.path).slice(0, 80) };
+    if (seen.has(e.path)) return { ok: false, why: 'a path appears twice: ' + e.path };
+    if (!(e.bytes instanceof Uint8Array)) return { ok: false, why: 'not bytes: ' + e.path };
+    seen.add(e.path);
+    const p = te.encode(e.path);
+    varint(head, p.length); for (const b of p) head.push(b);
+    varint(head, e.bytes.length); for (const b of sha256(e.bytes)) head.push(b);
+    size += e.bytes.length;
+  }
+  if (head.length + size > MAX_BYTES) return { ok: false, why: 'more than ' + MAX_BYTES + ' bytes' };
+  const plain = new Uint8Array(head.length + size);
+  plain.set(head, 0);
+  let at = head.length;
+  for (const e of entries) { plain.set(e.bytes, at); at += e.bytes.length; }
+  const c = encode(plain, dictId === 0 ? undefined : o.primed);
+  if (!c.ok) return c;
+  const out = new Uint8Array(VHEADER + c.bytes.length), dv = new DataView(out.buffer);
+  out.set(VMAGIC, 0); out[4] = VVERSION; dv.setUint32(5, dictId); out.set(c.bytes, VHEADER);
+  return { ok: true, bytes: out, files: entries.length, in: size };
+}
+
+function unpack(vault, dictFor, opts) {
+  try {
+    if (!(vault instanceof Uint8Array) || vault.length < VHEADER) return { ok: false, why: 'not a LIGHT vault' };
+    for (let i = 0; i < 4; i++) if (vault[i] !== VMAGIC[i]) return { ok: false, why: 'not a LIGHT vault: it does not begin with LVT1' };
+    if (vault[4] !== VVERSION) return { ok: false, why: 'vault version ' + vault[4] + ' is not spoken here' };
+    const dictId = new DataView(vault.buffer, vault.byteOffset, vault.byteLength).getUint32(5);
+    const primed = dictId === 0 ? undefined : typeof dictFor === 'function' ? dictFor(dictId) : null;
+    if (primed === null || primed === false) return { ok: false, why: 'dictionary ' + dictId.toString(16).padStart(8, '0') + ' is not held here' };
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const d = decode(vault.subarray(VHEADER), primed, { max: o.max });
+    if (!d.ok) return { ok: false, why: 'the vault does not decode: ' + d.why };
+    const b = d.bytes;
+    let at = 0;
+    const num = () => {
+      let n = 0, scale = 1;
+      for (let k = 0; k < 6; k++) { if (at >= b.length) return -1; const x = b[at++]; n += (x & 127) * scale; scale *= 128; if (x < 128) return n; }
+      return -1;
+    };
+    const count = num();
+    if (count < 0 || count > MAX_FILES) return { ok: false, why: 'the file count is not readable' };
+    const heads = [], td = new TextDecoder('utf-8', { fatal: true });
+    for (let i = 0; i < count; i++) {
+      const pl = num();
+      if (pl < 1 || pl > MAX_PATH * 4 || at + pl > b.length) return { ok: false, why: 'entry ' + i + ': the path is not readable' };
+      let path;
+      try { path = td.decode(b.subarray(at, at + pl)); } catch { return { ok: false, why: 'entry ' + i + ': the path is not UTF-8' }; }
+      at += pl;
+      if (!safePath(path)) return { ok: false, why: 'entry ' + i + ': the path is not safe' };
+      const size = num();
+      if (size < 0 || at + 32 > b.length) return { ok: false, why: 'entry ' + i + ': the size is not readable' };
+      heads.push({ path, size, sha: b.subarray(at, at + 32) });
+      at += 32;
+    }
+    const entries = [], seen = new Set();
+    for (const h of heads) {
+      if (seen.has(h.path)) return { ok: false, why: 'a path appears twice: ' + h.path };
+      seen.add(h.path);
+      if (at + h.size > b.length) return { ok: false, why: h.path + ': the vault ends early' };
+      const bytes = b.slice(at, at + h.size);
+      at += h.size;
+      const got = sha256(bytes);
+      for (let k = 0; k < 32; k++) if (got[k] !== h.sha[k]) return { ok: false, why: h.path + ': its SHA-256 does not match' };
+      entries.push({ path: h.path, bytes });
+    }
+    if (at !== b.length) return { ok: false, why: 'bytes after the last file' };
+    return { ok: true, entries, dictId };
+  } catch {
+    return { ok: false, why: 'the vault failed closed' };
+  }
+}
+return { VMAGIC, VVERSION, safePath, pack, unpack };
+})();
+
+// ── src/export.mjs
+const M63 = (() => {
+// export.mjs — everything on the screen as a file that belongs to whoever loaded the data. What is drawn and what is saved
+// are the same rows, so nothing is shown that cannot leave with its owner.
+//   curve(job)                     → [[period, earlier, later]]: the height above background at every period tried
+//   path(series, job)              → [[move, value]]: the series through both windows, thinned to what a screen can show
+//   csv(head, rows) · rows(text)   → rows as a CSV, and back
+//   pack(receipt, curve, path)     → the replay: one LIGHT vault holding the signed receipt and the two drawings
+//   reopen(bytes)                  → { receipt, curve, path } when the receipt verifies and the spectrum is the one its peaks
+//                                    were measured on, or { why }
+//   named(file, what)              → 'prices.receipt.json'
+//   folder([{ name, receipt, why }]) → the files dropped together, as files to save: every reading's receipt, and one table
+//                                    of what was said of each of them, the ones that could not be read included
+//   zip([{ name, bytes }])         → one zip any computer opens: every file whole, and the same bytes every time (the shape of
+//                                    seed-laptop's own writer, on the crc32 pinned here)
+const { structureW } = M3;
+const { pack: vault, unpack } = M62;
+const { crc32 } = M55;
+const { level } = M17;
+const { strict } = M46;
+const { sig } = M13;
+const { calm } = M12;
+
+const TAU = 2 * Math.PI, SHOWN = 700;
+
+const curve = calm(({ first, sc, late }) => first.us.map((u, i) => [sig(TAU / u), sig(first.S[i] / level(first, u)), sig(structureW(late.x, sc.ws, u) / level(sc, u))]));
+
+const path = calm((series, job) => {
+  const all = job.at.map((row, j) => [j, series.values[row]]), wide = Math.ceil(all.length / SHOWN), out = [];
+  for (let a = 0; a < all.length; a += wide) {
+    const some = all.slice(a, a + wide), low = some.reduce((p, q) => (q[1] < p[1] ? q : p)), high = some.reduce((p, q) => (q[1] > p[1] ? q : p));
+    out.push(...[low, high].sort((p, q) => p[0] - q[0]).filter((p, i, two) => i === 0 || p !== two[0]));
+  }
+  return out;
+});
+
+const csv = calm((head, list) => [head, ...list].map((r) => r.join(',')).join('\n') + '\n');
+const rows = calm((text) => text.trim().split('\n').slice(1).map((l) => l.split(',').map(Number)));
+
+const te = new TextEncoder(), td = new TextDecoder();
+const FILES = ['receipt.json', 'spectrum.csv', 'path.csv'];
+const pack = calm((receipt, spectrum, line) => {
+  const parts = [JSON.stringify(receipt), csv(['period', 'earlier', 'later'], spectrum), csv(['move', 'value'], line)];
+  const made = vault(FILES.map((p, i) => ({ path: p, bytes: te.encode(parts[i]) })));
+  return made.ok ? made.bytes : null;
+});
+
+/** on(spectrum, peak) → beside the peak's own frequency the spectrum comes up to the height the receipt gives it */
+const on = (spectrum, p) => { const u = (r) => TAU / r[0], step = u(spectrum[1]) - u(spectrum[0]); return spectrum.some((r) => Math.round((u(r) - p.u) / (2 * step)) === 0 && Math.round((4 * r[1]) / p.early) === 4); };
+
+const reopen = calm((bytes) => {
+  const u = unpack(bytes);
+  if (!u.ok) return { why: `this replay cannot be opened: ${u.why}` };
+  if (u.entries.map((e) => e.path).join() !== FILES.join()) return { why: 'this is a LIGHT file, and not a replay from this instrument' };
+  const [first, second, third] = u.entries.map((e) => td.decode(e.bytes)), { receipt, ...v } = strict(first), spectrum = rows(second), line = rows(third);
+  if (!v.valid) return { why: `the receipt inside it does not verify: ${v.why}` };
+  return (receipt.peaks || []).every((p) => on(spectrum, p)) ? { receipt, curve: spectrum, path: line } : { why: 'the spectrum inside it is not the one its receipt was measured on' };
+});
+
+const named = calm((file, what) => `${file.replace(/\.[^.]*$/, '').replace(/[^\w.-]+/g, '-') || 'series'}.${what}`);
+
+const cell = (x) => `"${String(x).split('"').join('""')}"`, HEAD = ['file', 'verdict', 'cycles_tried', 'cycles_alive', 'periods_alive', 'unit', 'share_foretold', 'receipt', 'receipt_sha256', 'why_not'];
+// what a receipt has to say of its file: a filing has a verdict and no spectrum, and a series too short for one has a reason
+const said = (r) => {
+  if (r.kind === 'filing') return [r.gate.last.verdict, '', '', '', '', '', ''];
+  if (r.refused) return [r.refused.word, '', '', '', '', '', r.refused.why];
+  return [r.gate.last.verdict, r.peaks.length, r.forward.alive, r.peaks.filter((p) => p.alive).map((p) => p.period).join(' '), r.series.unit, r.forward.foretold, ''];
+};
+const folder = calm((list) => {
+  const kept = list.map(({ receipt: r }, i) => r && { name: `receipts/${i + 1}-${named(r.file.name, 'receipt.json')}`, bytes: te.encode(JSON.stringify(r, null, 1) + '\n') });
+  const told = list.map(({ name, receipt: r, why }, i) => {
+    const [reason, ...rest] = (r ? said(r) : ['NOT READ', '', '', '', '', '', why]).reverse();
+    return [cell(name), ...rest.reverse(), ...(r ? [kept[i].name, r.receiptHash] : ['', '']), cell(reason)];
+  });
+  return [{ name: 'summary.csv', bytes: te.encode(csv(HEAD, told)) }, ...kept.filter(Boolean)];
+});
+
+const le = (n, width) => Array.from({ length: width }, (_, i) => (n >>> (8 * i)) & 255), sizes = (parts) => parts.reduce((s, p) => s + p.length, 0);
+const zip = calm((files) => {
+  const body = [], list = [];
+  for (const { name, bytes } of files) {
+    const n = te.encode(name), about = [20, 0, 0, 8, ...le(0, 4), ...le(33, 2), ...le(crc32(bytes), 4), ...le(bytes.length, 4), ...le(bytes.length, 4), ...le(n.length, 2), 0, 0];
+    list.push([80, 75, 1, 2, 20, 0, ...about, ...le(0, 10), ...le(sizes(body), 4)], n);
+    body.push([80, 75, 3, 4, ...about], n, bytes);
+  }
+  const parts = [...body, ...list, [80, 75, 5, 6, ...le(0, 4), ...le(files.length, 2), ...le(files.length, 2), ...le(sizes(list), 4), ...le(sizes(body), 4), 0, 0]], out = new Uint8Array(sizes(parts));
+  parts.reduce((at, p) => { out.set(p, at); return at + p.length; }, 0);
+  return out;
+});
+return { curve, path, csv, rows, pack, reopen, named, folder, zip };
+})();
+
+// ── src/rules.mjs
+const M64 = (() => {
+// rules.mjs — every number the instrument is allowed to know in advance, in one frozen place. Nothing here is tuned on a
+// series the sealed run reports. The one trained number, the dial, is not here: it is chosen on each series' own
+// validation window, from the engine's own grid.
+const RULES = Object.freeze({
+  sigmas: Object.freeze([0.3, 0.45, 0.6, 0.8, 1.2]),   // the engine's grid (look2, params2): the window's width, in half-windows
+  cap: 2048,          // the most moves in one window
+  least: 64,          // the fewest: a shorter window is refused, never answered
+  cycles: 4,          // a period must fit at least this many times inside the validation window
+  over: 3,            // frequency steps per independent frequency
+  guard: 3,           // two peaks closer than this many independent frequencies are one peak
+  peaks: 12,          // the most periods carried forward
+  few: 3,             // the fewest: the tallest three are always tried, so there is always something to be wrong about
+  climbs: 24,         // steps that pin a peak's exact period between two grid frequencies
+  ridge: 1e-6,        // per move: keeps the engine's least squares solvable, and moves nothing
+  copies: 40,         // strong copies of each kind behind each dial setting's score
+  draws: 1999,        // surrogates per null
+  alpha: 0.01,        // family-wise level of each null: a peak must beat every one of them
+  first: 199,         // for the thousands of noise readings: copies in the first, short trial
+  hint: 6,            // ... and how many of them may reach a peak before it is called dead there
+  rounds: 8,          // amplitude-adjustment rounds of an IAAFT surrogate
+  flow: 20,           // moves the order-flow and risk readers look back over
+  strength: 8,        // evidence is a whole number from 1 to this
+  middle: 1 / 3,      // the share of validation readings a reader calls neither way, on each side of the middle
+  limit: 0.95,        // the risk reader's limits: this quantile of the validation window
+  shifts: 40,         // spreads the blind low-discrepancy control may choose from
+  seed: 20261228,     // the dice
+});
+return { RULES };
+})();
+
+// ── src/rules2.mjs
+const M65 = (() => {
+// rules2.mjs — round two's rules: every one of round one's, as it was sealed, and one more.
+const { RULES } = M64;
+
+const RULES2 = Object.freeze({
+  ...RULES,
+  beats: 999,         // copies of each kind that every hand of the calendar is tried against
+});
+return { RULES2 };
+})();
+
+// ── src/ladder.mjs
+const M66 = (() => {
+// ladder.mjs — how hard this machine should work. The rungs are the ones the Konomi device ladder already runs on
+// (konomi-mesh: laptop, phone, tiny node). Every rung keeps the whole trial, every null and the same bar; what changes is
+// how many copies stand against a peak and against a hand of the calendar, and how long a window may be. A receipt carries
+// its own rules, so a phone's reading says it was read by a phone's rules, and verifies like any other.
+//   rung(rungs, machine)  → { id, title, workers, rule }     machine: { touch, cores, memory (GB), small }
+//   LOAD                  → what each rung asks of a machine
+const { RULES2 } = M65;
+const { calm } = M12;
+
+const LOAD = Object.freeze({
+  laptop: Object.freeze({ cap: 2048, draws: 1999, beats: 999, most: 8 }),
+  phone: Object.freeze({ cap: 1024, draws: 999, beats: 499, most: 4 }),
+  node: Object.freeze({ cap: 512, draws: 499, beats: 199, most: 1 }),
+});
+
+const rung = calm((rungs, { touch, cores, memory, small }) => {
+  const id = cores <= 2 || memory < 2 ? 'node' : touch && small ? 'phone' : 'laptop', { cap, draws, beats, most } = LOAD[id];
+  return { id, title: rungs.rungs[id].title, workers: Math.max(1, Math.min(most, cores - 1)), rule: { ...RULES2, cap, draws, beats } };
+});
+return { LOAD, rung };
+})();
+
 // ── vendor/docdec/pdfsyntax.mjs
-const M59 = (() => {
+const M67 = (() => {
 // pdfsyntax.mjs — the grammar of a PDF file, read on this computer with nothing fetched: its objects (numbers, names, strings, arrays, dictionaries, references,
 // streams), the table of every object in the file, the compressed object streams, and the filters that unsqueeze a stream. A PDF's object table is rebuilt by reading the
 // file itself, not by trusting its cross-reference table, so a file whose table is damaged, or that was edited by appending, still opens: where an object is defined twice,
@@ -6144,7 +6923,7 @@ const M59 = (() => {
 //   doc.decode(stream)         → { ok, bytes } | { ok:false, why }      the stream's bytes through every filter it names
 //   doc.trailer, doc.encrypted, doc.numbers (every live object number, ascending)
 // Pure and total: hostile input never throws.
-const { zlib, inflateRaw } = M57;
+const { zlib, inflateRaw } = M58;
 
 class Name { constructor(v) { this.v = v; } }
 class Op { constructor(v) { this.v = v; } }
@@ -6468,7 +7247,7 @@ return { Name, Op, Ref, Str, skipWs, parseValue, load, default: DEFAULT };
 })();
 
 // ── vendor/docdec/pdffont.mjs
-const M60 = (() => {
+const M68 = (() => {
 // pdffont.mjs — what the bytes of a PDF's text mean. A PDF does not store letters; it stores codes, and each font says which letter a code stands for and how far to move
 // along after drawing it. This reads that out of a font dictionary: the ToUnicode map the producer left for exactly this purpose, else the font's named encoding with its
 // listed differences, and the width of every code so the reader can tell a gap between words from a gap between letters. A code it cannot turn into a letter is counted,
@@ -6476,7 +7255,7 @@ const M60 = (() => {
 //   parseCMap(bytes)        → { spaces: [{ lo, hi, n }], chars: Map code → string, ranges: [{ lo, hi, units }] }
 //   loadFont(doc, fontDict) → { kind, name, decode(str) → { glyphs: [{ u, w, space }], unmapped } }
 // Pure and total: hostile input never throws.
-const { parseValue, Name, Str, Op, Ref } = M59;
+const { parseValue, Name, Str, Op, Ref } = M67;
 
 const WIN = '\u20ac\ufffd\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\ufffd\u017d\ufffd\ufffd\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\ufffd\u017e\u0178';
 const MAC = '\u00c4\u00c5\u00c7\u00c9\u00d1\u00d6\u00dc\u00e1\u00e0\u00e2\u00e4\u00e3\u00e5\u00e7\u00e9\u00e8\u00ea\u00eb\u00ed\u00ec\u00ee\u00ef\u00f1\u00f3\u00f2\u00f4\u00f6\u00f5\u00fa\u00f9\u00fb\u00fc\u2020\u00b0\u00a2\u00a3\u00a7\u2022\u00b6\u00df\u00ae\u00a9\u2122\u00b4\u00a8\u2260\u00c6\u00d8\u221e\u00b1\u2264\u2265\u00a5\u00b5\u2202\u2211\u220f\u03c0\u222b\u00aa\u00ba\u03a9\u00e6\u00f8\u00bf\u00a1\u00ac\u221a\u0192\u2248\u2206\u00ab\u00bb\u2026\u00a0\u00c0\u00c3\u00d5\u0152\u0153\u2013\u2014\u201c\u201d\u2018\u2019\u00f7\u25ca\u00ff\u0178\u2044\u20ac\u2039\u203a\ufb01\ufb02\u2021\u00b7\u201a\u201e\u2030\u00c2\u00ca\u00c1\u00cb\u00c8\u00cd\u00ce\u00cf\u00cc\u00d3\u00d4\uf8ff\u00d2\u00da\u00db\u00d9\u0131\u02c6\u02dc\u00af\u02d8\u02d9\u02da\u00b8\u02dd\u02db\u02c7';
@@ -6665,7 +7444,7 @@ return { parseCMap, loadFont, default: DEFAULT };
 })();
 
 // ── vendor/docdec/pdftext.mjs
-const M61 = (() => {
+const M69 = (() => {
 // pdftext.mjs — the words on every page of a PDF, as the lines a person sees. A PDF page is a program that draws letters at positions; this runs that program (the text
 // operators, the matrices that move and scale it, the forms it calls) without drawing anything, keeps where each run of letters lands, and joins the runs into lines: runs
 // on one baseline are one line, left to right, with a space where the gap between them is as wide as a space. Nothing is guessed: a page that holds a picture and next to no
@@ -6676,8 +7455,8 @@ const M61 = (() => {
 //   buildLines(runs) → [string]     runs: [{ x, y, xEnd, size, text }]
 //   mult(a, b)       → the matrix a then b (six numbers each)
 // Pure and total: hostile input never throws.
-const { load, parseValue, Name, Op, Str } = M59;
-const { loadFont } = M60;
+const { load, parseValue, Name, Op, Str } = M67;
+const { loadFont } = M68;
 
 const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : 0);
 const SCAN_CHARS = 25, GARBLED_SHARE = 0.2, MAX_PAGES = 100000, MAX_OPS = 3000000, MAX_FORM_DEPTH = 6, SPACE_EM = 0.15, KERN_SPACE = 140, DOUBLE_EM = 0.1;
@@ -6880,48 +7659,40 @@ const DEFAULT = { SCAN_CHARS, GARBLED_SHARE, MAX_PAGES, MAX_OPS, mult, buildLine
 return { SCAN_CHARS, mult, buildLines, extract, default: DEFAULT };
 })();
 
-// ── vendor/light/sha256.mjs
-const M62 = (() => {
-// light/sha256.mjs — SHA-256 (FIPS 180-4), pure and synchronous, so a dictionary's id and a vault entry's hash are the
-// same bytes in Node and in a browser tab. Total: anything that is not a Uint8Array is hashed as no bytes.
-//   sha256(bytes) → Uint8Array(32)      hex(bytes) → lowercase hex
-const K = new Uint32Array([0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
-  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786,
-  0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
-  0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb,
-  0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
-  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f,
-  0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2]);
-const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+// ── page/reading.mjs
+const M70 = (() => {
+// reading.mjs — from a file to its receipt, one way for both of the things that read: the page's workers and the offline
+// verifier's own --read. Nothing is decided here: it puts the kernels in their order.
+//   load({ text, name, choice, noise, rule })                  → a table as a series, shuffled when noise is asked for
+//   written(file, s, job, result, beats, P, rule)              → the body of its receipt, once its copies are in
+//   filing({ kind, bytes, text, pages, file, rule, seed })     → { receipt } of a set of accounts, or { ok: false, why }
+const { open } = M50;
+const { sure } = M51;
+const { moves } = M15;
+const { scramble } = M52;
+const { ofSeries, ofFiling, seal } = M36;
+const { second, sign } = M44;
+const pulse = M43;
+const { rows, items, evidence } = M54;
+const { extract } = M69;
 
-function sha256(input) {
-  const bytes = input instanceof Uint8Array ? input : new Uint8Array(0);
-  const l = bytes.length, blocks = Math.floor((l + 8) / 64) + 1, buf = new Uint8Array(blocks * 64);
-  buf.set(bytes); buf[l] = 0x80;
-  const dv = new DataView(buf.buffer);
-  dv.setUint32(buf.length - 8, Math.floor(l / 0x20000000)); dv.setUint32(buf.length - 4, (l * 8) >>> 0);
-  const H = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
-  const w = new Uint32Array(64);
-  for (let o = 0; o < buf.length; o += 64) {
-    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
-    for (let i = 16; i < 64; i++) {
-      const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
-      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
-    }
-    let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
-    for (let i = 0; i < 64; i++) {
-      const t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
-      const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
-      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
-    }
-    H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
-  }
-  const out = new Uint8Array(32), ov = new DataView(out.buffer);
-  for (let i = 0; i < 8; i++) ov.setUint32(i * 4, H[i]);
-  return out;
-}
-const hex = (u8) => Array.from(u8 instanceof Uint8Array ? u8 : [], (b) => b.toString(16).padStart(2, '0')).join('');
-return { sha256, hex };
+/** read: what a receipt must say about the file so that it can be read again */
+const load = ({ text, name, choice, noise, rule }) => {
+  const s = open(text, name, choice);
+  if (!s || !s.ok) return { ok: false, why: s ? s.why : 'this file could not be read as a table' };
+  const t = sure(s, rule), read = { ...(noise || (choice && choice.how) ? { moves: moves(t.values, t.how).how } : {}), ...(noise ? { shuffled: noise } : {}) };
+  return { ...s, ...(noise ? scramble(t, 'shuffle', noise, rule) : {}), read };
+};
+
+const written = (file, s, job, result, beats, P, rule) => second(ofSeries({ ...file, ...s.read }, s, job, result, rule), P, P ? pulse.close(P, beats, rule) : null);
+
+/** lineReader: 2 says it was the second line reader, so that a receipt made with the first can still be repeated */
+const filing = ({ kind, bytes, text, pages, file, rule, seed }) => {
+  const doc = kind === 'pdf' ? extract(bytes) : { ok: true, pages: pages || [{ n: 1, state: 'text', lines: rows(text) }] };
+  if (!doc || !doc.ok) return { ok: false, why: `this PDF could not be read: ${doc ? doc.why : 'it is damaged'}` };
+  return { receipt: sign(seal(second(ofFiling({ ...file, lineReader: 2 }, doc.pages, evidence(items(doc.pages)), rule))), seed) };
+};
+return { load, written, filing };
 })();
 
 // verify.mjs — checks an Alpha Sieve receipt on any machine with Node 18 or later. One file, no packages, no network.
@@ -6931,12 +7702,19 @@ return { sha256, hex };
 //   node verify.mjs receipt.json data.csv             all of that, then the whole reading again from the data itself
 //   node verify.mjs receipt.json --signer <print>     and refuse a receipt signed by anyone else
 //
-// It takes a receipt from any round. It ends with 0 when the receipt is good and 1 when it is not. The kernels below are the
-// page's own: only their import and export lines are rewritten, to fit in one file.
+//   node verify.mjs --read prices.csv accounts/       reads files and whole folders as the page does, with no browser: a signed
+//                                                     receipt for each and one table of them all, in a new folder
+//        --out <folder>                               its name (readings; a folder that is there already is never written in)
+//        --key <file>                                 the signing key, made the first time (alpha-sieve.key)
+//        --column <name>, --moves log|diff|asis       which column, and how its moves are taken, when it should not choose
+//
+// It takes a receipt from any round. It ends with 0 when the receipt is good, or when every file was read, and 1 when not. The
+// kernels below are the page's own: only their import and export lines are rewritten, to fit in one file.
 
 
-const { ofSeries, ofFiling, seal } = M36;
-const { VERSION, second } = M44;
+
+const { ofSeries, ofFiling, seal, signer: printOf } = M36;
+const { VERSION, second, sign } = M44;
 const pulse = M43;
 const { strict } = M46;
 const { open: series } = M50;
@@ -6945,15 +7723,58 @@ const { start } = M51;
 const { sized } = M45;
 const { kinds } = M25;
 const { scramble } = M52;
-const { items, evidence, html } = M53;
-const { kind, text, excel, word } = M58;
-const { extract } = M61;
-const { sha256, hex } = M62;
+const first = M53;
+const accounts = M54;
+const { kind, text, excel, word } = M59;
+const { folder } = M63;
+const { LOAD } = M66;
+const { RULES2 } = M65;
+const { load, written, filing } = M70;
+const { extract } = M69;
+const { sha256, hex } = M61;
 
-const args = process.argv.slice(2), at = args.indexOf('--signer'), signer = at >= 0 ? args.splice(at, 2)[1] : undefined, [paper, data] = args;
+const args = process.argv.slice(2), option = (name) => { const i = args.indexOf(name); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
+/** every scrambled copy of one kind of trial, on this one processor */
+const copies = (job, many, draw) => Object.fromEntries(kinds(job.size).map((name) => { process.stdout.write(`  ${many} copies, ${name}        \r`); return [name, draw(name)]; }));
+const trial = (job, P, rule) => ({ sheets: copies(job, rule.draws, (name) => sheet(job, name, 0, rule.draws, rule)), beats: P && copies(job, rule.beats, (name) => pulse.sheet(P, name, 0, rule.beats, rule)) });
+
+/** one file as the page reads it on a laptop: { receipt } or { why } */
+async function reading(name, bytes, seed, choice) {
+  const k = kind(bytes) || { kind: null, why: 'this file could not be opened' }, file = { name, bytes: bytes.length, sha256: hex(sha256(bytes)) }, { cap, draws, beats } = LOAD.laptop, rule = { ...RULES2, cap, draws, beats };
+  if (k.kind === null) return { why: k.why };
+  if (k.kind === 'receipt' || k.kind === 'replay') return { why: 'this is a reading already: check it without --read' };
+  const opened = k.kind === 'word' ? await word(bytes) : k.kind === 'excel' ? await excel(bytes) : { ok: true, text: k.kind === 'pdf' ? null : text(bytes) };
+  if (!opened.ok) return { why: opened.why };
+  if (k.kind !== 'table' && k.kind !== 'excel') return filing({ kind: k.kind, bytes, text: opened.text, pages: opened.pages, file, rule, seed });
+  const s = load({ text: opened.text, name, choice, rule }); if (!s.ok) return { why: s.why };
+  const job = start(s, rule), P = job.refused ? null : pulse.open(s, job, rule), { sheets, beats: rows } = job.refused ? {} : trial(job, P, rule);
+  return { receipt: sign(seal(sized(written(file, s, job, job.refused ? null : end(job, sheets, rule), rows, P, rule), job)), seed) };
+}
+async function readAll() {
+  args.splice(args.indexOf('--read'), 1);
+  const [out, key, column, how] = ['--out', '--key', '--column', '--moves'].map(option), hold = key || 'alpha-sieve.key', no = (why) => { console.error(why); process.exit(2); };
+  if (args.length === 0) no('node verify.mjs --read <file or folder> …  [--out <folder>] [--key <file>] [--column <name>] [--moves log|diff|asis]');
+  if (how !== undefined && !['log', 'diff', 'asis'].includes(how)) no('--moves is log, diff or asis');
+  const all = (path) => { if (!existsSync(path)) no(`${path} is not here`); return statSync(path).isDirectory() ? readdirSync(path).filter((f) => !/^(\.|desktop\.ini$|thumbs\.db$)/i.test(f)).sort().flatMap((f) => all(join(path, f))) : [path]; }, files = args.flatMap(all);
+  if (!existsSync(hold)) { writeFileSync(hold, randomBytes(32).toString('hex') + '\n', { flag: 'wx', mode: 0o600 }); console.log(`A signing key was made: ${hold}. Whoever has it can sign as you.`); }
+  const own = readFileSync(hold, 'utf8').trim(); if (!/^[0-9a-f]{64}$/.test(own)) no(`${hold} is not a signing key`);
+  let to = out || 'readings'; if (out && existsSync(out)) no(`${out} is there already, and nothing in it will be written over`); for (let n = 2; existsSync(to); n++) to = `readings-${n}`;
+  const seed = Uint8Array.from(own.match(/../g), (h) => parseInt(h, 16)), list = [];
+  for (const [i, path] of files.entries()) {
+    const t0 = Date.now(), name = basename(path), got = await reading(name, new Uint8Array(readFileSync(path)), seed, column || how ? { column, how } : undefined).catch((e) => ({ why: String((e && e.message) || e) })), r = got.receipt;
+    list.push({ name, ...got });
+    console.log(`${i + 1} of ${files.length}  ${name}: ${!r ? `not read, ${got.why}` : r.kind === 'filing' ? `${r.gate.last.verdict}, from ${r.lines.length} lines` : r.refused ? `refused, ${r.refused.why}` : `${r.gate.last.verdict}, ${r.forward.alive} of ${r.peaks.length} cycles live`}${' '.repeat(12)}${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  }
+  mkdirSync(join(to, 'receipts'), { recursive: true }); for (const f of folder(list)) writeFileSync(join(to, f.name), f.bytes);
+  const signed = list.find((x) => x.receipt), bad = list.filter((x) => !x.receipt).length;
+  console.log(`${files.length - bad} of ${files.length} read. ${join(to, 'summary.csv')} names every one${signed ? `, and each receipt is signed by ${printOf(signed.receipt)}` : ''}.`);
+  process.exit(bad ? 1 : 0);
+}
+if (args.includes('--read')) await readAll();
+const signer = option('--signer'), [paper, data] = args;
 const say = (ok, name, more = '') => console.log(`${ok ? '  pass ' : '  FAIL '} ${name}${more ? `: ${more}` : ''}`);
 const stop = (why) => { console.log(`\nREJECTED. ${why}`); process.exit(1); };
-if (!paper) { console.log('node verify.mjs receipt.json [data file] [--signer <print>]'); process.exit(2); }
+if (!paper) { console.log('node verify.mjs receipt.json [data file] [--signer <print>]\nnode verify.mjs --read <file or folder> …'); process.exit(2); }
 
 const open = (path) => { try { return new Uint8Array(readFileSync(path)); } catch { return stop(`${path} could not be opened`); } };
 const v = strict(text(open(paper)), signer ? { signer } : {}), { receipt } = v;
@@ -6972,7 +7793,8 @@ if (print !== receipt.file.sha256) stop('This is not the file the receipt was ma
 const what = kind(bytes), two = receipt.v === VERSION, paper_ = two ? second : (body) => body;
 const again = async () => {
   if (receipt.kind === 'filing') {
-    const doc = what.kind === 'pdf' ? extract(bytes).pages : what.kind === 'word' ? (await word(bytes)).pages : [{ n: 1, state: 'text', lines: html(text(bytes)) }];
+    const { rows, items, evidence } = receipt.file.lineReader === 2 ? accounts : { ...first, rows: first.html };                  // the line reader it was made with
+    const doc = what.kind === 'pdf' ? extract(bytes).pages : what.kind === 'word' ? (await word(bytes)).pages : [{ n: 1, state: 'text', lines: rows(text(bytes)) }];
     return seal(paper_(ofFiling(receipt.file, doc, evidence(items(doc)), rule)));
   }
   const table = what.kind === 'excel' ? (await excel(bytes)).text : text(bytes);
@@ -6980,8 +7802,7 @@ const again = async () => {
   if (receipt.file.shuffled) s = { ...s, ...scramble(s, 'shuffle', receipt.file.shuffled, rule) };
   const job = (two ? start : begin)(s, rule);
   if (job.refused) return seal(paper_(ofSeries(receipt.file, s, job, null, rule)));
-  const P = receipt.pulse ? pulse.open(s, job, rule) : null, copies = (many, draw) => Object.fromEntries(kinds(job.size).map((name) => { process.stdout.write(`  reading again: ${many} copies, ${name}        \r`); return [name, draw(name)]; }));
-  const sheets = copies(rule.draws, (name) => sheet(job, name, 0, rule.draws, rule)), beats = P && copies(rule.beats, (name) => pulse.sheet(P, name, 0, rule.beats, rule));
+  const P = receipt.pulse ? pulse.open(s, job, rule) : null, { sheets, beats } = trial(job, P, rule);
   process.stdout.write(`${' '.repeat(60)}\r`);
   const body = paper_(ofSeries(receipt.file, s, job, end(job, sheets, rule), rule), P, P && pulse.close(P, beats, rule));
   return seal(receipt.size ? sized(body, job) : body);
