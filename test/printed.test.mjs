@@ -144,8 +144,9 @@ test('whole: "EQUITY" under "Total assets" is the next heading', () => {
 test('whole: running text with last year first is no heading, and turns no figures round', () => {
   const upper = 'Common stock, 40 shares authorized as of December 31, 2025 and December', piece = '31, 2024; 5 shares issued and outstanding as of December 31, 2025 and', last = 'December 31, 2024, respectively 8 7', left = (...lines) => P.whole([{ n: 1, lines }]).lines;
   assert.deepEqual(P.taken([{ n: 1, lines: [SHEET, YEARS, upper, piece, last, 'Total equity 5 4'] }]).lines.map((l) => [l.now, l.before]), [[5, 4]]); assert.ok(!left(upper, piece, last).includes(piece));
+  const nil = 'December 31, 2024; 0 shares issued and outstanding as of December 31, 2025 and December 31, 2024 — —'; assert.deepEqual(P.taken([{ n: 1, lines: [SHEET, YEARS, 'Preferred stock, 40 shares authorized as of December 31, 2025 and', nil, 'Total equity 5 4'] }]).lines.map((l) => [l.now, l.before]), [[5, 4]], 'a caption with nil in both years');
   // three small words are not yet a sentence, words that go with a date are none, and this year first is no trouble
-  for (const kept of ['2024 shares in issue 2025', 'for the year ended 31 March 2025 for the year ended 31 March 2026', '2025 shares in issue now and 2024', '2025 shares in issue now and 2025']) assert.deepEqual(left(kept), [kept]); assert.deepEqual(left('2024 shares in issue now 2025', 'x'), ['x']);
+  for (const kept of ['2024 shares in issue 2025', 'for the year ended 31 March 2025 for the year ended 31 March 2026', '2025 shares in issue now and 2024', '2025 shares in issue now, 2025 and 2024']) assert.deepEqual(left(kept), [kept]); assert.deepEqual(left('2024 shares in issue now 2025', 'x'), ['x']);
   // and what stands under it is no table with last year on the left
   const wide = 'Increase/(decrease) in cash and cash equivalents in the year 9 8', half = ['48 Total assets less', 'current liabilities 45']; assert.deepEqual(left('2025 2024', piece, 'the end of it', wide, ...half), ['2025 2024', wide, ...half]); assert.deepEqual(left('2024 2025', piece, 'the end of it', wide, ...half), ['2024 2025', wide, half.join(' ')]);
 });

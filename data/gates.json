@@ -1,7 +1,7 @@
 {
  "witness": "v0.6",
- "total": 835,
- "killed": 835,
+ "total": 1087,
+ "killed": 1087,
  "clean": true,
  "files": {
   "src/calm.mjs": {
@@ -241,6 +241,24 @@
   "src/tagged.mjs": {
    "total": 114,
    "killed": 114,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/printed.mjs": {
+   "total": 230,
+   "killed": 230,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/onpaper.mjs": {
+   "total": 19,
+   "killed": 19,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/rulings5.mjs": {
+   "total": 3,
+   "killed": 3,
    "ignored": 0,
    "clean": true
   }
