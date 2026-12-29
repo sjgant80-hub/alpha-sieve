@@ -7,7 +7,8 @@
 //   node verify.mjs receipt.json --signer <print>     and refuse a receipt signed by anyone else
 //
 //   node verify.mjs --read prices.csv accounts/       reads files and whole folders as the page does, with no browser: a signed
-//                                                     receipt for each and one table of them all, in a new folder
+//                                                     receipt for each and one table of them all, in a new folder; a zip
+//                                                     archive is read as the files it holds
 //        --out <folder>                               its name (readings; a folder that is there already is never written in)
 //        --key <file>                                 the signing key, made the first time (alpha-sieve.key)
 //        --column <name>, --moves log|diff|asis       which column, and how its moves are taken, when it should not choose
@@ -5370,8 +5371,226 @@ const open = calm((text, name, choice) => {
 return { open };
 })();
 
-// ── src/enough.mjs
+// ── src/apart.mjs
 const M51 = (() => {
+// apart.mjs — a file as a stranger has it, laid out as the series reader wants it: one row a date, one column a series.
+// Offices and banks put several series into one column, years over quarters over months, the hour beside the date, or the
+// dates across the page. Read as it stands, such a file gives a series that never was, and its reading looks like any other.
+//   open(text, name, choice)  → open.mjs's answer, with laid: null when the file stood right already, or { way, held, kinds }:
+//                               its columns are the series the file holds, and the one with the most numbers is read first
+//   apart(text)               → { way, how, head, kinds, held: [{ label, kind, rows }] } or null for a file that stands right
+//     way 'apart' several series in one column · 'across' a date to a column · 'joined' a date in parts, or a name put right
+//         'alone' a column read by itself: it has gaps, or commas between its thousands
+const { open: plain } = M50;
+const { table, cells, number } = M47;
+const { when } = M48;
+const { calm } = M12;
+
+const TIME = /date|time|period|month|quarter|year|stamp|day|week/i, CLOCK = /^(date|time|time[ _]?period|timestamp|datetime)$/i, SIDE = /side|direction|aggressor|taker|maker/i, WAY = /^(buy|sell|b|s|bid|ask|up|down|[-+]?1|)$/i, WHO = /symbol|ticker|instrument|isin/i;
+const MONTH = /^(month|mon|mm|period|quarter|qtr)$/i, DATE = /^(day|dd)$/i, PART = /hour|period|interval|slot/i, RETURN = /\bret\b|returns?\b|\bchg\b|change/i;
+const VOLUME = /vol|qty|quantity|size|amount/i, PRICE = [/^(adj|adjusted)?[ _.]*close/i, /close|settle|last/i, /price|mid|rate|yield|value|index/i];               // as series.mjs has them
+const COUNTED = /\b(trades|count|open|high|low|bid|ask)\b/i;
+const NONE = /^(n\/?a|n\.a\.|nan|null|none|\.+|:|-+|x|c)?$/i, VALUE = /^(obs_?value|value|valor)$/i;                                                      // how a gap is written; the one column that holds the values
+const MARKS = ['|', '\t', ';', ',', ' '], DAY = 86400000, NAMES = 'janfebmaraprmayjunjulaugsepoctnovdec';
+/** two numbers are no series, and two dates in a row no heading; a heading stands among the first lines of a file */
+const FEW = 3, TOP = 100;
+const count = (list) => new Set(list).size, iso = (ms) => new Date(ms).toISOString().replace('T00:00:00.000Z', ''), share = (list, test) => list.filter(test).length / list.length, is = (n) => !Number.isNaN(n), lined = (text) => text.replace(/^\uFEFF/, '').split(/\r\n|\n|\r/);
+/** what stands most often in a list, and how often */
+const usual = (list) => { const seen = new Map(); for (const x of list) seen.set(x, (seen.get(x) ?? 0) + 1); return [...seen].sort((a, b) => b[1] - a[1])[0] ?? [0, 0]; };
+/** a number, whichever way the file writes its decimals */
+const figure = (c) => is(number(c, true)) || is(number(c, false));
+
+const first = (y, m) => (m >= 1 && m <= 12 ? Date.UTC(y, m - 1, 1) : NaN), named = (word) => NAMES.indexOf(word.toLowerCase()) / 3 + 1;
+const monday = (y, w) => { const d = Date.UTC(y, 0, 4); return d - ((new Date(d).getUTCDay() + 6) % 7) * DAY + (w - 1) * 7 * DAY; };   // the week with 4 January in it is the first
+/** how a period is written, what it is, and the day it begins */
+const KINDS = [
+  ['years', /^(\d{4})$/, (y) => first(y, 1)],
+  ['years', /^(\d{4})[-/](\d{4})$/, (y, z) => (z - y === 1 ? first(y, 1) : NaN)],
+  ['half-years', /^(\d{4})[- ]?[BHS]([12])$/i, (y, h) => first(y, 6 * h - 5)],
+  ['quarters', /^(\d{4})[- ]?Q([1-4])$/i, (y, q) => first(y, 3 * q - 2)],
+  ['quarters', /^Q([1-4])[- ]?(\d{4})$/i, (q, y) => first(y, 3 * q - 2)],
+  ['months', /^(\d{4})[- ]?M(\d{1,2})$/i, first],
+  ['months', /^(\d{4})[-/ ](\d{1,2})$/, first],
+  ['months', /^((?:19|20)\d{2})(\d{2})$/, first],
+  ['months', /^(\d{4})[- ]([a-z]{3})[a-z]*$/i, (y, m) => first(y, named(m))],
+  ['months', /^([a-z]{3})[a-z]*[- ](\d{4})$/i, (m, y) => first(y, named(m))],
+  ['weeks', /^(\d{4})[- ]?W(\d{1,2})$/i, monday],
+];
+const period = (cell) => { for (const [kind, pattern, day] of KINDS) { const m = pattern.exec(cell); if (m !== null) return { kind, ms: day(...m.slice(1)) }; } return null; };
+/** when.mjs on a whole column, once: it tries every pattern there is on every cell */
+const SEEN = { true: new WeakMap(), false: new WeakMap() }, stamped = (list, sure) => { const seen = SEEN[sure]; if (!seen.has(list)) seen.set(list, when(list, sure)); return seen.get(list); };
+/** a year that ends in the next, 2010-11 or 2010/11, all the way down a column: by itself such a cell reads as a month */
+const taxed = (c) => c === '' || (/^\d{4}[-/]\d\d$/.test(c) && (c.slice(0, 4) - c.slice(5) + 1) % 100 === 0);
+/** dated(cells, sure) → the date of every cell and what kind of period it is, or null when one of them is none. An empty cell has none.
+ *  The first cell says at once whether the rest are worth reading */
+const dated = (given, sure) => {
+  const tax = given.every(taxed), list = tax ? given.map((c) => c.slice(0, 4)) : given, read = (c) => (sure ? period(c) : null), one = list.find((c) => c !== '') ?? '';
+  if (read(one) === null && when([one], sure) === null) return null;
+  const own = list.map(read), days = stamped(own.find(Boolean) ? list.map((c, i) => (own[i] ? '' : c)) : list, sure) ?? { how: null, ms: [] };
+  const all = list.map((c, i) => own[i] ?? (c === '' ? { kind: '', ms: null } : { kind: 'days', ms: days.ms[i] ?? NaN }));
+  return all.some((d) => Number.isNaN(d.ms)) ? null : { all, how: days.how, tax };
+};
+const day = (cell) => cell !== '' && dated([cell], true) !== null;
+
+/** the fewest of these columns that still tell the rows of one date apart; what reads as words is kept before what reads as a code */
+const telling = (rows, labels, date) => {
+  const apart = (ks) => count(rows.map((r, i) => [date(i), ...ks.map((k) => r[k].replace(/\s+/g, ' '))].join('\n'))) === rows.length, words = (k) => share(rows, (r) => /[a-z]{3}/.test(r[k]));
+  if (!apart(labels)) return null;
+  let keep = labels;
+  for (const k of [...labels].sort((a, b) => words(a) - words(b) || b - a)) { const less = keep.filter((x) => x !== k); if (apart(less)) keep = less; }
+  return keep;
+};
+const gather = (rows, name) => { const out = new Map(); rows.forEach((r, i) => { const k = name(r, i); if (!out.has(k)) out.set(k, []); out.get(k).push(i); }); return [...out.values()]; };
+
+/** the dates stand in one row, a column to each: every row under it is a series */
+const across = (all, comma) => {
+  const ends = (r) => r.findLastIndex((c) => c !== '') + 1, starts = (r) => r.findIndex((_, k) => dated(r.slice(k, ends(r)), true) !== null);
+  const at = all.slice(0, TOP).findIndex((r, j) => { const from = starts(r), below = all.slice(j + 1, j + TOP); return from > 0 && ends(r) - from >= FEW && share(below, (b) => !is(number(b[0], comma))) > 0.5; });
+  if (at < 0) return null;
+  const top = all[at], from = starts(top), dates = dated(top.slice(from, ends(top)), true).all, rows = all.slice(at + 1), kinds = [...new Set(dates.map((d) => d.kind))];
+  const keys = telling(rows, top.slice(0, from).map((_, k) => k), () => ''), name = (r, i) => (keys === null ? `row ${i + 1}` : keys.map((k) => r[k]).join(' · '));
+  const ms = [], values = [], held = [];
+  rows.forEach((r, i) => kinds.forEach((kind) => {
+    const at = []; dates.forEach((d, k) => { const v = number(r[from + k].replace(/^(\S*\d) ?[a-z]{1,3}$/i, '$1'), comma); if (d.kind === kind && is(v)) { at.push(ms.length); ms.push(d.ms); values.push(v); } });
+    if (at.length >= FEW) held.push({ label: name(r, i), kind: kinds.length > 1 ? kind : '', at });
+  }));
+  return { way: 'across', how: kinds.join(' and '), kinds, ms, held, cols: [{ name: 'value', values, said: (i) => String(values[i]) }] };
+};
+
+/** the numbers of a column. Beside a semicolon a comma is a decimal one, unless it always has three digits after it and the file shows it is not: a whole number without it, a second comma, a point after it, or its own count of decimals */
+const numbers = (list, comma, decimals) => {
+  const some = list.filter((c) => c.includes(',')), grouped = comma && some.length !== 0 && some.every((c) => /^[-+]?[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(c)) && (!['', '3'].includes(decimals) || list.some((c) => /^[-+]?\d{1,3}$/.test(c) || /,.*[,.]/.test(c)));
+  return { grouped, values: list.map((c) => number(grouped ? c.replace(/,/g, '') : c, comma && !grouped)) };
+};
+/** the rows of a table's width that stand over its first one: its names, and whatever else was put there */
+const above = (text, [top]) => {
+  const same = (r) => r.length === top.length && r.every((c, k) => c === top[k]), over = [];
+  for (const l of lined(text).filter((x) => x.trim() !== '' && !x.startsWith('#'))) { const mark = MARKS.find((m) => same(cells(l, m))); if (mark !== undefined) return over.map((x) => cells(x, mark)).filter((r) => r.length === top.length); over.push(l); }
+};
+
+/** a file with no names at all, whose rows begin with a year, a month and a day, and then the hour where a day has several */
+const christened = ({ header, rows }) => {
+  if (!header.every((h, k) => h === `column ${k + 1}`) || !rows.every((r) => /^\d{4}$/.test(r[0]) && when([r.slice(0, 3).join('-')], true) !== null)) return header;
+  return header.map((h, k) => ['year', 'month', 'day', count(rows.map((r) => r.slice(0, 3).join())) * 2 <= rows.length ? 'hour' : h][k] ?? h);
+};
+const standing = (text, t) => {
+  const { comma } = t, over = above(text, t.rows), header = christened(t), columns = header.map((_, k) => t.rows.map((r) => r[k])), sure = (k) => k === 0 || TIME.test(header[k]);
+  const tally = (cs) => cs.map((c) => (c === null ? 0 : count(c.all.map((d) => d.ms)))); let clocks = columns.map((c, k) => dated(c, sure(k)));
+  // the day a file was made may stand on every row of it: the first column with three dates in it is the date, or with two in a short file, and one that is called just that comes before a date of something else
+  const many = tally(clocks), least = (n) => { const good = many.map((_, k) => k).filter((k) => many[k] >= n); return good.find((k) => CLOCK.test(header[k])) ?? good[0]; };
+  let at = least(3) ?? least(2); const alone = at === undefined;
+  if (alone) {                                                                                                                             // or they stand across the page, or it is one year or one day in all, or a column whose name does not say so
+    const wide = across([...over, ...t.rows], comma); if (wide !== null) return wide;
+    at = least(1); if (at === undefined) { clocks = columns.map((c) => dated(c, true)); at = tally(clocks).findIndex((d, k) => d >= FEW && clocks[k].all.every((x) => /^(1[7-9]|2[01])\d\d-/.test(iso(x.ms ?? 0)))); }
+  }
+  // table.mjs begins at two rows of numbers one under the other: a date with a number that stands alone above them belongs to the series too
+  const early = over.filter((r) => day(r[at]) && r.some((c, k) => k !== at && figure(c))), more = early.length === 0 ? null : dated([...early.map((r) => r[at]), ...columns[at]], true), all = more === null ? t.rows : [...early, ...t.rows];
+  let date = (more ?? clocks[at]).all, used = [at], joined = more !== null || clocks[at].tax; const of = (k) => all.map((r) => r[k]);
+  // the name of a column is lost when its first rows hold dates and no numbers: the row before them has it
+  const says = (c) => !day(c) && !is(number(c, comma)), names = header.every(says) ? [] : over.filter((r) => r.every(says) && r.some((c, k) => k !== at && c !== '')), head = names.findLast((r) => r[at] === '') ?? names.findLast((r) => TIME.test(r[at])) ?? names[0] ?? header;
+  // the rest of the date in columns of its own: the time of day, the month of a year, the number of the hour
+  const hours = of(at + 1), month = head.findIndex((h, k) => k !== at && MONTH.test(h)), dd = head.findIndex((h, k) => k !== at && DATE.test(h));
+  if (hours.every((c) => /^\d{1,2}:\d{2}/.test(c))) { const both = when(of(at).map((c, i) => `${c} ${hours[i]}`), true); if (both !== null) { date = both.ms.map((ms) => ({ kind: 'days', ms })); used = [at, at + 1]; } }
+  if (month >= 0 && date.every((d) => d.kind === 'years')) {
+    const quarter = /^q/i.test(head[month]) ? 'Q' : '', parts = all.map((r) => period(`${r[at]}-${/^\d$/.test(r[month]) ? quarter : ''}${r[month]}`)), days = dd >= 0 ? of(dd).map((c) => (Number(c) - 1) * DAY) : null;
+    date = parts.map((p, i) => (p === null || !is(p.ms) ? { kind: '', ms: null } : days === null ? p : { kind: 'days', ms: p.ms + days[i] })); used = days === null ? [at, month] : [at, month, dd]; joined = true;
+  }
+  const parts = head.map((_, k) => k).filter((k) => !used.includes(k) && PART.test(head[k]) && of(k).every((c) => /^\d{1,3}$/.test(c)));
+  if (parts.length !== 0 && date.every((d) => d.kind === 'days') && count(date.map((d) => d.ms)) * 2 <= date.length) {
+    const spans = parts.map((k) => { const n = of(k).map(Number), low = n.reduce((a, b) => Math.min(a, b)); return { n, low, wide: n.reduce((a, b) => Math.max(a, b)) - low + 1 }; });
+    const slot = date.map((_, i) => spans.reduce((s, p) => s * p.wide + p.n[i] - p.low, 0)), longest = new Map(); date.forEach((d, i) => longest.set(d.ms, Math.max(longest.get(d.ms) ?? 0, slot[i] + 1)));
+    const most = [...longest.values()].sort((a, b) => a - b)[longest.size >> 1];                                                       // the day the clocks go back has an hour more
+    date = date.map((d, i) => ({ kind: 'days', ms: d.ms + Math.round((slot[i] * DAY) / Math.max(most, longest.get(d.ms))) })); used = [...used, ...parts]; joined = true;
+  }
+  if (alone && count(date.map((d) => d.ms)) === 1) return null;
+  const kept = date.map((d, i) => (d.ms === null ? -1 : i)).filter((i) => i >= 0), rows = kept.map((i) => all[i]), stamps = kept.map((i) => `${date[i].kind} ${date[i].ms}`), kind = (i) => date[kept[i]].kind;
+  // whose numbers they are: words that tell the rows of a date apart, or a symbol, or as many codes as it takes, where they have half of the dates or more. What a trade was worth is no code, nor how many there were
+  const sided = (k) => SIDE.test(head[k]) && rows.every((r) => WAY.test(r[k])), free = head.map((_, k) => k).filter((k) => count(rows.map((r) => r[k])) > 1), digits = (k) => share(rows, (r) => is(number(r[k], comma))) > 0.5;
+  const labels = free.filter((k) => !digits(k) && !sided(k)), who = labels.filter((k) => WHO.test(head[k])), code = free.filter((k) => ![VOLUME, COUNTED, ...PRICE].some((p) => p.test(head[k])) && rows.every((r) => /^\d+$/.test(r[k])));
+  const tell = (ks) => telling(rows, ks, (i) => stamps[i]), groups = (ks) => count(rows.map((r) => ks.map((k) => r[k]).join('\n'))), full = (ks) => ks !== null && groups(ks) * count(stamps) <= rows.length * 2;
+  const found = tell(labels) ?? (who.length !== 0 ? who : code.map((_, i) => tell([...labels, ...code.slice(0, i + 1)])).find(full)) ?? [], keys = groups(found) * 3 > rows.length ? [] : [...found].sort((a, b) => a - b);      // a name to every row or so names no series
+  const kinds = [...new Set(rows.map((_, i) => kind(i)))], places = head.findIndex((h) => /^decimals$/i.test(h)), mixed = kinds.length > 1;
+  // the date once more, in seconds since 1970 or as 20240131, is no series: it is never a week from the date
+  const echo = (k) => clocks[k] !== null && clocks[k].all.every((d, i) => d.ms === null || Math.trunc((d.ms - clocks[at].all[i].ms) / (7 * DAY)) === 0);
+  const cols = head.map((_, k) => k).filter((k) => !used.includes(k) && !keys.includes(k) && !echo(k) && rows.some((r) => r[k] !== '')).map((k) => { const n = numbers(rows.map((r) => r[k]), comma, rows[0][places] ?? ''); return { ...n, name: head[k], side: sided(k), said: (i) => (is(n.values[i]) ? String(n.values[i]) : NONE.test(rows[i][k]) ? '' : rows[i][k].replace(/\t/g, ' ')) }; });
+  const held = gather(rows, (r, i) => [...keys.map((k) => r[k]), mixed ? kind(i) : ''].join('\n')).map((at) => ({ label: keys.map((k) => rows[at[0]][k]).join(' · '), kind: mixed ? kind(at[0]) : '', at }));
+  // it stands right when the sealed reader would take this column for the date, and every cell of it as it is
+  const reads = (c, k) => when([c.find((x) => x !== '') ?? ''], sure(k)) !== null && stamped(c, sure(k)) !== null, right = () => !joined && head === t.header && columns.findIndex(reads) === at;
+  return { way: held.length > 1 ? 'apart' : right() ? 'whole' : 'joined', how: kinds.map((k) => (k === 'days' ? clocks[at].how ?? 'year, month, day' : k)).join(' and '), kinds, ms: kept.map((i) => date[i].ms), held, cols };
+};
+/** a table that table.mjs cannot see, for it wants two rows of numbers one under the other: the rows that hold a date and a number, wherever they stand, and the last line of words above the first of them */
+const picked = (text) => {
+  const lines = lined(text), dates = (c) => /\d{4}/.test(c) && day(c);
+  const [best] = ['\t', ';', ','].map((mark) => {
+    const all = lines.map((l) => cells(l, mark)), good = all.map((r) => dates(r[0]) && r.slice(1).some(figure)), [width, n] = usual(all.filter((_, i) => good[i]).map((r) => r.length)), at = all.findIndex((r, i) => good[i] && r.length === width);
+    const words = all.slice(0, Math.max(0, at)).filter((r) => r.length === width && r.slice(1).some((c) => c !== '') && r.every((c) => !day(c) && !figure(c)));
+    const lost = all.slice(at).filter((r) => r.length === width && !dates(r[0]) && r.slice(1).some(figure)).length;
+    return lost * 20 > n ? { n: 0 } : { n, rows: [words.findLast((r) => r[0] === '' || TIME.test(r[0])) ?? words[0] ?? new Array(width).fill('value'), ...all.filter((r, i) => good[i] && r.length === width)] };
+  }).sort((a, b) => b.n - a.n);
+  return best.n < FEW ? null : best.rows.map((r, i) => r.map((c, k) => (i === 0 && k === 0 ? 'date' : c.replace(/\t/g, ' '))).join('\t')).join('\n');
+};
+/** or a table of dates across the page in which every number carries a letter: that is how an office flags an estimate, and table.mjs sees no number there */
+const flagged = (text) => {
+  for (const mark of ['\t', ';', ',']) {
+    const all = lined(text).map((l) => cells(l, mark)), [width] = usual(all.map((r) => r.length)), rows = all.filter((r) => r.length === width), has = (test) => rows.some((r) => r.some((c) => test.test(c)));
+    const a = across(rows, mark !== ',' && has(/^-?\d+,\d+\b/) && !has(/^-?\d+\.\d+\b/)); if (a !== null && a.held.length !== 0) return a;
+  }
+  return null;
+};
+/** the last file laid out: its series are chosen one after the other, and the file is the same */
+const LAST = { text: null, a: null };
+const laidOut = (text) => { if (text !== LAST.text) { LAST.a = spread(text); LAST.text = text; } return LAST.a; };
+const spread = calm((text) => {
+  const seen = calm((x) => { const t = table(x); return t.rows.length < 2 ? null : standing(x, t); }), a = seen(text);
+  if (a !== null && a.held.some((h) => h.at.length >= FEW)) return a;
+  const b = calm(() => seen(picked(text)))(); return b === null ? calm(flagged)(text) ?? a : { ...b, way: b.way === 'whole' ? 'joined' : b.way };
+});
+const apart = calm((text) => {
+  const a = laidOut(text); if (a === null || a.way === 'whole') return null;
+  return { way: a.way, how: a.how, head: ['date', ...a.cols.map((c) => c.name)], kinds: a.kinds, held: a.held.map(({ label, kind, at }) => ({ label, kind, rows: at.map((i) => [iso(a.ms[i]), ...a.cols.map((c) => c.said(i))]) })) };
+});
+
+const dull = (v) => v.every((x, i) => i < 2 || x - v[i - 1] === v[1] - v[0]), still = (v) => count(v) <= 1;
+/** what changed hands stands beside a price under a short name; “Annual amounts outstanding of …” is a series like any other */
+const traded = (x) => VOLUME.test(x.name) && x.name.length <= 24 && !/amounts/i.test(x.name);
+/** the columns of a file that are series. One that only counts is none, while there is another, nor one that says the date over again: it begins with the year, or on every date it is the same for all the series there are. Where one column is there for the values, the others are notes on them; in a stack one that never moves is a note, and in a table with a column to a series it is a series that stood still */
+const worth = (a) => {
+  const stack = a.held.length > 1, cols = a.cols.map((c) => ({ ...c, of: a.held.map((h) => h.at.map((i) => c.values[i]).filter(is)) })).filter((x) => x.side !== true && x.of.some((v) => v.length !== 0)), moves = (x) => !x.of.every(dull);
+  const again = (x) => {
+    const said = a.held.flatMap((h) => h.at.filter((i) => is(x.values[i]))), on = new Map(); let shared = 0;
+    return said.every((i) => x.said(i).startsWith(iso(a.ms[i]).slice(0, 4))) || (stack && said.every((i) => { const d = a.ms[i]; if (on.has(d)) shared++; else on.set(d, x.values[i]); return on.get(d) === x.values[i]; }) && shared * 3 > on.size);
+  };
+  const most = cols.filter((x) => a.held.reduce((s, h, j) => s + x.of[j].length * 2 - h.at.filter((i) => x.said(i) !== '').length, 0) > 0 && (moves(x) || (!stack && x.of.every(still)))), only = cols.filter((x) => VALUE.test(x.name));
+  const real = only.length === 1 ? only : [most.filter((x) => !again(x)), most, cols].find((l) => l.length !== 0) ?? [], prices = real.filter((x) => !traded(x)), value = prices.length !== 0 ? prices : real.slice(0, 1), beside = real.filter((x) => !value.includes(x));
+  // a day's volume is a series as well, and stands last; the size of one trade is none
+  return { value, moving: value.filter(moves), volume: prices.length !== 0 ? beside[0] : undefined, beside: a.held.every((h) => count(h.at.map((i) => a.ms[i])) === h.at.length) ? beside : [], side: a.cols.find((c) => c.side === true) };
+};
+/** one series as the sealed reader wants it: its dates, its numbers without the gaps, and what changed hands where every row says it */
+const lay = (a, { h, x }, volume, side) => {
+  const at = h.at.filter((i) => is(x.values[i])), put = [['value', x], ...(volume !== undefined && at.every((i) => is(volume.values[i])) ? [['volume', volume]] : []), ...(side !== undefined ? [['side', side]] : [])];
+  return [['date', ...put.map(([name]) => name)], ...at.map((i) => [iso(a.ms[i]), ...put.map(([, c]) => c.said(i))])].map((r) => r.join('\t')).join('\n');
+};
+/** a column called “Exchange rate” holds no changes */
+const way = (choice, name) => choice.how || (RETURN.test(name.replace(/exchange/gi, '')) ? 'asis' : null);
+
+const open = calm((text, name, given) => {
+  const choice = given ?? {}, a = laidOut(text), stands = a === null || a.way === 'whole', as = (x) => (x === null || !x.ok ? x : { ...x, how: way(choice, x.column), laid: null }), whole = () => as(plain(text, name, choice)), w = a === null ? { value: [] } : worth(a);
+  if (w.value.length === 0) return stands ? whole() : { ok: false, why: 'no column of numbers was found beside the dates' };
+  const from = w.moving.length !== 0 ? w.moving : w.value, lead = PRICE.map((p) => from.find((x) => p.test(x.name))).find((x) => x !== undefined) ?? from[0], order = [...(stands ? w.value : [lead, ...w.value.filter((x) => x !== lead)]), ...w.beside];
+  const offers = order.flatMap((x) => a.held.map((h) => ({ h, x, n: h.at.filter((i) => is(x.values[i])).length, name: [h.label, h.label === '' || x !== lead ? x.name : '', h.kind].filter((c) => c !== '').join(' · ') }))).filter((o) => o.n >= FEW), columns = offers.map((o) => o.name);
+  if (offers.length === 0) return stands ? whole() : { ok: false, why: 'fewer than three rows of any series in it hold both a date and a number' };
+  const best = offers.filter((o) => o.x === lead).reduce((x, y) => (y.n > x.n ? y : x), { n: 0 }), one = offers.find((o) => o.name === choice.column) ?? (best.n === 0 ? offers[0] : best), apart = w.beside.includes(one.x);
+  // a file that stands right is read as it always was, unless the column has gaps, commas between its thousands, or a neighbour taken for what changed hands
+  const own = !stands || apart || one.x.grouped ? null : plain(text, name, { ...choice, column: one.name });
+  if (own !== null && own.ok && own.column === one.name && (own.bar !== null || (own.values.length === one.n && (own.volume === null || w.volume !== undefined)))) return { ...as(own), columns };
+  const r = plain(lay(a, one, apart ? undefined : w.volume, w.side), name, { ...choice, column: 'value' });
+  return !r.ok ? r : { ...r, name, column: one.name, columns, rows: one.h.at.length, skipped: one.h.at.length - one.n, how: way(choice, one.name), dates: a.kinds.length > 1 ? one.h.kind : a.how, laid: { way: stands ? 'alone' : a.way, held: a.held.length, kinds: a.kinds } };
+});
+return { apart, open };
+})();
+
+// ── src/enough.mjs
+const M52 = (() => {
 // enough.mjs — long enough, whichever way it is taken. A file does not always say whether its numbers are levels or moves,
 // and then the instrument judges from the numbers themselves. Round two's sealed run cut UK public borrowing down to its
 // first 128 rows and got an answer: that much of it is judged to be moves, 128 of them and just enough, though the whole
@@ -5390,7 +5609,7 @@ return { sure, start };
 })();
 
 // ── src/control.mjs
-const M52 = (() => {
+const M53 = (() => {
 // control.mjs — the low-discrepancy controls: the comparison the engine's own ledger says was missed. Each one replaces
 // the instrument's reading of the spectrum with periods laid down by a Halton sequence (fifth-number, sampling.halton),
 // the evenest way known to spread points over a band, and leaves everything after that untouched.
@@ -5458,7 +5677,7 @@ return { spread, looks, searched, blind, scramble, planted, drifting };
 })();
 
 // ── src/filing.mjs
-const M53 = (() => {
+const M54 = (() => {
 // filing.mjs — a filing as evidence. The document reader (docdec) hands over each page's lines; this finds the three
 // statements, every line that carries this year's figure beside last year's, and the few lines each reader stands on.
 //   html(text)         → the lines of a filing saved as a web page (the form the SEC publishes)
@@ -5549,7 +5768,7 @@ return { html, years, items, evidence };
 })();
 
 // ── src/accounts.mjs
-const M54 = (() => {
+const M55 = (() => {
 // accounts.mjs — a set of accounts as evidence, whoever drew it up. filing.mjs was built on American and government
 // statements. Given one day's real UK accounts it found a line it could use in 17 of 2,092: the cells of a row came apart, a
 // bracket with a space in it lost its minus sign, 5.4.26 was not a year, and the names were not the ones they use here. This
@@ -5565,7 +5784,7 @@ const M54 = (() => {
 //                      report prints many tables: the first with two of the lines wanted is the statement, and another is read
 //                      only when it repeats one of them, or carries on within two tables of one that does, so that no part of a
 //                      company, and no other company, is taken for the whole
-const { html } = M53;
+const { html } = M54;
 const { calm } = M12;
 
 const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*', DATE = String.raw`(?:\d{4}-\d\d-\d\d|(?:\d{1,2}\.\d{1,2}\.|\d{1,2}/\d{1,2}/|\d{1,2}-\d{1,2}-|\d{1,2}(?:st|nd|rd|th)?[ ./-]+${MONTH}[ ,./-]+)(?:\d{4}|\d\d)\b|${MONTH}\.? \d{1,2},? \d{4}\b)`;
@@ -5758,7 +5977,7 @@ return { rows, heads, figures, items, evidence };
 })();
 
 // ── src/printed.mjs
-const M55 = (() => {
+const M56 = (() => {
 // printed.mjs — a printed set of accounts, as the line reader wants it. On a web page a row of a table is one line, however long
 // its name, and so is a paragraph. On paper both wrap: "Creditors: amounts falling due within one" stands on one line, the figures
 // on the next and "year" on a third, and one line in nine of a British filing was lost that way. This undoes what paper did:
@@ -5774,7 +5993,7 @@ const M55 = (() => {
 //   sound(pages)   → the pages, those that run off the paper with no lines and with that for their state
 //   whole(pages)   → { lines, page, row }: the lines, and for each the page it is on and which line of that page it was
 //   taken(pages)   → what the line reader makes of it, each line with its page and its place on that page
-const { items, evidence, figures, heads } = M54;
+const { items, evidence, figures, heads } = M55;
 const { calm } = M12;
 
 const TITLES = ['Income statement', 'Cash flow statement', 'Balance sheet'], REACH = 30, LONG = 160;
@@ -5948,7 +6167,7 @@ return { known, spaced, sound, whole, taken };
 })();
 
 // ── vendor/seed-laptop/zip.mjs
-const M56 = (() => {
+const M57 = (() => {
 // ════════════════════════════════════════════════════════════════
 // src/parse/zip.mjs — read a ZIP archive (and so DOCX and XLSX), only ever inside the sandbox (claim L2b).
 //
@@ -6038,7 +6257,7 @@ return { MAX_ENTRIES, crc32, safeName, entries, read };
 })();
 
 // ── vendor/seed-laptop/xml.mjs
-const M57 = (() => {
+const M58 = (() => {
 // ════════════════════════════════════════════════════════════════
 // src/parse/xml.mjs — the XML inside DOCX and XLSX, read only ever inside the sandbox (claim L2b).
 //
@@ -6134,7 +6353,7 @@ return { MAX_DEPTH, decode, tree, walk, textIn, local };
 })();
 
 // ── vendor/seed-laptop/office.mjs
-const M58 = (() => {
+const M59 = (() => {
 // ════════════════════════════════════════════════════════════════
 // src/parse/office.mjs — DOCX and XLSX, read only ever inside the sandbox (claims L2a, L2b).
 //
@@ -6143,8 +6362,8 @@ const M58 = (() => {
 //   docx(bytes, inflateRaw)      → { ok, paragraphs: [text], tables: [[[cell text]]] } | refusal
 //   xlsx(bytes, inflateRaw)      → { ok, sheets: [{ name, cells: { A1: text | number | boolean } }] } | refusal
 // ════════════════════════════════════════════════════════════════
-const { entries, read } = M56;
-const { tree, walk, textIn, local } = M57;
+const { entries, read } = M57;
+const { tree, walk, textIn, local } = M58;
 
 const no = (why) => ({ ok: false, why });
 const td = new TextDecoder('utf-8');
@@ -6266,7 +6485,7 @@ return { macroOf, docx, cellIndex, xlsx };
 })();
 
 // ── vendor/docdec/inflate.mjs
-const M59 = (() => {
+const M60 = (() => {
 // inflate.mjs — DEFLATE (RFC 1951) and zlib (RFC 1950) decoding in whole-number arithmetic. It is the one decompressor the PDF reader stands on: a PDF's pages are
 // stored squeezed, and a reader that cannot unsqueeze them can read nothing. Written here, not fetched, so the same bytes decode the same way in a browser tab, a worker
 // and the offline runner, with no package and no network. Pure and total: junk in is { ok:false, why }, never a throw; a stream may not claim more than `max` bytes.
@@ -6443,20 +6662,23 @@ return { MAX_OUT, adler32, inflateRaw, zlib, default: DEFAULT };
 })();
 
 // ── src/drop.mjs
-const M60 = (() => {
+const M61 = (() => {
 // drop.mjs — what was dropped on the page, told by its own bytes and never by its name, and turned into what the readers
 // take: text for the series reader, pages of lines for the filing reader.
-//   kind(bytes)       → { kind: 'table' | 'web' | 'pdf' | 'word' | 'excel' | 'replay' | 'receipt' } or { kind: null, why }
+//   kind(bytes)       → { kind: 'table' | 'web' | 'pdf' | 'word' | 'excel' | 'zip' | 'replay' | 'receipt' } or { kind: null, why }
 //   text(bytes)       → the text, whichever way it was written down (UTF-8, UTF-16 as Excel saves it, or Windows-1252)
 //   excel(bytes)      → { ok, text }: the sheet with the most numbers in it, as a table the series reader takes
 //   word(bytes)       → { ok, pages }: a Word document as one page of lines, a table row to a line, in the order it is printed
-//                       either one answers { ok: false, why } for a file it cannot read, and never rejects
+//   inside(bytes)     → { ok, files: [{ name, bytes }] }: what a zip archive holds that can be read here, for the World Bank and
+//                       many a statistics office hand out their tables in one; the tables that hold no series are left out
+//                       each of these three answers { ok: false, why } for a file it cannot read, and never rejects
 //   book(sheets)      → the text of the fullest sheet        sheet(cells) → one sheet, Excel's day numbers written as dates
 //   pages(document)   → the lines of { paragraphs, tables, order }
-const { cellIndex, docx, xlsx } = M58;
-const { entries, read } = M56;
-const { tree, local } = M57;
-const { inflateRaw } = M59;
+const { cellIndex, docx, xlsx } = M59;
+const { entries, read } = M57;
+const { tree, local } = M58;
+const { inflateRaw } = M60;
+const { open } = M51;
 const { calm } = M12;
 
 const MARKS = [
@@ -6479,9 +6701,9 @@ const kind = calm((bytes) => {
   if (bytes.length === 0) return { kind: null, why: 'this file is empty' };
   const head = hex(bytes.slice(0, 4)), known = MARKS.find(([mark]) => head.startsWith(mark));
   if (known && known[1] === 'zip') {
-    const names = latin(bytes);
-    const office = names.includes('word/document.xml') ? 'word' : names.includes('xl/workbook.xml') ? 'excel' : null;
-    return office ? { kind: office } : { kind: null, why: 'this is a zip archive: unpack it, and drop what is inside' };
+    // by the archive's own directory: one that holds a Word document has these names among its bytes too
+    const z = entries(bytes), holds = (name) => z.ok && z.entries.some((e) => e.name === name);
+    return { kind: holds('word/document.xml') ? 'word' : holds('xl/workbook.xml') ? 'excel' : 'zip' };
   }
   if (known) return known[1] ? { kind: known[1] } : { kind: null, why: known[2] };
   const start = text(bytes.slice(0, 4096));
@@ -6533,11 +6755,24 @@ const word = safely(async (bytes) => {
   visit(tree(new TextDecoder().decode(part.bytes)).root);
   return { ok: true, pages: pages({ ...d, order }) };
 });
-return { text, kind, sheet, book, pages, excel, word };
+
+const inside = safely(async (bytes) => {
+  const z = entries(bytes);
+  if (!z.ok) return z;
+  const files = [];
+  for (const e of z.entries.filter((x) => !/\/$|(^|\/)(\.|__MACOSX\/)/.test(x.name))) {
+    const f = await read(bytes, e, unpack), name = e.name.split('/').pop();
+    if (!f.ok) return f;                                                                                                                                 // a damaged archive says so, and is not half read
+    const of = kind(f.bytes).kind; if (of !== null && of !== 'zip' && (of !== 'table' || open(text(f.bytes), name)?.ok)) files.push({ name, bytes: f.bytes });
+  }
+  const about = files.filter((f) => !/meta[ _-]?data/i.test(f.name));                                                                                   // Canada puts a file about the table beside the table
+  return files.length !== 0 ? { ok: true, files: about.length !== 0 ? about : files } : { ok: false, why: 'there is no series and no filing in this zip archive that can be read here' };
+});
+return { text, kind, sheet, book, pages, excel, word, inside };
 })();
 
 // ── vendor/light/codec.mjs
-const M61 = (() => {
+const M62 = (() => {
 // ════════════════════════════════════════════════════════════════
 // light/codec.mjs — LIGHT's codec: any bytes ⇄ LIGHT bytes, lossless. The one codec the estate's organs import.
 //
@@ -6782,7 +7017,7 @@ return { MAX_BYTES, fits, TBITS, INPUTS, squash, stretch, IN_PLACE, prime, encod
 })();
 
 // ── vendor/light/sha256.mjs
-const M62 = (() => {
+const M63 = (() => {
 // light/sha256.mjs — SHA-256 (FIPS 180-4), pure and synchronous, so a dictionary's id and a vault entry's hash are the
 // same bytes in Node and in a browser tab. Total: anything that is not a Uint8Array is hashed as no bytes.
 //   sha256(bytes) → Uint8Array(32)      hex(bytes) → lowercase hex
@@ -6826,7 +7061,7 @@ return { sha256, hex };
 })();
 
 // ── vendor/light/vault.mjs
-const M63 = (() => {
+const M64 = (() => {
 // ════════════════════════════════════════════════════════════════
 // light/vault.mjs — many files as one LIGHT vault: how a store (the memory, a ledger, a folder of records) is kept in
 // LIGHT. One solid stream, so what files share — headings, keys, whole lines — is paid for once. Every entry carries the
@@ -6840,8 +7075,8 @@ const M63 = (() => {
 //   unpack(vault, dictFor, { max })    → { ok, entries } | { ok:false, why }
 //   safePath(path)                     → whether a path stays inside the folder it is unpacked into
 // ════════════════════════════════════════════════════════════════
-const { encode, decode, MAX_BYTES } = M61;
-const { sha256 } = M62;
+const { encode, decode, MAX_BYTES } = M62;
+const { sha256 } = M63;
 
 const VMAGIC = Object.freeze([0x4c, 0x56, 0x54, 0x31]);  // 'LVT1'
 const VVERSION = 1, VHEADER = 9, MAX_FILES = 100000, MAX_PATH = 1024;
@@ -6940,7 +7175,7 @@ return { VMAGIC, VVERSION, safePath, pack, unpack };
 })();
 
 // ── src/export.mjs
-const M64 = (() => {
+const M65 = (() => {
 // export.mjs — everything on the screen as a file that belongs to whoever loaded the data. What is drawn and what is saved
 // are the same rows, so nothing is shown that cannot leave with its owner.
 //   curve(job)                     → [[period, earlier, later]]: the height above background at every period tried
@@ -6955,8 +7190,8 @@ const M64 = (() => {
 //   zip([{ name, bytes }])         → one zip any computer opens: every file whole, and the same bytes every time (the shape of
 //                                    seed-laptop's own writer, on the crc32 pinned here)
 const { structureW } = M3;
-const { pack: vault, unpack } = M63;
-const { crc32 } = M56;
+const { pack: vault, unpack } = M64;
+const { crc32 } = M57;
 const { level } = M17;
 const { strict } = M46;
 const { sig } = M13;
@@ -7032,7 +7267,7 @@ return { curve, path, csv, rows, pack, reopen, named, folder, zip };
 })();
 
 // ── src/rules.mjs
-const M65 = (() => {
+const M66 = (() => {
 // rules.mjs — every number the instrument is allowed to know in advance, in one frozen place. Nothing here is tuned on a
 // series the sealed run reports. The one trained number, the dial, is not here: it is chosen on each series' own
 // validation window, from the engine's own grid.
@@ -7064,9 +7299,9 @@ return { RULES };
 })();
 
 // ── src/rules2.mjs
-const M66 = (() => {
+const M67 = (() => {
 // rules2.mjs — round two's rules: every one of round one's, as it was sealed, and one more.
-const { RULES } = M65;
+const { RULES } = M66;
 
 const RULES2 = Object.freeze({
   ...RULES,
@@ -7076,14 +7311,14 @@ return { RULES2 };
 })();
 
 // ── src/ladder.mjs
-const M67 = (() => {
+const M68 = (() => {
 // ladder.mjs — how hard this machine should work. The rungs are the ones the Konomi device ladder already runs on
 // (konomi-mesh: laptop, phone, tiny node). Every rung keeps the whole trial, every null and the same bar; what changes is
 // how many copies stand against a peak and against a hand of the calendar, and how long a window may be. A receipt carries
 // its own rules, so a phone's reading says it was read by a phone's rules, and verifies like any other.
 //   rung(rungs, machine)  → { id, title, workers, rule }     machine: { touch, cores, memory (GB), small }
 //   LOAD                  → what each rung asks of a machine
-const { RULES2 } = M66;
+const { RULES2 } = M67;
 const { calm } = M12;
 
 const LOAD = Object.freeze({
@@ -7099,8 +7334,141 @@ const rung = calm((rungs, { touch, cores, memory, small }) => {
 return { LOAD, rung };
 })();
 
+// ── src/whose.mjs
+const M69 = (() => {
+// whose.mjs — which of a report's tables are the company's own statements, for a whole year. The fifth run read American annual
+// reports off paper and got one line in twenty-eight wrong, most of them the right line of the wrong table: a summary, one quarter,
+// a parent company by itself, a joint venture, the next company in the same file. Each has lines of the same names. This stands
+// between accounts.mjs, which finds the tables, and its choice among them.
+//   sheets(items)         → where each balance sheet that adds up begins and ends: from its total assets to a total that comes to the same
+//   spans(heading, years)  → how many months the column of each of those years covers, as their heading tells it: 12 for a year, NaN for a
+//                           period it does not measure
+//   own(lines, items)     → { items, broken }: the items of the company's own statements. broken is null, or the months this year's column
+//                           covers and last year's where the two differ: they cannot be compared, and what came in and out is left out
+//   read(pages)           → { macro, flow, risk, lines, broken }: what accounts.mjs makes of those alone
+//   tidy(pages)           → the lines of a print as printed.mjs has them, less a footnote that ran into the name of a row
+//   taken(pages)          → the same as read, off a print
+const { items, evidence, figures, heads } = M55;
+const { whole, known, taken: untitled } = M56;
+const { when } = M48;
+const { calm } = M12;
+
+/** the statements stand together round the balance sheet. This many letters of prose between two rows of figures end them; a line shorter than SHORT is a heading or a note */
+const PROSE = 2500, SHORT = 80;
+/** a balance sheet has fewer lines than this from its total assets to its last total, a table's heading no more than this many, and its title stands no further above its years */
+const FAR = 120, ABOVE = 9, REACH = 7;
+const TITLES = { macro: 'Income statement', flow: 'Cash flow statement', risk: 'Balance sheet' }, KINDS = Object.keys(TITLES);
+
+const sheets = calm((list) => {
+  const risk = list.filter((x) => x.statement === 'risk');
+  return risk.filter((a) => /^total assets$/i.test(a.label) && a.now !== 0).flatMap((a) => risk.filter((x) => x.row > a.row && x.row - a.row < FAR && /^total\b/i.test(x.label) && x.now === a.now && x.before === a.before).slice(0, 1).map((x) => ({ from: a.row, to: x.row })));
+});
+
+const ONES = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'], TENS = ['twenty', 'thirty', 'forty', 'fifty'];
+const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*', DAY = String.raw`(\d{1,2}[./]\d{1,2}[./]\d{2,4}|\d{1,2}(?:st|nd|rd|th)? ${MONTH}(?:,? \d{4})?|${MONTH}\.? \d{1,2}(?:,? \d{4})?)`;
+/** what a heading says of time: so many months or weeks, one day to another, a year, a quarter, a period */
+const TIME = new RegExp(String.raw`\b(\d{1,2}|(?:(?:${TENS.join('|')})[- ])?(?:${ONES.join('|')}))[- ](month|week)s?\b(?:[- ]periods?\b)?|(?:\bperiods?\b[^\d]{0,40}?)?\b${DAY}\)?(?: ?\([^)]*\))? ?(?:to|through|until|[-–—]) ?${DAY}|\b(years?|quarters?|periods?)\b`, 'gi');
+const count = (word) => word.toLowerCase().split(/[- ]/).reduce((n, w) => n + (Number(w) || ONES.indexOf(w) + 1 || 10 * TENS.indexOf(w) + 20), 0);
+/** the months from one day to another. A first day with no year is in the year of the last, or in the year before it */
+const between = (days) => {
+  const years = days.map((d) => (/\d{4}$|[./]\d\d$/.exec(d) || [''])[0]), dates = years[0] !== '' && years[1] === '' ? null : when(days.map((d, i) => `${d.replace(/(?<=\d)(?:st|nd|rd|th)/i, '')}${years[i] === '' ? `, ${years[1] || 2001}` : ''}`), true);
+  if (dates === null) return NaN;
+  const long = (dates.ms[1] - dates.ms[0]) / 86400000 + 1;
+  return Math.round((long < 1 ? long + 365 : long) / 30.44);
+};
+const spans = calm((heading, years) => {
+  const said = [...heading.matchAll(TIME)].map(([, many, unit, from, to, word]) => (many ? (/^w/i.test(unit) ? Math.round((count(many) * 12) / 52) : count(many)) : from ? between([from, to]) : { y: 12, q: 3, p: NaN }[word[0].toLowerCase()]));
+  if (said.every((x) => Object.is(x, said[0]))) return years.map(() => (said.length === 0 ? 12 : said[0]));
+  // one year's name may stand over the columns of several; part of a year has a column to itself
+  while (said.length < years.length) said.splice(Math.max(0, said.indexOf(12)), 0, 12);
+  return said.slice(-years.length);
+});
+
+const what = (x) => evidence([x]).lines[0]?.what;
+/** the tables of a list of items in their order, each with the lines the reader has a use for */
+const tables = (list) => {
+  const all = new Map();
+  for (const x of list) { if (!all.has(x.table)) all.set(x.table, { id: x.table, statement: x.statement, first: x.row, lines: [] }); const t = all.get(x.table), is = what(x); t.last = x.row; if (is !== undefined) t.lines.push({ ...x, is }); }
+  return [...all.values()].filter((t) => t.lines.length > 0);
+};
+/** where the prose begins above a sheet, and below it: at the last row of figures before it on either side */
+const ends = (lines, sheet) => [[sheet.from, -1, 1], [sheet.to, 1, lines.length]].map(([start, step, edge]) => {
+  let at = start, prose = 0;
+  for (let row = start; lines[row - 1] !== undefined; row += step) {
+    const line = lines[row - 1];
+    if (figures(line).list.length > 1) { prose = 0; at = row; } else if (line.length >= SHORT && (prose += line.length) > PROSE) return at;
+  }
+  return edge;
+});
+/** the first statements of all three kinds that stand together round a balance sheet; where none do, every table there is.
+ *  A kind that comes round again after another is another company's */
+const together = (lines, list, all) => {
+  for (const sheet of sheets(list)) {
+    const [top, bottom] = ends(lines, sheet), near = all.filter((t) => t.first >= top && t.last <= bottom);
+    if (KINDS.every((k) => near.some((t) => t.statement === k))) return near.filter((t, i) => { const j = near.findIndex((u) => u.statement === t.statement); return near.slice(j, i).every((u) => u.statement === t.statement); });
+  }
+  return all;
+};
+
+const titled = (line) => items([{ n: 1, lines: [line, '2026 2025', 'A 2 1'] }]).length > 0;
+/** the months that this year's column of a table covers, and last year's */
+const covered = (lines, t) => {
+  const end = t.first - 1, over = lines.slice(Math.max(0, end - ABOVE), end), above = over.slice(Math.max(0, over.findLastIndex(titled))).filter((l) => !/[.:;]$/.test(l)), years = above.map((l, k) => [heads(l), heads(`${above[k - 1]} ${l}`)].find((y) => y.length > 0)).findLast((y) => y !== undefined) || [], [a, b] = [...new Set(years)].sort((x, y) => y - x);
+  const long = spans(above.join('\n'), years);
+  if (b === undefined) return years.length === 2 ? long : [12, 12];                                    // two periods that ended in one year
+  // of three columns for one year the last, as the line reader has it
+  const seat = (y) => { let k = years.indexOf(y); while (years[k + 1] === y) k++; return k; };
+  return [long[seat(a)], long[seat(b)]];
+};
+
+/** a change in cash that is not the company's: what the rate of exchange did, an overdraft, cash held for others or for sale, a business bought or sold */
+const NARROW = /\b(?:due to|overdraft|held (?:at|by|for)|held-for|classified|dispos|divest|deconsolidat|businesses)/i;
+/** the lines of a table that have the name of a line wanted and are something else */
+const others = (lines) => {
+  const of = (is, some = lines) => some.filter((x) => x.is === is), over = (x) => lines.slice(0, lines.indexOf(x)), under = (x) => lines.slice(lines.indexOf(x));
+  const [[owed], [soon], cash, made, cost, later] = ['what is owed', 'what is owed within a year', 'change in cash', 'what operations made', 'what it cost', 'what is owed later'].map((is) => of(is));
+  const debt = of('borrowings', owed === undefined ? lines : over(owed)), early = soon === undefined ? [] : debt.filter((x) => over(soon).includes(x));
+  return [
+    ...cash.filter((x) => NARROW.test(x.label) && (!/^net\b/i.test(x.label) || cash.some((y) => !NARROW.test(y.label)))),
+    // "total operating income" over the costs is what came in; "total other expense" under what operations made is no cost of theirs
+    ...made.filter((x) => /^total operating income$/i.test(x.label) && of('what it cost', under(x)).length !== 0), ...cost.filter((x) => /^total other\b/i.test(x.label) && of('what operations made', over(x)).length !== 0),
+    // what is owed later and what is owed within a year come to all that is owed, or it is one line of the later part
+    ...later.filter((x) => owed && soon && Math.abs(owed.now - soon.now - x.now) > 0.01 * Math.abs(owed.now)),
+    // debt over the total of what falls due within a year is part of it, when there is more below; and debt of one name twice, with no such total between, is two parts of the company's
+    ...(soon !== undefined ? (early.length === debt.length ? [] : early) : owed !== undefined && debt.length > 1 && debt.every((y) => y.label === debt[0].label) ? debt : []),
+  ];
+};
+const own = calm((lines, list) => {
+  const mine = together(lines, list, tables(list)), flows = ['macro', 'flow'].map((k) => mine.find((t) => t.statement === k && t.lines.length > 1)).filter((t) => t !== undefined);
+  const broken = flows.map((t) => covered(lines, t)).find(([a, b]) => !Object.is(a, b)) || null, left = mine.filter((t) => broken === null || t.statement === 'risk');
+  const ids = new Set(left.map((t) => t.id)), out = new Set(left.flatMap((t) => others(t.lines)).map((x) => `${x.row} ${x.label}`));
+  return { items: list.filter((x) => ids.has(x.table) && !out.has(`${x.row} ${x.label}`)), broken };
+});
+
+/** what is made of a run of lines, each with the page it is on and its place there */
+const told = (run) => { const lines = run.map((l) => l.text), { items: list, broken } = own(lines, items([{ n: 1, lines }])), found = evidence(list); return { ...found, broken, lines: found.lines.map((l) => ({ ...l, page: run[l.row - 1].page, row: run[l.row - 1].row })) }; };
+const read = calm((pages) => told(pages.flatMap((p) => p.lines.map((text, i) => ({ text, page: p.n, row: i + 1 })))));
+
+const tidy = calm((pages) => {
+  const all = whole(pages);
+  return { ...all, lines: all.lines.map((l) => { const { list } = figures(l), name = (/^(.+?) \([\da-z]\) [A-Z]/.exec(l) || [])[1]; return list.length > 1 && name !== undefined && known(name) ? [name, ...list].join(' ') : l; }) };
+});
+const taken = calm((pages) => {
+  const { lines, page, row } = tidy(pages), run = lines.map((text, i) => ({ text, page: page[i], row: row[i] })), found = evidence(items([{ n: 1, lines }])), lost = KINDS.filter((k) => !found.lines.some((l) => l.reader === k));
+  if (lost.length === 0) return told(run);
+  // a statement whose title was not printed printed.mjs knows by its lines: the title is put back, over what stands above its years
+  const above = (l) => l.length < SHORT && !/[.:;]$/.test(l) && figures(l).list.length < 2, titles = new Map();
+  for (const l of untitled(pages).lines.filter((x) => lost.includes(x.reader))) {
+    const at = run.findIndex((x) => x.page === l.page && x.row === l.row), years = lines.slice(0, at).findLastIndex((x) => heads(x).length !== 0), over = lines.slice(Math.max(0, years - REACH), Math.max(0, years));
+    titles.set(years - over.length + over.findLastIndex((x) => !above(x)) + 1, TITLES[l.reader]);
+  }
+  return told(run.flatMap((x, i) => (titles.has(i) ? [{ ...x, text: titles.get(i) }, x] : [x])));
+});
+return { sheets, spans, own, read, tidy, taken };
+})();
+
 // ── vendor/docdec/pdfsyntax.mjs
-const M68 = (() => {
+const M70 = (() => {
 // pdfsyntax.mjs — the grammar of a PDF file, read on this computer with nothing fetched: its objects (numbers, names, strings, arrays, dictionaries, references,
 // streams), the table of every object in the file, the compressed object streams, and the filters that unsqueeze a stream. A PDF's object table is rebuilt by reading the
 // file itself, not by trusting its cross-reference table, so a file whose table is damaged, or that was edited by appending, still opens: where an object is defined twice,
@@ -7113,7 +7481,7 @@ const M68 = (() => {
 //   doc.decode(stream)         → { ok, bytes } | { ok:false, why }      the stream's bytes through every filter it names
 //   doc.trailer, doc.encrypted, doc.numbers (every live object number, ascending)
 // Pure and total: hostile input never throws.
-const { zlib, inflateRaw } = M59;
+const { zlib, inflateRaw } = M60;
 
 class Name { constructor(v) { this.v = v; } }
 class Op { constructor(v) { this.v = v; } }
@@ -7437,7 +7805,7 @@ return { Name, Op, Ref, Str, skipWs, parseValue, load, default: DEFAULT };
 })();
 
 // ── vendor/docdec/pdffont.mjs
-const M69 = (() => {
+const M71 = (() => {
 // pdffont.mjs — what the bytes of a PDF's text mean. A PDF does not store letters; it stores codes, and each font says which letter a code stands for and how far to move
 // along after drawing it. This reads that out of a font dictionary: the ToUnicode map the producer left for exactly this purpose, else the font's named encoding with its
 // listed differences, and the width of every code so the reader can tell a gap between words from a gap between letters. A code it cannot turn into a letter is counted,
@@ -7445,7 +7813,7 @@ const M69 = (() => {
 //   parseCMap(bytes)        → { spaces: [{ lo, hi, n }], chars: Map code → string, ranges: [{ lo, hi, units }] }
 //   loadFont(doc, fontDict) → { kind, name, decode(str) → { glyphs: [{ u, w, space }], unmapped } }
 // Pure and total: hostile input never throws.
-const { parseValue, Name, Str, Op, Ref } = M68;
+const { parseValue, Name, Str, Op, Ref } = M70;
 
 const WIN = '\u20ac\ufffd\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\ufffd\u017d\ufffd\ufffd\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\ufffd\u017e\u0178';
 const MAC = '\u00c4\u00c5\u00c7\u00c9\u00d1\u00d6\u00dc\u00e1\u00e0\u00e2\u00e4\u00e3\u00e5\u00e7\u00e9\u00e8\u00ea\u00eb\u00ed\u00ec\u00ee\u00ef\u00f1\u00f3\u00f2\u00f4\u00f6\u00f5\u00fa\u00f9\u00fb\u00fc\u2020\u00b0\u00a2\u00a3\u00a7\u2022\u00b6\u00df\u00ae\u00a9\u2122\u00b4\u00a8\u2260\u00c6\u00d8\u221e\u00b1\u2264\u2265\u00a5\u00b5\u2202\u2211\u220f\u03c0\u222b\u00aa\u00ba\u03a9\u00e6\u00f8\u00bf\u00a1\u00ac\u221a\u0192\u2248\u2206\u00ab\u00bb\u2026\u00a0\u00c0\u00c3\u00d5\u0152\u0153\u2013\u2014\u201c\u201d\u2018\u2019\u00f7\u25ca\u00ff\u0178\u2044\u20ac\u2039\u203a\ufb01\ufb02\u2021\u00b7\u201a\u201e\u2030\u00c2\u00ca\u00c1\u00cb\u00c8\u00cd\u00ce\u00cf\u00cc\u00d3\u00d4\uf8ff\u00d2\u00da\u00db\u00d9\u0131\u02c6\u02dc\u00af\u02d8\u02d9\u02da\u00b8\u02dd\u02db\u02c7';
@@ -7634,7 +8002,7 @@ return { parseCMap, loadFont, default: DEFAULT };
 })();
 
 // ── vendor/docdec/pdftext.mjs
-const M70 = (() => {
+const M72 = (() => {
 // pdftext.mjs — the words on every page of a PDF, as the lines a person sees. A PDF page is a program that draws letters at positions; this runs that program (the text
 // operators, the matrices that move and scale it, the forms it calls) without drawing anything, keeps where each run of letters lands, and joins the runs into lines: runs
 // on one baseline are one line, left to right, with a space where the gap between them is as wide as a space. Nothing is guessed: a page that holds a picture and next to no
@@ -7645,8 +8013,8 @@ const M70 = (() => {
 //   buildLines(runs) → [string]     runs: [{ x, y, xEnd, size, text }]
 //   mult(a, b)       → the matrix a then b (six numbers each)
 // Pure and total: hostile input never throws.
-const { load, parseValue, Name, Op, Str } = M68;
-const { loadFont } = M69;
+const { load, parseValue, Name, Op, Str } = M70;
+const { loadFont } = M71;
 
 const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : 0);
 const SCAN_CHARS = 25, GARBLED_SHARE = 0.2, MAX_PAGES = 100000, MAX_OPS = 3000000, MAX_FORM_DEPTH = 6, SPACE_EM = 0.15, KERN_SPACE = 140, DOUBLE_EM = 0.1;
@@ -7850,42 +8218,49 @@ return { SCAN_CHARS, mult, buildLines, extract, default: DEFAULT };
 })();
 
 // ── page/reading.mjs
-const M71 = (() => {
+const M73 = (() => {
 // reading.mjs — from a file to its receipt, one way for both of the things that read: the page's workers and the offline
 // verifier's own --read. Nothing is decided here: it puts the kernels in their order.
 //   load({ text, name, choice, noise, rule })                  → a table as a series, shuffled when noise is asked for
 //   written(file, s, job, result, beats, P, rule)              → the body of its receipt, once its copies are in
+//   lines(lineReader, pages)                                   → { on, found, said } of a set of accounts, as line reader 4 or 5 has them
 //   filing({ kind, bytes, text, pages, file, rule, seed })     → { receipt } of a set of accounts, or { ok: false, why }
-const { open } = M50;
-const { sure } = M51;
+const { open } = M51;
+const { sure } = M52;
 const { moves } = M15;
-const { scramble } = M52;
+const { scramble } = M53;
 const { ofSeries, ofFiling, seal } = M36;
 const { second, sign } = M44;
 const pulse = M43;
-const { rows, items, evidence } = M54;
-const { sound, taken } = M55;
-const { extract } = M70;
+const { rows } = M55;
+const { sound } = M56;
+const whose = M69;
+const { extract } = M72;
 
-/** read: what a receipt must say about the file so that it can be read again */
+/** read: what a receipt must say about the file so that it can be read again. tableReader 2 is apart.mjs, for a file that did not stand right as it was */
 const load = ({ text, name, choice, noise, rule }) => {
   const s = open(text, name, choice);
   if (!s || !s.ok) return { ok: false, why: s ? s.why : 'this file could not be read as a table' };
-  const t = sure(s, rule), read = { ...(noise || (choice && choice.how) ? { moves: moves(t.values, t.how).how } : {}), ...(noise ? { shuffled: noise } : {}) };
+  const t = sure(s, rule), read = { ...(s.laid ? { tableReader: 2 } : {}), ...(noise || (choice && choice.how) ? { moves: moves(t.values, t.how).how } : {}), ...(noise ? { shuffled: noise } : {}) };
   return { ...s, ...(noise ? scramble(t, 'shuffle', noise, rule) : {}), read };
 };
 
 const written = (file, s, job, result, beats, P, rule) => second(ofSeries({ ...file, ...s.read }, s, job, result, rule), P, P ? pulse.close(P, beats, rule) : null);
 
-/** lineReader says which line reader it was, so that a receipt made with an earlier one can still be repeated: 2 reads a web page and a Word file; 3 a PDF, whose names
- *  it puts back together first, and of which it leaves out a page that runs off the paper */
+/** lineReader says which line reader it was, so that a receipt made with an earlier one can still be repeated: 4 reads a web page and a Word file; 5 a PDF, whose names
+ *  it puts back together first, and of which it leaves out a page that runs off the paper. Both read the company's own statements and no others, and a year of another
+ *  length than the one before it is named and not compared: that goes into the receipt beside the file */
+const lines = (lineReader, pages) => {
+  const { broken, ...found } = lineReader === 5 ? whose.taken(pages) : whose.read(pages);
+  return { on: lineReader === 5 ? sound(pages) : pages, found, said: broken === null ? {} : { broken } };
+};
 const filing = ({ kind, bytes, text, pages, file, rule, seed }) => {
   const doc = kind === 'pdf' ? extract(bytes) : { ok: true, pages: pages || [{ n: 1, state: 'text', lines: rows(text) }] };
   if (!doc || !doc.ok) return { ok: false, why: `this PDF could not be read: ${doc ? doc.why : 'it is damaged'}` };
-  const [lineReader, on, found] = kind === 'pdf' ? [3, sound(doc.pages), taken(doc.pages)] : [2, doc.pages, evidence(items(doc.pages))];
-  return { receipt: sign(seal(second(ofFiling({ ...file, lineReader }, on, found, rule))), seed) };
+  const lineReader = kind === 'pdf' ? 5 : 4, { on, found, said } = lines(lineReader, doc.pages);
+  return { receipt: sign(seal(second(ofFiling({ ...file, lineReader, ...said }, on, found, rule))), seed) };
 };
-return { load, written, filing };
+return { load, written, lines, filing };
 })();
 
 // verify.mjs — checks an Alpha Sieve receipt on any machine with Node 18 or later. One file, no packages, no network.
@@ -7896,7 +8271,8 @@ return { load, written, filing };
 //   node verify.mjs receipt.json --signer <print>     and refuse a receipt signed by anyone else
 //
 //   node verify.mjs --read prices.csv accounts/       reads files and whole folders as the page does, with no browser: a signed
-//                                                     receipt for each and one table of them all, in a new folder
+//                                                     receipt for each and one table of them all, in a new folder; a zip
+//                                                     archive is read as the files it holds
 //        --out <folder>                               its name (readings; a folder that is there already is never written in)
 //        --key <file>                                 the signing key, made the first time (alpha-sieve.key)
 //        --column <name>, --moves log|diff|asis       which column, and how its moves are taken, when it should not choose
@@ -7910,22 +8286,23 @@ const { ofSeries, ofFiling, seal, signer: printOf } = M36;
 const { VERSION, second, sign } = M44;
 const pulse = M43;
 const { strict } = M46;
-const { open: series } = M50;
+const { open: plain } = M50;
+const { open: laid } = M51;
 const { begin, sheet, end } = M35;
-const { start } = M51;
+const { start } = M52;
 const { sized } = M45;
 const { kinds } = M25;
-const { scramble } = M52;
-const first = M53;
-const accounts = M54;
-const { sound, taken } = M55;
-const { kind, text, excel, word } = M60;
-const { folder } = M64;
-const { LOAD } = M67;
-const { RULES2 } = M66;
-const { load, written, filing } = M71;
-const { extract } = M70;
-const { sha256, hex } = M62;
+const { scramble } = M53;
+const first = M54;
+const accounts = M55;
+const { sound, taken } = M56;
+const { kind, text, excel, word, inside } = M61;
+const { folder } = M65;
+const { LOAD } = M68;
+const { RULES2 } = M67;
+const { load, written, filing, lines } = M73;
+const { extract } = M72;
+const { sha256, hex } = M63;
 
 const args = process.argv.slice(2), option = (name) => { const i = args.indexOf(name); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
 /** every scrambled copy of one kind of trial, on this one processor */
@@ -7944,6 +8321,11 @@ async function reading(name, bytes, seed, choice) {
   const job = start(s, rule), P = job.refused ? null : pulse.open(s, job, rule), { sheets, beats: rows } = job.refused ? {} : trial(job, P, rule);
   return { receipt: sign(seal(sized(written(file, s, job, job.refused ? null : end(job, sheets, rule), rows, P, rule), job)), seed) };
 }
+/** what is at a path: the file, or the files a zip archive there holds */
+async function held(path) {
+  const name = basename(path), bytes = new Uint8Array(readFileSync(path)), z = kind(bytes)?.kind === 'zip' ? await inside(bytes) : null;
+  return z === null ? [{ name, bytes }] : z.ok ? z.files.map((f) => ({ ...f, from: `${name}, ` })) : [{ name, why: z.why }];
+}
 async function readAll() {
   args.splice(args.indexOf('--read'), 1);
   const [out, key, column, how] = ['--out', '--key', '--column', '--moves'].map(option), hold = key || 'alpha-sieve.key', no = (why) => { console.error(why); process.exit(2); };
@@ -7954,14 +8336,14 @@ async function readAll() {
   const own = readFileSync(hold, 'utf8').trim(); if (!/^[0-9a-f]{64}$/.test(own)) no(`${hold} is not a signing key`);
   let to = out || 'readings'; if (out && existsSync(out)) no(`${out} is there already, and nothing in it will be written over`); for (let n = 2; existsSync(to); n++) to = `readings-${n}`;
   const seed = Uint8Array.from(own.match(/../g), (h) => parseInt(h, 16)), list = [];
-  for (const [i, path] of files.entries()) {
-    const t0 = Date.now(), name = basename(path), got = await reading(name, new Uint8Array(readFileSync(path)), seed, column || how ? { column, how } : undefined).catch((e) => ({ why: String((e && e.message) || e) })), r = got.receipt;
+  for (const [i, path] of files.entries()) for (const { name, bytes, why, from = '' } of await held(path)) {
+    const t0 = Date.now(), got = why ? { why } : await reading(name, bytes, seed, column || how ? { column, how } : undefined).catch((e) => ({ why: String((e && e.message) || e) })), r = got.receipt;
     list.push({ name, ...got });
-    console.log(`${i + 1} of ${files.length}  ${name}: ${!r ? `not read, ${got.why}` : r.kind === 'filing' ? `${r.gate.last.verdict}, from ${r.lines.length} lines` : r.refused ? `refused, ${r.refused.why}` : `${r.gate.last.verdict}, ${r.forward.alive} of ${r.peaks.length} cycles live`}${' '.repeat(12)}${((Date.now() - t0) / 1000).toFixed(1)} s`);
+    console.log(`${i + 1} of ${files.length}  ${from}${name}: ${!r ? `not read, ${got.why}` : r.kind === 'filing' ? `${r.gate.last.verdict}, from ${r.lines.length} lines` : r.refused ? `refused, ${r.refused.why}` : `${r.gate.last.verdict}, ${r.forward.alive} of ${r.peaks.length} cycles live`}${' '.repeat(12)}${((Date.now() - t0) / 1000).toFixed(1)} s`);
   }
   mkdirSync(join(to, 'receipts'), { recursive: true }); for (const f of folder(list)) writeFileSync(join(to, f.name), f.bytes);
   const signed = list.find((x) => x.receipt), bad = list.filter((x) => !x.receipt).length;
-  console.log(`${files.length - bad} of ${files.length} read. ${join(to, 'summary.csv')} names every one${signed ? `, and each receipt is signed by ${printOf(signed.receipt)}` : ''}.`);
+  console.log(`${list.length - bad} of ${list.length} read. ${join(to, 'summary.csv')} names every one${signed ? `, and each receipt is signed by ${printOf(signed.receipt)}` : ''}.`);
   process.exit(bad ? 1 : 0);
 }
 if (args.includes('--read')) await readAll();
@@ -7980,19 +8362,21 @@ const good = () => console.log(receipt.kind === 'series' && receipt.refused ? `\
 if (!data) { good(); console.log('Give it the data file as well and it repeats the whole reading.'); process.exit(0); }
 
 // the reading again, from the data, by the receipt's own rules
-const bytes = open(data), print = hex(sha256(bytes)), rule = receipt.rules || { least: receipt.refused.need / 2 };
+const mine = (b) => hex(sha256(b)) === receipt.file.sha256, given = open(data), z = kind(given)?.kind === 'zip' ? await inside(given) : { ok: false };      // the archive it came in will do
+const bytes = (z.ok && z.files.find((f) => mine(f.bytes))?.bytes) || given, print = hex(sha256(bytes)), rule = receipt.rules || { least: receipt.refused.need / 2 };
 say(print === receipt.file.sha256, 'the data file is the one that was read', print === receipt.file.sha256 ? '' : `its SHA-256 is ${print}`);
 if (print !== receipt.file.sha256) stop('This is not the file the receipt was made from.');
 // round two's receipt says when it moves as well, and since its sealed run how much of the promised size arrived; round one's has neither
 const what = kind(bytes), two = receipt.v === VERSION, paper_ = two ? second : (body) => body;
 const again = async () => {
   if (receipt.kind === 'filing') {
-    const { lineReader } = receipt.file, { rows, items, evidence } = lineReader > 1 ? accounts : { ...first, rows: first.html };                  // the line reader it was made with
+    const { broken: _, ...file } = receipt.file, { lineReader } = file, { rows, items, evidence } = lineReader > 1 ? accounts : { ...first, rows: first.html };                  // the line reader it was made with
     const doc = what.kind === 'pdf' ? extract(bytes).pages : what.kind === 'word' ? (await word(bytes)).pages : [{ n: 1, state: 'text', lines: rows(text(bytes)) }];
+    if (lineReader > 3) { const { on, found, said } = lines(lineReader, doc); return seal(paper_(ofFiling({ ...file, ...said }, on, found, rule))); }
     return seal(paper_(lineReader === 3 ? ofFiling(receipt.file, sound(doc), taken(doc), rule) : ofFiling(receipt.file, doc, evidence(items(doc)), rule)));
   }
   const table = what.kind === 'excel' ? (await excel(bytes)).text : text(bytes);
-  let s = series(table, receipt.file.name, { column: receipt.series.column, how: receipt.file.moves || receipt.series.moves });
+  let s = (receipt.file.tableReader === 2 ? laid : plain)(table, receipt.file.name, { column: receipt.series.column, how: receipt.file.moves || receipt.series.moves });
   if (receipt.file.shuffled) s = { ...s, ...scramble(s, 'shuffle', receipt.file.shuffled, rule) };
   const job = (two ? start : begin)(s, rule);
   if (job.refused) return seal(paper_(ofSeries(receipt.file, s, job, null, rule)));

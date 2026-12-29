@@ -5,7 +5,7 @@ import { sha256, hex } from './vendor/light/sha256.mjs';
 import { disc2, starDisc, goldenPoints } from './vendor/fifth-number/src/quasi.mjs';
 import { halton, kronecker } from './vendor/fifth-number/src/sampling.mjs';
 import { rng } from './vendor/fifth-number/src/rng.mjs';
-import { kind, text, excel, word } from './src/drop.mjs';
+import { kind, text, excel, word, inside as opened } from './src/drop.mjs';
 import { rung } from './src/ladder.mjs';
 import { kinds } from './src/nulls.mjs';
 import { crowd, against } from './src/trial.mjs';
@@ -108,7 +108,7 @@ function show(r, curve, path, more = {}) {
   html('title', heading(r)); say('from', T.from(r)); $('from').title = T.came(r) ? `Each window is held against its own usual move: ${T.few(r.size.early)} earlier, ${T.few(r.size.late)} later` : '';
   if (filing) {
     S.view = null; html('lines', r.lines.length ? `<table><thead><tr><th>reader</th><th>line</th><th class="n">this year</th><th class="n">last year</th><th>says</th><th class="n">${r.pages.count > 1 ? 'page' : 'row'}</th></tr></thead><tbody>${r.lines.map((l) => `<tr><td>${T.NAMES[l.reader]}</td><td>${T.esc(l.label)}</td><td class="n">${l.now.toLocaleString('en-GB')}</td><td class="n">${l.before.toLocaleString('en-GB')}</td><td class="${l.way > 0 ? 'pass' : 'pend'}">${l.way === 0 ? 'unchanged' : l.way > 0 ? 'a rise' : 'a fall'}</td><td class="n">${r.pages.count > 1 ? l.page : l.row ?? l.page}</td></tr>`).join('')}</tbody></table>` : '<p>No line of any of the three statements was found in this document.</p>');
-    html('peak', r.pages.unread.length ? `<span class="gd">${T.plural(r.pages.unread.length, 'page')} could not be read as text</span>: ${r.pages.unread.slice(0, 8).map((p) => `${p.page} (${p.state})`).join(', ')}${r.pages.unread.some((p) => p.state === 'cut off') ? '. Cut off: printed wider than its paper. Print it smaller, or drop the web page itself' : ''}` : 'every page was read as text'); html('bar', ''); lamp(r.gate.last);
+    html('peak', (r.file.broken ? `<span class="gd">${T.broken(r.file.broken)}</span>. ` : '') + (r.pages.unread.length ? `<span class="gd">${T.plural(r.pages.unread.length, 'page')} could not be read as text</span>: ${r.pages.unread.slice(0, 8).map((p) => `${p.page} (${p.state})`).join(', ')}${r.pages.unread.some((p) => p.state === 'cut off') ? '. Cut off: printed wider than its paper. Print it smaller, or drop the web page itself' : ''}` : 'every page was read as text')); html('bar', ''); lamp(r.gate.last);
   } else if (no) {
     S.view = null; document.querySelector('.hold').dataset.empty = `${r.refused.word === 'FLAT' ? 'Nothing moves in one of the two windows.' : `${r.refused.have} moves is too short.`} The instrument does not answer.`;
     lamp(null, { word: r.refused.word, why: `${r.refused.why}. This has ${r.refused.have}; it needs ${r.refused.need}.` }); html('peak', ''); html('bar', ''); for (const id of ['spectrum', 'time']) { const c = $(id); c.width = c.width; }
@@ -189,7 +189,7 @@ function choices(s, source) {
   const many = s.columns.length > 1, own = !source.id; S.look = s;
   $('pick').classList.toggle('on', own || many);
   html('column', s.columns.map((c) => `<option${c === s.column ? ' selected' : ''}>${T.esc(c)}</option>`).join('')); $('taken').value = (source.choice && source.choice.how) || 'auto';
-  say('picked', `${s.rows.toLocaleString('en-GB')} rows${s.skipped ? `, ${s.skipped.toLocaleString('en-GB')} without a number` : ''}${s.dates ? `, dates read as ${s.dates}` : ', no dates found: rows are counted'}${s.bar ? `, ticks made into ${s.bar}-second bars` : ''}${s.volume ? ', with volume' : ''}`);
+  say('picked', `${s.rows.toLocaleString('en-GB')} rows${s.skipped ? `, ${s.skipped.toLocaleString('en-GB')} without a number` : ''}${s.dates ? `, dates read as ${s.dates}` : ', no dates found: rows are counted'}${s.bar ? `, ticks made into ${s.bar}-second bars` : ''}${s.volume ? ', with volume' : ''}${T.laid(s.laid)}`);
 }
 
 // ── what can be dropped ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -202,6 +202,7 @@ async function take(file) {
     if (!k || k.kind === null) return fault(k ? k.why : 'this file could not be opened');
     const about = { name: file.name, bytes: bytes.length, sha256: hex(sha256(bytes)) }, table = (t) => read({ text: t, name: file.name, file: about }, null, me);
     if (k.kind === 'table') return await table(text(bytes));
+    if (k.kind === 'zip') { const z = await opened(bytes); return own() ? fault(z.why) : undefined; }                        // several() has opened every archive that opens
     if (k.kind === 'excel') { const x = await excel(bytes); if (!own()) return; if (!x.ok) return fault(x.why); return await table(x.text); }
     if (k.kind === 'replay') { tell('Opening the replay'); const r = await ask(0, { ask: 'reopen', bytes }); if (!own()) return; if (!r.receipt) return fault(r.why); S.busy = false; S.source = null; show(r.receipt, r.curve.length ? r.curve : null, r.path); tell(`<span class="ok">A replay, reopened. Its receipt verifies, signed by ${signer(r.receipt)}.</span>`); return outcome(); }
     if (k.kind === 'receipt') return await check(text(bytes), me);
@@ -248,9 +249,16 @@ async function onward(one) {
   const bad = tray.list.filter((x) => x.state === 'bad').length;
   tell(`<span class="ok">${T.plural(tray.list.length - bad, 'file')} read, one after another${bad ? `, and ${bad} could not be: press ${bad === 1 ? 'it' : 'one'} for the reason` : ''}.</span> Press any to see its reading. Save all puts the receipts, a table and the verifier in one zip.`);
 }
+/** unpacked(file) → a zip archive is the files it holds that can be read here, each under its own name; anything else, and an archive that will not open, is itself */
+async function unpacked(file) {
+  if (hex(new Uint8Array(await file.slice(0, 4).arrayBuffer())) !== '504b0304') return [file];
+  const bytes = new Uint8Array(await file.arrayBuffer()), z = kind(bytes)?.kind === 'zip' ? (tell(`Opening ${T.esc(file.name)}`), await opened(bytes)) : { ok: false };
+  return z.ok ? z.files.map((f) => new File([f.bytes], f.name)) : [file];
+}
 /** several(files) → one file is read; more than one, or any more while the tray is out, join the tray */
 async function several(files) {
-  const list = files.filter((f) => !NOISE.test(f.name)).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
+  const at = S.turn, list = (await Promise.all(files.filter((f) => !NOISE.test(f.name)).map((f) => unpacked(f).catch(() => [f])))).flat().sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
+  if (S.turn !== at && !tray.list.length) return;                                                                          // something else was asked for while an archive was being opened
   if (!list.length) return fault('there is no file in what was dropped');
   if (list.length === 1 && !tray.list.length) return take(list[0]);
   tray.list.push(...list.map((file) => ({ file, name: file.name, state: 'waiting', got: null, why: null })));

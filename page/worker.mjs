@@ -25,7 +25,7 @@ const ASKS = {
     const s = load(q);
     if (!s.ok) return s;
     const { values, how } = sure(s, q.rule), m = moves(values, how), w = wall(m.v.length, q.rule), at = w === null ? null : m.at.slice(w.validation[0]);
-    return { series: { column: s.column, columns: s.columns, rows: s.rows, skipped: s.skipped, dates: s.dates, bar: s.bar, volume: Boolean(s.volume), how: m.how }, size: w === null ? 0 : w.size, moves: m.v.length, path: at === null ? null : path(s, { at }), from: at === null ? null : s.ms[at[0]], to: s.ms[s.ms.length - 1] };
+    return { series: { column: s.column, columns: s.columns, rows: s.rows, skipped: s.skipped, dates: s.dates, bar: s.bar, volume: Boolean(s.volume), how: m.how, laid: s.laid }, size: w === null ? 0 : w.size, moves: m.v.length, path: at === null ? null : path(s, { at }), from: at === null ? null : s.ms[at[0]], to: s.ms[s.ms.length - 1] };
   },
   // the dial turned on the earlier window, the periods found there and carried over the wall, and the calendar's shape with them
   open(q) {

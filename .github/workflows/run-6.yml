@@ -1,0 +1,87 @@
+name: the sixth run
+# The sixth sealed run, made in public on GitHub's own machines from the commit that a tag names: every set of accounts in one
+# day's file from Companies House and every annual report filed with the SEC on one day, read as a web page and as a print of it
+# and held against the filers' own tags; and files of numbers drawn blind from eleven offices, held against the offices' own
+# feeds. scripts/run6.mjs refuses unless SEAL-6.json is committed there and every file under it has the bytes it froze.
+#   run-6                 the sealed run, made once
+#   run-6-rehearsal-*     the same on two other days and other files, with the tests and the mutation gates of what is about to be sealed
+on:
+  push:
+    tags: ['run-6', 'run-6-rehearsal-*']
+permissions:
+  contents: read
+env:
+  TAG: ${{ github.ref_name }}
+  HOW: ${{ github.ref_name != 'run-6' && '--rehearse rehearsal' || '' }}
+  OUT: ${{ github.ref_name != 'run-6' && 'rehearsal' || 'data/run-6' }}
+jobs:
+  part:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ['uk 0 4', 'uk 1 4', 'uk 2 4', 'uk 3 4', 'us 0 4', 'us 1 4', 'us 2 4', 'us 3 4', 'office 0 11', 'office 1 11', 'office 2 11', 'office 3 11', 'office 4 11', 'office 5 11', 'office 6 11', 'office 7 11', 'office 8 11', 'office 9 11', 'office 10 11']
+    name: ${{ matrix.part }}
+    env:
+      PART: ${{ matrix.part }}
+      KC_CHROME_ARGS: '--no-sandbox'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: the seal it is done under
+        run: if [ "$TAG" = run-6 ]; then node scripts/seal.mjs --check; sha256sum SEAL-6.json; fi; google-chrome --version
+      - name: every filing or file of this part, fetched, read and held against what its own office says is in it
+        id: made
+        run: node scripts/run6.mjs part $PART $HOW && echo "name=${PART// /-}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: { name: "part-${{ steps.made.outputs.name }}", path: "${{ env.OUT }}", if-no-files-found: error, retention-days: 90 }
+  record:
+    needs: part
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "part-*", merge-multiple: true, path: "${{ env.OUT }}" }
+      - name: the record, and the eight rulings worked out from it
+        run: |
+          set -o pipefail
+          node scripts/run6.mjs merge $HOW | tee table.txt
+          { echo '```'; cat table.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p whole && cp -r "$OUT" whole/parts && if [ -f data/run-6.json ]; then cp data/run-6.json whole/; fi
+          sha256sum $(find whole -name '*.json')
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: record, path: whole, if-no-files-found: error, retention-days: 90 }
+  tests:
+    if: github.ref_name != 'run-6'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: every test of a kernel
+        run: node --test $(ls test/*.test.mjs | grep -v -E '(page|paper|verify|answers)\.test')
+  gates:
+    if: github.ref_name != 'run-6'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        file: [whose, apart, drop, feeds, rulings6]
+    name: mutation gate · ${{ matrix.file }}
+    env:
+      FILE: ${{ matrix.file }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: |
+          git clone --quiet --depth 1 --branch v0.6 https://github.com/sjgant80-hub/witness.git .witness
+          node scripts/gates.mjs --witness .witness/witness.mjs --only "src/$FILE.mjs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "gate-${{ matrix.file }}", path: data/gates.json, if-no-files-found: error, retention-days: 90 }

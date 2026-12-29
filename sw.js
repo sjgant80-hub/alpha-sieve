@@ -2,17 +2,18 @@
 // network first. If the page that comes back is the one kept here, everything else comes from the kept set, at once. If it
 // is newer, everything else comes from the network until the new set has been kept. No visit runs a new page on old
 // kernels. Every file is checked against the build as it is kept, and nothing outside this folder is ever asked for.
-const VERSION = 'alpha-sieve-cc888af26f92c309-8075e188', PAGE = '8075e188b92029f8';
+const VERSION = 'alpha-sieve-e3cab1d31108166a-962d8be4', PAGE = '962d8be45fe6ba79';
 const SHELL = {
-  'verify.mjs': '106c454dcb2861ac',
+  'verify.mjs': '648dfa9048cc3e9f',
   'manifest.webmanifest': 'b07c7167fd8decf6',
   'page/costs.mjs': 'b6ff235aead23f80',
   'page/draw.mjs': 'e9673e9842cc5eda',
   'page/pulse.mjs': '29b348ef12bcce25',
-  'page/reading.mjs': 'f82d4acaa8afda4a',
-  'page/tell.mjs': '4715075a9ac2a428',
-  'page/worker.mjs': '5553e6e156c3f4f3',
+  'page/reading.mjs': '85bfe1bc707a1fa0',
+  'page/tell.mjs': 'd2a040574612adcf',
+  'page/worker.mjs': '3b24e16c2784ceaf',
   'src/accounts.mjs': '33443ada099e20ce',
+  'src/apart.mjs': '0aedf4a26f44b21c',
   'src/calendar.mjs': '5f96d782154c5d5d',
   'src/calm.mjs': 'd763fc91db6254d1',
   'src/carry.mjs': 'c4eb8e90e1d18891',
@@ -20,7 +21,7 @@ const SHELL = {
   'src/control.mjs': 'e09480d669d2b29c',
   'src/cost.mjs': 'fc277382a9fc3066',
   'src/dial.mjs': '31c801be7c5cfabb',
-  'src/drop.mjs': '5a5781089a21c55d',
+  'src/drop.mjs': '37aabd81d37c58e9',
   'src/enough.mjs': 'd8889443e23e9034',
   'src/even.mjs': 'ccce397f7f0708f5',
   'src/export.mjs': '8ab3203a37120981',
@@ -54,6 +55,7 @@ const SHELL = {
   'src/trial.mjs': 'd7f98e96e2eaf0d1',
   'src/wall.mjs': '8f7bd32b69c646f0',
   'src/when.mjs': '8777dcc866677812',
+  'src/whose.mjs': 'af8f4138a02823a8',
   'vendor/ai-sovereign-identity/mldsa44.mjs': '3e7c3f14db9eac1c',
   'vendor/docdec/inflate.mjs': 'c8bdc18b3dd25836',
   'vendor/docdec/pdffont.mjs': 'eda92fb8e374cc5b',

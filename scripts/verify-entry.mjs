@@ -7,7 +7,8 @@
 //   node verify.mjs receipt.json --signer <print>     and refuse a receipt signed by anyone else
 //
 //   node verify.mjs --read prices.csv accounts/       reads files and whole folders as the page does, with no browser: a signed
-//                                                     receipt for each and one table of them all, in a new folder
+//                                                     receipt for each and one table of them all, in a new folder; a zip
+//                                                     archive is read as the files it holds
 //        --out <folder>                               its name (readings; a folder that is there already is never written in)
 //        --key <file>                                 the signing key, made the first time (alpha-sieve.key)
 //        --column <name>, --moves log|diff|asis       which column, and how its moves are taken, when it should not choose
@@ -21,7 +22,8 @@ import { ofSeries, ofFiling, seal, signer as printOf } from '../src/receipt.mjs'
 import { VERSION, second, sign } from '../src/receipt2.mjs';
 import * as pulse from '../src/pulse.mjs';
 import { strict } from '../src/strict.mjs';
-import { open as series } from '../src/open.mjs';
+import { open as plain } from '../src/open.mjs';
+import { open as laid } from '../src/apart.mjs';
 import { begin, sheet, end } from '../src/instrument.mjs';
 import { start } from '../src/enough.mjs';
 import { sized } from '../src/size.mjs';
@@ -30,11 +32,11 @@ import { scramble } from '../src/control.mjs';
 import * as first from '../src/filing.mjs';
 import * as accounts from '../src/accounts.mjs';
 import { sound, taken } from '../src/printed.mjs';
-import { kind, text, excel, word } from '../src/drop.mjs';
+import { kind, text, excel, word, inside } from '../src/drop.mjs';
 import { folder } from '../src/export.mjs';
 import { LOAD } from '../src/ladder.mjs';
 import { RULES2 } from '../src/rules2.mjs';
-import { load, written, filing } from '../page/reading.mjs';
+import { load, written, filing, lines } from '../page/reading.mjs';
 import { extract } from '../vendor/docdec/pdftext.mjs';
 import { sha256, hex } from '../vendor/light/sha256.mjs';
 
@@ -55,6 +57,11 @@ async function reading(name, bytes, seed, choice) {
   const job = start(s, rule), P = job.refused ? null : pulse.open(s, job, rule), { sheets, beats: rows } = job.refused ? {} : trial(job, P, rule);
   return { receipt: sign(seal(sized(written(file, s, job, job.refused ? null : end(job, sheets, rule), rows, P, rule), job)), seed) };
 }
+/** what is at a path: the file, or the files a zip archive there holds */
+async function held(path) {
+  const name = basename(path), bytes = new Uint8Array(readFileSync(path)), z = kind(bytes)?.kind === 'zip' ? await inside(bytes) : null;
+  return z === null ? [{ name, bytes }] : z.ok ? z.files.map((f) => ({ ...f, from: `${name}, ` })) : [{ name, why: z.why }];
+}
 async function readAll() {
   args.splice(args.indexOf('--read'), 1);
   const [out, key, column, how] = ['--out', '--key', '--column', '--moves'].map(option), hold = key || 'alpha-sieve.key', no = (why) => { console.error(why); process.exit(2); };
@@ -65,14 +72,14 @@ async function readAll() {
   const own = readFileSync(hold, 'utf8').trim(); if (!/^[0-9a-f]{64}$/.test(own)) no(`${hold} is not a signing key`);
   let to = out || 'readings'; if (out && existsSync(out)) no(`${out} is there already, and nothing in it will be written over`); for (let n = 2; existsSync(to); n++) to = `readings-${n}`;
   const seed = Uint8Array.from(own.match(/../g), (h) => parseInt(h, 16)), list = [];
-  for (const [i, path] of files.entries()) {
-    const t0 = Date.now(), name = basename(path), got = await reading(name, new Uint8Array(readFileSync(path)), seed, column || how ? { column, how } : undefined).catch((e) => ({ why: String((e && e.message) || e) })), r = got.receipt;
+  for (const [i, path] of files.entries()) for (const { name, bytes, why, from = '' } of await held(path)) {
+    const t0 = Date.now(), got = why ? { why } : await reading(name, bytes, seed, column || how ? { column, how } : undefined).catch((e) => ({ why: String((e && e.message) || e) })), r = got.receipt;
     list.push({ name, ...got });
-    console.log(`${i + 1} of ${files.length}  ${name}: ${!r ? `not read, ${got.why}` : r.kind === 'filing' ? `${r.gate.last.verdict}, from ${r.lines.length} lines` : r.refused ? `refused, ${r.refused.why}` : `${r.gate.last.verdict}, ${r.forward.alive} of ${r.peaks.length} cycles live`}${' '.repeat(12)}${((Date.now() - t0) / 1000).toFixed(1)} s`);
+    console.log(`${i + 1} of ${files.length}  ${from}${name}: ${!r ? `not read, ${got.why}` : r.kind === 'filing' ? `${r.gate.last.verdict}, from ${r.lines.length} lines` : r.refused ? `refused, ${r.refused.why}` : `${r.gate.last.verdict}, ${r.forward.alive} of ${r.peaks.length} cycles live`}${' '.repeat(12)}${((Date.now() - t0) / 1000).toFixed(1)} s`);
   }
   mkdirSync(join(to, 'receipts'), { recursive: true }); for (const f of folder(list)) writeFileSync(join(to, f.name), f.bytes);
   const signed = list.find((x) => x.receipt), bad = list.filter((x) => !x.receipt).length;
-  console.log(`${files.length - bad} of ${files.length} read. ${join(to, 'summary.csv')} names every one${signed ? `, and each receipt is signed by ${printOf(signed.receipt)}` : ''}.`);
+  console.log(`${list.length - bad} of ${list.length} read. ${join(to, 'summary.csv')} names every one${signed ? `, and each receipt is signed by ${printOf(signed.receipt)}` : ''}.`);
   process.exit(bad ? 1 : 0);
 }
 if (args.includes('--read')) await readAll();
@@ -91,19 +98,21 @@ const good = () => console.log(receipt.kind === 'series' && receipt.refused ? `\
 if (!data) { good(); console.log('Give it the data file as well and it repeats the whole reading.'); process.exit(0); }
 
 // the reading again, from the data, by the receipt's own rules
-const bytes = open(data), print = hex(sha256(bytes)), rule = receipt.rules || { least: receipt.refused.need / 2 };
+const mine = (b) => hex(sha256(b)) === receipt.file.sha256, given = open(data), z = kind(given)?.kind === 'zip' ? await inside(given) : { ok: false };      // the archive it came in will do
+const bytes = (z.ok && z.files.find((f) => mine(f.bytes))?.bytes) || given, print = hex(sha256(bytes)), rule = receipt.rules || { least: receipt.refused.need / 2 };
 say(print === receipt.file.sha256, 'the data file is the one that was read', print === receipt.file.sha256 ? '' : `its SHA-256 is ${print}`);
 if (print !== receipt.file.sha256) stop('This is not the file the receipt was made from.');
 // round two's receipt says when it moves as well, and since its sealed run how much of the promised size arrived; round one's has neither
 const what = kind(bytes), two = receipt.v === VERSION, paper_ = two ? second : (body) => body;
 const again = async () => {
   if (receipt.kind === 'filing') {
-    const { lineReader } = receipt.file, { rows, items, evidence } = lineReader > 1 ? accounts : { ...first, rows: first.html };                  // the line reader it was made with
+    const { broken: _, ...file } = receipt.file, { lineReader } = file, { rows, items, evidence } = lineReader > 1 ? accounts : { ...first, rows: first.html };                  // the line reader it was made with
     const doc = what.kind === 'pdf' ? extract(bytes).pages : what.kind === 'word' ? (await word(bytes)).pages : [{ n: 1, state: 'text', lines: rows(text(bytes)) }];
+    if (lineReader > 3) { const { on, found, said } = lines(lineReader, doc); return seal(paper_(ofFiling({ ...file, ...said }, on, found, rule))); }
     return seal(paper_(lineReader === 3 ? ofFiling(receipt.file, sound(doc), taken(doc), rule) : ofFiling(receipt.file, doc, evidence(items(doc)), rule)));
   }
   const table = what.kind === 'excel' ? (await excel(bytes)).text : text(bytes);
-  let s = series(table, receipt.file.name, { column: receipt.series.column, how: receipt.file.moves || receipt.series.moves });
+  let s = (receipt.file.tableReader === 2 ? laid : plain)(table, receipt.file.name, { column: receipt.series.column, how: receipt.file.moves || receipt.series.moves });
   if (receipt.file.shuffled) s = { ...s, ...scramble(s, 'shuffle', receipt.file.shuffled, rule) };
   const job = (two ? start : begin)(s, rule);
   if (job.refused) return seal(paper_(ofSeries(receipt.file, s, job, null, rule)));

@@ -20,8 +20,8 @@ test('drop: a file is what its bytes say it is, and a refusal says what to do ne
   const kind = (b) => D.kind(b).kind, why = (b) => { const k = D.kind(b); assert.equal(k.kind, null); return k.why; };
   assert.equal(kind(te.encode('date,close\n2024-01-01,3')), 'table'); assert.equal(kind(te.encode('  <!DOCTYPE html><title>10-K</title>')), 'web'); assert.equal(kind(te.encode('<?xml version="1.0"?><html xmlns="x">')), 'web');
   assert.equal(kind(te.encode('%PDF-1.7')), 'pdf'); assert.equal(kind(te.encode('LVT1....')), 'replay'); assert.equal(kind(te.encode('{"v":"alpha-sieve/1","kind":"series"}')), 'receipt');
-  const zip = (name) => new Uint8Array([0x50, 0x4b, 3, 4, ...te.encode(name)]); assert.equal(kind(zip('word/document.xml')), 'word'); assert.equal(kind(zip('xl/workbook.xml')), 'excel');
-  assert.match(why(zip('notes.txt')), /zip archive/); assert.match(why(bytes(0xd0, 0xcf, 0x11, 0xe0, 1)), /\.xlsx or \.docx/); assert.match(why(bytes(0x1f, 0x8b, 8)), /gzip/); assert.match(why(te.encode('PAR1')), /Parquet/);
+  const zip = (...names) => KIT.zip(Object.fromEntries(names.map((n) => [n, 'x']))); assert.equal(kind(zip('a.xml', 'word/document.xml')), 'word'); assert.equal(kind(zip('a.xml', 'xl/workbook.xml')), 'excel'); assert.equal(kind(zip('notes.txt')), 'zip'); assert.equal(kind(KIT.zip({ 'a.txt': 'word/document.xml and xl/workbook.xml' })), 'zip', 'a name inside a file is not the name of one'); assert.equal(kind(bytes(0x50, 0x4b, 3, 4)), 'zip');
+  assert.match(why(bytes(0xd0, 0xcf, 0x11, 0xe0, 1)), /\.xlsx or \.docx/); assert.match(why(bytes(0x1f, 0x8b, 8)), /gzip/); assert.match(why(te.encode('PAR1')), /Parquet/);
   assert.match(why(bytes(0x37, 0x7a, 0xbc, 0xaf)), /7-Zip/); assert.match(why(te.encode('[1,2]')), /JSON/); assert.match(why(te.encode(' {"a":1}')), /JSON/); assert.match(why(bytes()), /empty/); assert.match(why(bytes(65, 0, 66)), /not a table/);
 });
 
@@ -55,6 +55,17 @@ test('drop: an Office file that cannot be read is refused in words, and nothing 
   assert.match((await D.excel(good)).why, /not the Office file/); assert.match((await D.word(KIT.excel([[45292, 1]]))).why, /not the Office file/);
   const macro = KIT.zip({ '[Content_Types].xml': '<Types/>', 'xl/workbook.xml': '<workbook/>', 'xl/vbaProject.bin': 'x' }); assert.match((await D.excel(macro)).why, /macro/);
   const bare = KIT.zip({ '[Content_Types].xml': '<Types/>', 'xl/workbook.xml': '<workbook xmlns:r="r"><sheets><sheet name="a" r:id="i"/></sheets></workbook>', 'xl/_rels/workbook.xml.rels': '<Relationships><Relationship Id="i" Target="s.xml"/></Relationships>', 'xl/s.xml': '<worksheet><sheetData/></worksheet>' }); assert.match((await D.excel(bare)).why, /nothing on any sheet/);
+});
+
+test('drop: a zip archive is opened, and what can be read in it is kept', async () => {
+  const table = (k) => ['date,close', ...[1, 2, 3, 4].map((d) => `2024-01-0${d},${k * d * d}`)].join('\n'), of = async (files) => { const z = await D.inside(KIT.zip(files)); return z.ok ? z.files.map((f) => f.name) : z.why; };
+  const one = await D.inside(KIT.zip({ 'data/prices.csv': table(3) })); assert.deepEqual([one.ok, one.files.map((f) => f.name), D.text(one.files[0].bytes)], [true, ['prices.csv'], table(3)], 'its bytes as they went in, under its own name');
+  assert.deepEqual(await of({ 'b.csv': table(1), 'a.csv': table(2) }), ['b.csv', 'a.csv'], 'in the order of the archive'); assert.deepEqual(await of({ 'a.csv': table(1), 'notes.txt': 'read me first', 'old.json': '[1,2]', 'more.zip': Buffer.from(KIT.zip({ 'c.csv': table(1) })) }), ['a.csv'], 'words, JSON and an archive in the archive are left where they are');
+  assert.deepEqual(await of({ 'folder/': '', '__MACOSX/a.csv': table(1), '.hidden.csv': table(1), 'deep/.b.csv': table(1), 'deep/a.b.csv': table(1) }), ['a.b.csv'], 'and so are folders and what a Mac hides'); assert.deepEqual(await of({ 'x/__MACOSX/a.csv': table(1), 'b.csv': table(1) }), ['b.csv']);
+  assert.deepEqual(await of({ 'table.csv': table(1), 'table_MetaData.csv': table(1), 'Meta data.csv': table(2), 'meta-data.csv': table(2), 'meta_data.csv': table(2) }), ['table.csv'], 'a file about the table is not the table'); assert.deepEqual(await of({ 'metadata.csv': table(1) }), ['metadata.csv'], 'unless there is nothing else');
+  assert.deepEqual(await of({ 'a.htm': '<!doctype html><p>x', 'b.pdf': '%PDF-1.7', 'c.docx': Buffer.from(KIT.word(KIT.ACCOUNTS)), 'd.xlsx': Buffer.from(KIT.excel([[45292, 1]])) }), ['a.htm', 'b.pdf', 'c.docx', 'd.xlsx'], 'filings and workbooks are opened by their own readers');
+  assert.match(await of({ 'notes.txt': 'read me first' }), /no series and no filing/); assert.match(await of({}), /no series and no filing|zip archive/);
+  const good = KIT.zip({ 'a.csv': table(1), 'b.csv': table(2) }), torn = Buffer.from(good); torn[60] ^= 255; for (const b of [good.subarray(0, 90), torn, bytes(), KIT.word(KIT.ACCOUNTS).subarray(0, 50), ...KIT.GARBAGE]) { const r = await D.inside(b); assert.equal(r.ok, false); assert.ok(typeof r.why === 'string' && r.why.length > 8); }
 });
 
 test('ladder: the rung follows the machine, and the trial stays whole on every one', () => {

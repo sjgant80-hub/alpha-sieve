@@ -68,3 +68,8 @@ export const worst = (p) => Math.max(...Object.keys(KINDS).map((k) => p.trial[k]
 
 const dollars = (x) => (x >= 100 ? `$${Math.round(x).toLocaleString('en-US')}` : x >= 1 ? `$${x.toFixed(2)}` : `${Math.max(0, x * 100).toFixed(x < 0.01 ? 1 : 0)} cents`);
 export { dollars, plural, PAIRS };
+
+/** laid(l) → what was done to a table that did not stand one row a date and one column a series, said beside the box its series are chosen in */
+export const laid = (l) => (!l ? '' : l.held > 1 ? `, one of ${l.held.toLocaleString('en-GB')} series ${l.way === 'across' ? 'with their dates across the page' : 'in one column'}` : l.way === 'across' ? ', its dates across the page' : l.way === 'joined' ? ', its table put in order first' : '');
+/** broken(months) → what a set of accounts was not asked, because the year was changed in it; a length nobody could work out is null */
+export const broken = ([now, before]) => `${now && before ? `This year’s column covers ${now} months and last year’s ${before}` : 'This year’s column and last year’s do not cover the same length of time'}: what came in and went out is not compared`;

@@ -1,16 +1,19 @@
 // drop.mjs — what was dropped on the page, told by its own bytes and never by its name, and turned into what the readers
 // take: text for the series reader, pages of lines for the filing reader.
-//   kind(bytes)       → { kind: 'table' | 'web' | 'pdf' | 'word' | 'excel' | 'replay' | 'receipt' } or { kind: null, why }
+//   kind(bytes)       → { kind: 'table' | 'web' | 'pdf' | 'word' | 'excel' | 'zip' | 'replay' | 'receipt' } or { kind: null, why }
 //   text(bytes)       → the text, whichever way it was written down (UTF-8, UTF-16 as Excel saves it, or Windows-1252)
 //   excel(bytes)      → { ok, text }: the sheet with the most numbers in it, as a table the series reader takes
 //   word(bytes)       → { ok, pages }: a Word document as one page of lines, a table row to a line, in the order it is printed
-//                       either one answers { ok: false, why } for a file it cannot read, and never rejects
+//   inside(bytes)     → { ok, files: [{ name, bytes }] }: what a zip archive holds that can be read here, for the World Bank and
+//                       many a statistics office hand out their tables in one; the tables that hold no series are left out
+//                       each of these three answers { ok: false, why } for a file it cannot read, and never rejects
 //   book(sheets)      → the text of the fullest sheet        sheet(cells) → one sheet, Excel's day numbers written as dates
 //   pages(document)   → the lines of { paragraphs, tables, order }
 import { cellIndex, docx, xlsx } from '../vendor/seed-laptop/office.mjs';
 import { entries, read } from '../vendor/seed-laptop/zip.mjs';
 import { tree, local } from '../vendor/seed-laptop/xml.mjs';
 import { inflateRaw } from '../vendor/docdec/inflate.mjs';
+import { open } from './apart.mjs';
 import { calm } from './calm.mjs';
 
 const MARKS = [
@@ -33,9 +36,9 @@ export const kind = calm((bytes) => {
   if (bytes.length === 0) return { kind: null, why: 'this file is empty' };
   const head = hex(bytes.slice(0, 4)), known = MARKS.find(([mark]) => head.startsWith(mark));
   if (known && known[1] === 'zip') {
-    const names = latin(bytes);
-    const office = names.includes('word/document.xml') ? 'word' : names.includes('xl/workbook.xml') ? 'excel' : null;
-    return office ? { kind: office } : { kind: null, why: 'this is a zip archive: unpack it, and drop what is inside' };
+    // by the archive's own directory: one that holds a Word document has these names among its bytes too
+    const z = entries(bytes), holds = (name) => z.ok && z.entries.some((e) => e.name === name);
+    return { kind: holds('word/document.xml') ? 'word' : holds('xl/workbook.xml') ? 'excel' : 'zip' };
   }
   if (known) return known[1] ? { kind: known[1] } : { kind: null, why: known[2] };
   const start = text(bytes.slice(0, 4096));
@@ -86,4 +89,17 @@ export const word = safely(async (bytes) => {
   const visit = (node) => { for (const k of node.kids) { const what = local(k.name); if (what === 'p' || what === 'tbl') order.push(what); else if (k.kids) visit(k); } };
   visit(tree(new TextDecoder().decode(part.bytes)).root);
   return { ok: true, pages: pages({ ...d, order }) };
+});
+
+export const inside = safely(async (bytes) => {
+  const z = entries(bytes);
+  if (!z.ok) return z;
+  const files = [];
+  for (const e of z.entries.filter((x) => !/\/$|(^|\/)(\.|__MACOSX\/)/.test(x.name))) {
+    const f = await read(bytes, e, unpack), name = e.name.split('/').pop();
+    if (!f.ok) return f;                                                                                                                                 // a damaged archive says so, and is not half read
+    const of = kind(f.bytes).kind; if (of !== null && of !== 'zip' && (of !== 'table' || open(text(f.bytes), name)?.ok)) files.push({ name, bytes: f.bytes });
+  }
+  const about = files.filter((f) => !/meta[ _-]?data/i.test(f.name));                                                                                   // Canada puts a file about the table beside the table
+  return files.length !== 0 ? { ok: true, files: about.length !== 0 ? about : files } : { ok: false, why: 'there is no series and no filing in this zip archive that can be read here' };
 });

@@ -18,6 +18,8 @@ import { extract } from '../vendor/docdec/pdftext.mjs';
 import { reopen } from '../src/export.mjs';
 import { RULES } from '../src/rules.mjs';
 import { excel, word } from '../src/drop.mjs';
+import { sound, taken } from '../src/printed.mjs';
+import { open as laid } from '../src/apart.mjs';
 import * as KIT from './kit.mjs';
 
 const dir = mkdtempSync(join(tmpdir(), 'sieve-')), seed = new Uint8Array(32).fill(7), rule = { ...RULES, cap: 128, draws: 199 }, at = (f) => join(dir, f);
@@ -55,10 +57,26 @@ test('it repeats a filing with the line reader it was made with', () => {
 });
 test('it repeats a PDF with the line reader it was made with, and a page that runs off the paper is named in the receipt', () => {
   const raw = KIT.pdf([['Balance Sheet', '2026 2025', 'Total assets less current liabilities 900 800', 'Creditors: amounts falling due after more than one (500) (400)', 'year', 'Net assets 400 300'], ['Total liabilities 570,062 473,96', 'Stocks 38,751 36,02']]), about = { name: 'print.pdf', bytes: raw.length, sha256: sha(raw) }, pages = extract(raw).pages; writeFileSync(at('print.pdf'), raw);
-  const now = filing({ kind: 'pdf', bytes: raw, file: about, rule, seed }).receipt, was = sign2(seal(second(ofFiling({ ...about, lineReader: 2 }, pages, accounts.evidence(accounts.items(pages)), rule))), seed), read = (r) => r.lines.map((l) => [l.label, l.now, l.before]);
-  assert.deepEqual([now.file.lineReader, read(now), now.pages.unread], [3, [['Creditors: amounts falling due after more than one year', -500, -400], ['Net assets', 400, 300]], [{ page: 2, state: 'cut off' }]]); assert.deepEqual([read(was), was.pages.unread], [[['Net assets', 400, 300]], []]);
-  for (const r of [now, was]) { put('print.json', r); const c = run('print.json', 'print.pdf'); assert.equal(c.code, 0, c.out); assert.match(c.out, /same hash/); }
-  put('print.json', sign2(seal(second(ofFiling({ ...about, lineReader: 3 }, pages, accounts.evidence(accounts.items(pages)), rule))), seed)); assert.equal(run('print.json', 'print.pdf').code, 1, 'and not with the other');
+  const now = filing({ kind: 'pdf', bytes: raw, file: about, rule, seed }).receipt, was = sign2(seal(second(ofFiling({ ...about, lineReader: 2 }, pages, accounts.evidence(accounts.items(pages)), rule))), seed), third = sign2(seal(second(ofFiling({ ...about, lineReader: 3 }, sound(pages), taken(pages), rule))), seed), read = (r) => r.lines.map((l) => [l.label, l.now, l.before]);
+  assert.deepEqual([now.file.lineReader, read(now), now.pages.unread], [5, [['Creditors: amounts falling due after more than one year', -500, -400], ['Net assets', 400, 300]], [{ page: 2, state: 'cut off' }]]); assert.deepEqual(read(third), read(now)); assert.deepEqual([read(was), was.pages.unread], [[['Net assets', 400, 300]], []]);
+  for (const r of [now, third, was]) { put('print.json', r); const c = run('print.json', 'print.pdf'); assert.equal(c.code, 0, c.out); assert.match(c.out, /same hash/); }
+  for (const lineReader of [3, 5]) { put('print.json', sign2(seal(second(ofFiling({ ...about, lineReader }, pages, accounts.evidence(accounts.items(pages)), rule))), seed)); assert.equal(run('print.json', 'print.pdf').code, 1, 'and not with the other'); }
+});
+test('it repeats a set of accounts whose year was broken in two, and says so', () => {
+  const page = (length) => `<h1>Income Statement</h1><table><tr><td></td><td>${length}</td><td>Year ended</td></tr><tr><td></td><td>2026</td><td>2025</td></tr><tr><td>Total revenues</td><td>70</td><td>60</td></tr><tr><td>Net income</td><td>7</td><td>6</td></tr></table><h1>Balance Sheet</h1><table><tr><td></td><td>2026</td><td>2025</td></tr><tr><td>Total liabilities</td><td>50</td><td>45</td></tr><tr><td>Net assets</td><td>40</td><td>35</td></tr></table>`;
+  const read = (web) => { const raw = new TextEncoder().encode(web); writeFileSync(at('year.html'), raw); const { receipt } = filing({ kind: 'web', text: web, file: { name: 'year.html', bytes: raw.length, sha256: sha(raw) }, rule, seed }); put('year.json', receipt); const r = run('year.json', 'year.html'); assert.equal(r.code, 0, r.out); return receipt; };
+  const half = read(page('Six months ended')), whole = read(page('Year ended')), of = (r) => [r.file.lineReader, r.file.broken, r.lines.map((l) => l.what)]; assert.deepEqual(of(half), [4, [6, 12], ['what is owed', 'what is owned outright']]); assert.deepEqual(of(whole), [4, undefined, ['what came in', 'what was left', 'what is owed', 'what is owned outright']]);
+  const { broken: _, ...file } = half.file; put('year.json', sign2(seal({ ...half, file }), seed)); assert.equal(run('year.json', 'year.html').code, 1, 'a receipt that leaves it out is not this reading');
+});
+test('it repeats a reading of one series out of many, and the archive it came in will do', () => {
+  const day = (i) => new Date(Date.UTC(2020, 0, 1 + i)).toISOString().slice(0, 10), text = ['date,country,rate', ...['Austria', 'Belgium'].flatMap((c, k) => Array.from({ length: 200 }, (_, i) => `${day(i)},${c},${(50 + 4 * Math.sin((2 * Math.PI * i) / (16 + k)) + Math.sin(i * i)).toFixed(3)}`))].join('\n'), raw = new TextEncoder().encode(text);
+  mkdirSync(at('many')); writeFileSync(at('many/rates.csv'), raw); writeFileSync(at('rates.zip'), KIT.zip({ 'in/rates.csv': text, 'about.txt': 'monthly rates of two countries', '__MACOSX/._rates.csv': 'x' })); writeFileSync(at('two.zip'), KIT.zip({ 'rates.csv': text, 'years.csv': 'year,v\n2001,1\n2002,5\n2003,7\n2004,9\n' })); writeFileSync(at('torn.zip'), readFileSync(at('rates.zip')).subarray(0, 900));
+  const s = laid(text, 'rates.csv', { column: 'Belgium' }); assert.deepEqual([s.column, s.values.length, s.laid.way], ['Belgium', 200, 'apart']);
+  const r = run('--read', 'many', 'rates.zip', '--column', 'Belgium', '--key', 'many.key', '--out', 'out-many'), receipts = readdirSync(at('out-many/receipts')).map((f) => JSON.parse(readFileSync(at(`out-many/receipts/${f}`), 'utf8'))); assert.equal(r.code, 0, r.out); assert.match(r.out, /2 of 2 read/); assert.match(r.out, /rates\.zip, rates\.csv: /);
+  for (const x of receipts) assert.deepEqual([x.file.name, x.file.sha256, x.file.tableReader, x.series.column, x.series.rows], ['rates.csv', sha(raw), 2, 'Belgium', 200]); assert.equal(receipts[0].receiptHash, receipts[1].receiptHash, 'out of the archive or not');
+  for (const data of ['many/rates.csv', 'rates.zip', 'two.zip']) { const c = run('out-many/receipts/1-rates.receipt.json', data); assert.equal(c.code, 0, `${data}: ${c.out}`); assert.match(c.out, /same hash/); } assert.equal(run('out-many/receipts/1-rates.receipt.json', 'torn.zip').code, 1);
+  const { tableReader: _, ...file } = receipts[0].file; put('as-it-stood.json', sign2(seal({ ...receipts[0], file }), seed)); assert.equal(run('as-it-stood.json', 'many/rates.csv').code, 1, 'read as it stands it is another series');
+  const all = run('--read', 'two.zip', 'torn.zip', '--key', 'many.key', '--out', 'out-two'); assert.equal(all.code, 1, all.out); assert.match(all.out, /2 of 3 read/); assert.match(all.out, /torn\.zip: not read, /);
 });
 test('it repeats a reading made from an Excel sheet and one made from a Word filing', async () => {
   const day = (i) => 45292 + i, wave = Array.from({ length: 200 }, (_, i) => [day(i), (50 + 4 * Math.sin((2 * Math.PI * i) / 16) + Math.sin(i * i)).toFixed(3)]), xl = new Uint8Array(KIT.excel(wave)), table = series((await excel(xl)).text, 'x.xlsx'), job = begin(table, rule);
