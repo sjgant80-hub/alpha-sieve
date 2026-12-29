@@ -121,6 +121,14 @@ test('whole: a year that was restated stands higher than the year beside it', ()
   for (const lines of [['2024 2023', '2025 (Revised)'], ['Stocks at 2025', '2026 as restated'], ['2025', 'Stocks 2026', 'as restated'], ['31.3.25 31.3.25', '31.3.26 31.3.26', 'as restated']]) assert.deepEqual(whole(...lines), lines, lines.join(' / '));
   const years = (...head) => P.taken([{ n: 1, lines: ['Income Statement', ...head, 'Turnover 20 10', 'Operating profit 5 4'] }]).lines.map((l) => [l.now, l.before]); assert.deepEqual(years('31.3.25', '31.3.26', 'as restated', 'Notes £ £'), [[20, 10], [5, 4]], 'this year is the first column, not the second');
 });
+test('whole: a heading in words is no sentence, a change in a year is no year, and a raised mark stands in nobody’s way', () => {
+  const rows = ['Net sales 20 10', 'Net income 5 4'], read = (...head) => P.taken([{ n: 1, lines: ['STATEMENTS OF OPERATIONS', ...head, ...rows] }]).lines.map((l) => [l.now, l.before]), both = [[20, 10], [5, 4]], same = (...lines) => assert.deepEqual(whole(...lines), lines, lines.join(' / '));
+  const each = 'For each of the fiscal years in the period ended December 31, 2025', head = '(Dollars and shares in millions, except per share amounts) 2025 2024'; same(each, head); assert.deepEqual(read(each, head), both); assert.deepEqual(whole(each, head.slice(0, -10)), [`${each} ${head.slice(0, -10)}`, ''], 'without its years it goes on');
+  assert.deepEqual(whole('Increase', '(Decrease)', '2025 from 2024'), ['Increase', '', '(Decrease) 2025 from 2024']); assert.deepEqual(read('Increase', '(Decrease)', '2025 from 2024'), [], 'what it changed by is not what it was'); assert.deepEqual(whole('Change', '2025 2024 from 2024'), ['', 'Change 2025 2024 from 2024']); assert.deepEqual(read('2025 2024'), both);
+  same('Changes', '2025 2024'); same('Stocks', '2025 from 2024'); same('Changed', '2025 from 2024');
+  assert.deepEqual(whole('2024 2023', '1 1', '2025 As Adjusted As Adjusted'), ['', '', '2025 2024 2023']); assert.deepEqual(whole('2024 2023', '(a) (a)', '2025 (as recast) (as recast)'), ['', '', '2025 2024 2023']); assert.deepEqual(read('2024', '1', '2025 As Adjusted'), both);
+  for (const lines of [['2024 2023', '1 1', '2025 Adjusted Adjusted'], ['2024 2023', '1 1', 'Stocks 5 4'], ['2024 2023', '11 11', '2025 As Adjusted As Adjusted'], ['Stocks 5 4', '1 1', '2025 As Adjusted As Adjusted'], ['2024 2023', '1 1']]) same(...lines);
+});
 test('whole: over narrow columns each date of a heading wraps by itself, and is put together again', () => {
   const joined = (text, ...lines) => { const got = whole(...lines).filter((l) => l !== ''); assert.deepEqual(got.slice(-1), [text], lines.join(' / ')); }, same = (...lines) => assert.deepEqual(whole(...lines), lines, lines.join(' / '));
   // one way only leaves two whole dates

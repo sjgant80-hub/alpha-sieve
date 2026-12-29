@@ -23,8 +23,8 @@ import { open, serve } from './chrome.mjs';
 import { check } from './seal.mjs';
 
 const DAYS = {
-  uk: { sealed: '2026-12-19', rehearsal: '2026-12-24', from: (d) => `https://download.companieshouse.gov.uk/Accounts_Bulk_Data-${d}.zip` },
-  us: { sealed: '2026-02-25', rehearsal: '2026-02-19', from: (d) => `https://www.sec.gov/Archives/edgar/daily-index/${d.slice(0, 4)}/QTR1/form.${d.replaceAll('-', '')}.idx` },
+  uk: { sealed: '2026-12-19', rehearsal: '2026-12-25', from: (d) => `https://download.companieshouse.gov.uk/Accounts_Bulk_Data-${d}.zip` },
+  us: { sealed: '2026-02-25', rehearsal: '2026-02-26', from: (d) => `https://www.sec.gov/Archives/edgar/daily-index/${d.slice(0, 4)}/QTR1/form.${d.replaceAll('-', '')}.idx` },
 };
 /** the paper each country prints on, in inches */
 const PAPER = { uk: { paperWidth: 8.27, paperHeight: 11.69 }, us: { paperWidth: 8.5, paperHeight: 11 } };
