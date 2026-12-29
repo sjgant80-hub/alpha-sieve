@@ -12,6 +12,9 @@ import { scramble } from '../src/control.mjs';
 import { ofSeries, ofFiling, seal, sign, signer } from '../src/receipt.mjs';
 import { items, evidence, html } from '../src/filing.mjs';
 import * as accounts from '../src/accounts.mjs';
+import { second, sign as sign2 } from '../src/receipt2.mjs';
+import { filing } from '../page/reading.mjs';
+import { extract } from '../vendor/docdec/pdftext.mjs';
 import { reopen } from '../src/export.mjs';
 import { RULES } from '../src/rules.mjs';
 import { excel, word } from '../src/drop.mjs';
@@ -49,6 +52,13 @@ test('it repeats a filing with the line reader it was made with', () => {
   assert.deepEqual([now.lines.map((l) => [l.label, l.now, l.before]), was.lines], [[['Net liabilities', -70, -90]], []]);
   for (const r of [now, was]) { put('uk.json', r); const c = run('uk.json', 'uk.html'); assert.equal(c.code, 0, c.out); assert.match(c.out, /same hash/); }
   put('uk.json', made(accounts, accounts.rows, about)); assert.equal(run('uk.json', 'uk.html').code, 1, 'and not with the other');
+});
+test('it repeats a PDF with the line reader it was made with, and a page that runs off the paper is named in the receipt', () => {
+  const raw = KIT.pdf([['Balance Sheet', '2026 2025', 'Total assets less current liabilities 900 800', 'Creditors: amounts falling due after more than one (500) (400)', 'year', 'Net assets 400 300'], ['Total liabilities 570,062 473,96', 'Stocks 38,751 36,02']]), about = { name: 'print.pdf', bytes: raw.length, sha256: sha(raw) }, pages = extract(raw).pages; writeFileSync(at('print.pdf'), raw);
+  const now = filing({ kind: 'pdf', bytes: raw, file: about, rule, seed }).receipt, was = sign2(seal(second(ofFiling({ ...about, lineReader: 2 }, pages, accounts.evidence(accounts.items(pages)), rule))), seed), read = (r) => r.lines.map((l) => [l.label, l.now, l.before]);
+  assert.deepEqual([now.file.lineReader, read(now), now.pages.unread], [3, [['Creditors: amounts falling due after more than one year', -500, -400], ['Net assets', 400, 300]], [{ page: 2, state: 'cut off' }]]); assert.deepEqual([read(was), was.pages.unread], [[['Net assets', 400, 300]], []]);
+  for (const r of [now, was]) { put('print.json', r); const c = run('print.json', 'print.pdf'); assert.equal(c.code, 0, c.out); assert.match(c.out, /same hash/); }
+  put('print.json', sign2(seal(second(ofFiling({ ...about, lineReader: 3 }, pages, accounts.evidence(accounts.items(pages)), rule))), seed)); assert.equal(run('print.json', 'print.pdf').code, 1, 'and not with the other');
 });
 test('it repeats a reading made from an Excel sheet and one made from a Word filing', async () => {
   const day = (i) => 45292 + i, wave = Array.from({ length: 200 }, (_, i) => [day(i), (50 + 4 * Math.sin((2 * Math.PI * i) / 16) + Math.sin(i * i)).toFixed(3)]), xl = new Uint8Array(KIT.excel(wave)), table = series((await excel(xl)).text, 'x.xlsx'), job = begin(table, rule);

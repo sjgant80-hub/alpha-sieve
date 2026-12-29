@@ -29,6 +29,7 @@ import { kinds } from '../src/nulls.mjs';
 import { scramble } from '../src/control.mjs';
 import * as first from '../src/filing.mjs';
 import * as accounts from '../src/accounts.mjs';
+import { sound, taken } from '../src/printed.mjs';
 import { kind, text, excel, word } from '../src/drop.mjs';
 import { folder } from '../src/export.mjs';
 import { LOAD } from '../src/ladder.mjs';
@@ -97,9 +98,9 @@ if (print !== receipt.file.sha256) stop('This is not the file the receipt was ma
 const what = kind(bytes), two = receipt.v === VERSION, paper_ = two ? second : (body) => body;
 const again = async () => {
   if (receipt.kind === 'filing') {
-    const { rows, items, evidence } = receipt.file.lineReader === 2 ? accounts : { ...first, rows: first.html };                  // the line reader it was made with
+    const { lineReader } = receipt.file, { rows, items, evidence } = lineReader > 1 ? accounts : { ...first, rows: first.html };                  // the line reader it was made with
     const doc = what.kind === 'pdf' ? extract(bytes).pages : what.kind === 'word' ? (await word(bytes)).pages : [{ n: 1, state: 'text', lines: rows(text(bytes)) }];
-    return seal(paper_(ofFiling(receipt.file, doc, evidence(items(doc)), rule)));
+    return seal(paper_(lineReader === 3 ? ofFiling(receipt.file, sound(doc), taken(doc), rule) : ofFiling(receipt.file, doc, evidence(items(doc)), rule)));
   }
   const table = what.kind === 'excel' ? (await excel(bytes)).text : text(bytes);
   let s = series(table, receipt.file.name, { column: receipt.series.column, how: receipt.file.moves || receipt.series.moves });

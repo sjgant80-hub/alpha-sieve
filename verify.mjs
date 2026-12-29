@@ -5757,8 +5757,166 @@ const evidence = calm((list) => {
 return { rows, heads, figures, items, evidence };
 })();
 
-// ── vendor/seed-laptop/zip.mjs
+// ── src/printed.mjs
 const M55 = (() => {
+// printed.mjs — a printed set of accounts, as the line reader wants it. On a web page a row of a table is one line, however long
+// its name, and so is a paragraph. On paper both wrap: "Creditors: amounts falling due within one" stands on one line, the figures
+// on the next and "year" on a third, and one line in nine of a British filing was lost that way. This undoes what paper did:
+//   a row has its whole name again, from the lines above and below its figures
+//   a sentence is one line again: in pieces, one of them may pass for a title or for a heading of years
+//   a heading that wraps is one line again, and a title too far above its years is said again beside them
+//   the pages are one run of lines, so that a statement is not cut where the paper ends
+//   a statement whose title was not printed is known by lines that stand in no other table
+//   a page that runs off the paper is not read, and is named: half a figure looks like a whole one
+// The line reader itself, accounts.mjs, is asked what it has a use for, so there is one list of names.
+//   known(name)    → whether the line reader has a use for a line of that name
+//   spaced(name)   → a name in capitals with the space back that was set too close to be seen: CAPITALAND RESERVES
+//   sound(pages)   → the pages, those that run off the paper with no lines and with that for their state
+//   whole(pages)   → { lines, page, row }: the lines, and for each the page it is on and which line of that page it was
+//   taken(pages)   → what the line reader makes of it, each line with its page and its place on that page
+const { items, evidence, figures, heads } = M54;
+const { calm } = M12;
+
+const TITLES = ['Income statement', 'Cash flow statement', 'Balance sheet'], REACH = 30, LONG = 160;
+/** a name is wrapped only where its next word had no room. How wide a name is on paper, near enough: a small letter 2, a capital 2.5, a thin one 1. This much of the widest near by is taken for the edge */
+const EDGE = 0.8, wide = (name) => 2 * name.length + (name.match(/[A-Z]/g) || []).length / 2 - (name.match(/[fijlrtI .,:;'’()/-]/g) || []).length;
+/** a line that starts in the middle of something: with a small letter, with a word that starts nothing, or as the one word a name still lacked. "(Loss)/profit" is a start */
+const OPENS = /^[a-z&]|^\([^A-Z]|^\d{1,2}\)|^(?:AND|OR|OF|TO|BY|THAN|WITH|FOR|FROM|IN|BEFORE|AFTER|ATTRIBUTABLE|AMONG|(?:SHARES )?AVAILABLE)\b/, LASTS = /^(?:year|period|equivalents|activities|operations|liabilities|income|shares|corporation|company|limited|inc|plc)\.?$/i;
+/** and one that stops there. "Income from" stops nowhere, it is the heading of what stands under it; and "OPERATING PROFIT and" is one caption of two */
+const HANGS = /(?:\b(?:and|or|of|in|for|to|by|the|an?|at|with|before|after|less|over|than|per|its|among|restricted|discretionary|the financial|and total)|s['’]|[,(&/–—-])$/i, CAPTION = /(?:^|[A-Z]{2} )and$/;
+/** after one of these a name goes on whether or not there was room */
+const STOPS = /\b(?:the|for|of|than)$/i;
+/** what goes on with one of these is the rest of a name even where there was room, when the reader knows the whole and not what it has so far: "of year", "within one year" */
+const RESTS = /^(?:of|in|at|for|to|from|and|or|by|the|than|within|after|before|year|period)\b/;
+/** a heading of columns wraps as well: "Unrestricted Restricted" over "funds funds Total funds", and a date before its month or its year. A year that was restated has that word under it, and stands higher than the year beside it: "31.3.25" over "31.3.26" over "as restated" is this year and then last year */
+const KINDS = /^(?:(?:unrestricted|restricted|designated|general|endowment|total) ?)+$/i, FUNDS = /^funds?\b/i, BROKEN = /(?<![./\d-])\b(?:\d{1,2}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*)$/i, AGAIN = /\(?\b(?:as )?(?:revised|restated)\b\)?/gi, ONCE = /^\(?(?:as )?(?:revised|restated)\)?$/i, YEARS = /^(?:(?:\d{1,2}[./]\d{1,2}[./]\d\d|(?:19|20)\d\d)(?: |$))+$/;
+/** the lines that together stand in no table but that statement, whether or not its title was printed */
+const MARKS = [['risk', TITLES[2], [/^(?:total assets less current liabilities|capital and reserves)\b/i]], ['macro', TITLES[0], [/^administrative expenses\b/i, /^(?:gross|operating) (?:profit|loss)\b/i]]];
+
+const known = calm((name) => TITLES.some((title) => evidence(items([{ n: 1, lines: [title, '2026 2025', `${name} 20 10`] }])).lines.length > 0));
+
+/** a line that names a statement */
+const title = calm((text) => evidence(items([{ n: 1, lines: [text, '2026 2025', 'Turnover 20 10', 'Net assets 20 10', 'Net cash from operating activities 20 10'] }])).lines.length > 0);
+
+const spaced = calm((label) => {
+  // last year's figure may stand before the name
+  const first = label.split(' ')[0], lead = figures(first).list.length === 1 ? `${first} ` : '', name = label.slice(lead.length);
+  return lead + ([...name.matchAll(/(?<=[A-Z])(?=(?:AND|AFTER|ASSETS|AT|ACTIVITIES)\b)/g)].map(({ index: k }) => `${name.slice(0, k)} ${name.slice(k)}`).find((two) => (!known(name) && known(two)) || (!title(name) && title(two))) || name);
+});
+
+/** what stands with no gap on paper: 2025December, Note20262025, year 5(502,368)(491,002). In "42,487,0552,487,055" the 4 may be a note's, so
+ *  figures with no brackets are parted only where no note can stand: after the name of a sum, or with no name at all */
+const SUM = /^(?:(?:net|total|capital and|shareholders?|members|equity)\b[^\d(]*)?$/i, PAIR = /(?<![\d,])(\d{1,3}(?:,\d{3})+)(?=\d{1,3}(?:,\d{3})+(?![\d,]))/g;
+const parted = (text) => {
+  const apart = text.replace(/((?:19|20)\d\d)(?=(?:19|20)\d\d\b)/g, ' $1 ').replace(/\b((?:19|20)\d\d)(?=[A-Z][a-z])/g, '$1 ').replace(/(?<=[a-z\d)])(?=\(\d{1,3}(?:,\d{3})+\))/g, ' ').trim(), k = apart.search(/\d/), name = apart.slice(0, k);
+  return k >= 0 && SUM.test(name) ? name.replace(/[a-z’']$/i, '$& ') + apart.slice(k).replace(PAIR, '$1 ') : apart;
+};
+
+/** a row that breaks off inside its last figure: 570,062 473,96 or (395,402) 357,271 (1 */
+const broken = (text) => { const [last, end] = text.replace(/[£$€]/g, ' ').trim().split(/\s+/).slice(-2); return end !== undefined && figures(last).list.length === 1 && /^\(?\d{1,3}(?:,\d{3})*,\d{0,2}$|^\((?!(?:19|20)\d\d$)\d[\d,]*$/.test(end); };
+const sound = calm((pages) => pages.map((p) => (p.lines.filter(broken).length > 1 ? { ...p, state: 'cut off', lines: [] } : p)));
+
+const YEAR = /\b(?:19|20)\d\d\b/;
+/** in a table with last year on the left the name stands between the two figures: what stands before it */
+const leads = (label) => (label.match(/^\(?\d[\d,]*\)? (?=.*[a-z])|^[-–—] (?=.*[a-z])/i) || [''])[0];
+/** one line of a page: its name and its figures, and whether it is a row of a table, words that may belong to one, words with
+ *  their note's number behind them, or the end of a name with two years in it: "shares outstanding at 2026 and 2025" */
+const line = (page, row, text, two) => {
+  const { label: said, list } = figures(text), lead = two ? leads(said) : '', label = said.slice(lead.length);
+  const short = label.length < LONG, years = heads(text).length > 0, full = short && list.length > (lead === '' ? 1 : 0) && (!years || (YEAR.test(label) && !list.some((x) => YEAR.test(x)))), name = full || !years ? spaced(label) : text, free = short && !years && /[a-z]|^\d{1,2}\)$/i.test(name) && !/^\((?:[a-z]|continued)\)$/i.test(name);
+  return { page, row, text: name === text || name === label ? text : [lead + name, ...list].join(' '), lead, name, list, full, words: free && lead === '' && list.length === 0, noted: free && list.length === 1 && /^[1-9]\d?$/.test(list[0]), tail: short && years && !full && /^[a-z]/.test(text) };
+};
+
+/** running text: eight words or more, and more than half of them start with a small letter */
+const prose = (text) => { const list = text.split(' '); return list.length > 7 && 2 * list.filter((w) => /^[a-z]/.test(w)).length > list.length; };
+const goes = (upper, lower, edge) => prose(upper) && !/[.:;]$|\d{4} \d{4}$/.test(upper) && lower !== '' && (prose(lower) || heads(lower).length === 0) && wide(`${upper} ${lower.split(' ')[0]}`) > edge;
+
+const headed = (lines) => {
+  const out = [...lines], wraps = (upper, lower) => (KINDS.test(upper) && FUNDS.test(lower)) || (BROKEN.test(upper) && heads(upper).length + heads(lower).length === 0 && heads(`${upper} ${lower}`).length > 0);
+  for (let i = 1; i < out.length; i++) {
+    const [first, then] = heads(`${out[i - 1]} ${out[i]}`), raised = first < then && YEARS.test(out[i]) && ONCE.test(out[i + 1]), lower = raised ? `${out[i]} ${out[i + 1]}` : out[i];
+    const years = YEARS.test(out[i - 1]) ? out[i - 1].split(' ') : [], lifted = years.length > 0 && (lower.match(AGAIN) || []).length === years.length && !/[a-z]{2} [a-z]/.test(lower.replace(AGAIN, ''));
+    if (lifted || wraps(out[i - 1], out[i])) { out[i] = lifted ? lower.replace(AGAIN, () => years.shift()) : `${out[i - 1]} ${out[i]}`; out[i - 1] = ''; }
+  }
+  return out;
+};
+
+/** what a narrow cell leaves behind. Its closing bracket: "(159,237 Amounts falling due" over ")". The number of a note, on a line between the two halves of a name.
+ *  And with last year on the left, which the heading says when the older year stands first, half a row on each line: "48,323 TOTAL ASSETS LESS CURRENT" over
+ *  "LIABILITIES 45,987". The lines, and of each whether it stands in such a table */
+const mended = (lines) => {
+  const out = [...lines, '', ''], two = []; let older = false;
+  lines.forEach((_, i) => {
+    if (/^\(\d[\d,]* /.test(out[i]) && out[i + 1] === ')') { out[i] = out[i].replace(' ', ') '); out[i + 1] = ''; }
+    const own = figures(out[i]), k = out[i + 1] === '' ? i + 2 : i + 1, under = figures(out[k]), [first, then] = heads(out[i]);
+    if (/^[1-9]\d?$/.test(out[i + 1]) && own.list.length === 0 && /^[a-z]/.test(out[i + 2]) && figures(out[i + 2]).list.length > 1) { out[i + 1] = `${out[i]} ${out[i + 1]}`; out[i] = ''; }
+    if (first !== undefined) older = first < then;
+    two[i] = older;
+    // half a row, with last year's figure and not this year's: it goes down to the line that has it
+    if (older && own.list.length === 0 && under.list.length > 0 && leads(own.label) !== '' && leads(under.label) === '' && (OPENS.test(under.label) || LASTS.test(under.label) || HANGS.test(own.label))) { out[k] = `${out[i]} ${out[k]}`; out[i] = ''; }
+  });
+  return lines.map((_, i) => [out[i], two[i]]);
+};
+
+const whole = calm((pages) => {
+  const all = sound(pages).flatMap((p) => mended(headed(p.lines.map(parted))).map(([text, two], k) => line(p.n, k + 1, text, two))), at = (k) => all[k] || { name: '' }, words = (k) => at(k).words;
+  const once = (f, said = new Map()) => (x) => { if (!said.has(x)) said.set(x, f(x)); return said.get(x); }, names = once(title);
+  // whose amounts they are is on the line above: "Creditors", and under it "Amounts falling due within one year"
+  const knows = once((name) => known(/^amounts?\b/i.test(name) ? `Creditors ${name}` : name));
+  // a line that stops in the middle of something, or before a colon, belongs to what stands under it; and one with a full stop is a sentence
+  const ends = (k) => (words(k) || at(k).tail) && (!/[:.]$/.test(at(k).name) || LASTS.test(at(k).name)) && !(HANGS.test(at(k).name) && at(k + 1).full);
+  // words with a note's number behind them have their figures on the next line when the reader has a use for the two together
+  const noted = (k, rest) => at(k).noted && rest.some((x) => knows(`${at(k).name} ${x}`.trim()));
+  all.forEach((own, i) => {
+    if (!own.full) return;
+    const edge = EDGE * Math.max(...all.slice(Math.max(0, i - REACH), i + REACH + 1).filter((l) => l.full && l.page === own.page).map((l) => wide(l.name)));
+    let from = i, to = i, { name } = own;
+    if (!/[a-z]/i.test(name.replace(/^\([a-z]\)$/, ''))) {
+      // figures with no name of their own stand beside the middle of theirs; with a raised (1) or (a) before them, just above it
+      if (words(i - 1) || noted(i - 1, ['', words(i + 1) ? at(i + 1).name : ''])) from--; else if (/^\([a-z\d]\)$/.test(name || own.list[0]) && words(i + 1)) to++; else return;
+      name = all[from === i ? to : from].name;
+    }
+    let last = name;
+    // piece: what is to be added, and both: the name with it
+    const runs = (upper, lower, piece, both) => { const only = knows(both) && !knows(name); return (only && RESTS.test(lower)) || STOPS.test(upper) || (wide(`${upper} ${lower.split(' ')[0]}`) > edge && ((only && !knows(piece)) || OPENS.test(lower) || LASTS.test(lower) || (HANGS.test(upper) && !CAPTION.test(upper)))); };
+    for (let up = at(from - 1).name; (words(from - 1) || (!knows(name) && noted(from - 1, [name]))) && runs(up, name, up, `${up} ${name}`); up = at(from - 1).name) { from--; name = `${up} ${name}`; }
+    // "Total equity" is whole, and "LIABILITIES" under it is the next heading
+    const next = (down) => LASTS.test(down) && knows(name) && !knows(`${name} ${down}`);
+    for (let down = at(to + 1).name; ends(to + 1) && !next(down) && runs(last, down, down, `${name} ${down}`); down = at(to + 1).name) { to++; last = down; name = `${name} ${down}`; }
+    if (from === to) return;
+    const list = all.slice(from, i + 1).flatMap((l) => l.list);
+    for (const l of all.slice(from, to + 1)) Object.assign(l, { text: '', words: false, noted: false, tail: false });
+    own.text = [own.lead + spaced(name), ...list].join(' ');
+  });
+  // a row with two years in its name is no heading, and the reader has no use for it
+  for (const l of all) if (l.full && heads(l.text).length > 0) l.text = '';
+  // a sentence is one line again, as it is on a web page
+  const most = new Map(); for (const l of all) if (!l.full && prose(l.text)) most.set(l.page, Math.max(most.get(l.page) || 0, EDGE * wide(l.text)));
+  for (let i = 0, k = 0; i < all.length; i = ++k) for (let last = all[i].text; k + 1 in all && all[k + 1].page === all[i].page && !all[k].full && !all[k + 1].full && goes(last, all[k + 1].text, most.get(all[i].page)); all[k].text = '') { last = all[++k].text; all[i].text += ` ${last}`; }
+  // what was joined leaves no empty line: how far a title stands from its years is counted in lines
+  const left = all.filter((l) => l.text !== '');
+  // over narrow columns a heading may stand so tall that its years are out of the title's reach: the title is said again beside them
+  left.forEach((l, k) => {
+    if (heads(l.text).length === 0) return;
+    let i = k - 1; while (i in left && k - i < REACH && left[i].text.split(' ').length < 4 && !names(left[i].text)) i--;
+    if (i in left && k - i > 8 && names(left[i].text)) l.text = `${left[i].text} ${l.text}`;
+  });
+  return { lines: left.map((l) => l.text), page: left.map((l) => l.page), row: left.map((l) => l.row) };
+});
+
+const taken = calm((pages) => {
+  const { lines, page, row } = whole(pages), read = (l) => evidence(items([{ n: 1, lines: l }])), told = read(lines);
+  // no such statement by name: a table with the lines only that one has is it, whatever stands above its years
+  const years = (l) => heads(l).length > 0, table = (k) => { const rest = lines.slice(k + 1, k + REACH), end = rest.findIndex(years); return end < 0 ? rest : rest.slice(0, end); };
+  const lost = MARKS.filter(([reader]) => !told.lines.some((l) => l.reader === reader)), named = (k) => (lost.find(([, , marks]) => marks.every((m) => table(k).some((l) => m.test(l)))) || [])[1];
+  const found = lost.length === 0 ? told : read(lines.map((l, k) => (years(l) && named(k) ? `${named(k)} ${l}` : l)));
+  return { ...found, lines: found.lines.map((l) => ({ ...l, page: page[l.row - 1], row: row[l.row - 1] })) };
+});
+return { known, spaced, sound, whole, taken };
+})();
+
+// ── vendor/seed-laptop/zip.mjs
+const M56 = (() => {
 // ════════════════════════════════════════════════════════════════
 // src/parse/zip.mjs — read a ZIP archive (and so DOCX and XLSX), only ever inside the sandbox (claim L2b).
 //
@@ -5848,7 +6006,7 @@ return { MAX_ENTRIES, crc32, safeName, entries, read };
 })();
 
 // ── vendor/seed-laptop/xml.mjs
-const M56 = (() => {
+const M57 = (() => {
 // ════════════════════════════════════════════════════════════════
 // src/parse/xml.mjs — the XML inside DOCX and XLSX, read only ever inside the sandbox (claim L2b).
 //
@@ -5944,7 +6102,7 @@ return { MAX_DEPTH, decode, tree, walk, textIn, local };
 })();
 
 // ── vendor/seed-laptop/office.mjs
-const M57 = (() => {
+const M58 = (() => {
 // ════════════════════════════════════════════════════════════════
 // src/parse/office.mjs — DOCX and XLSX, read only ever inside the sandbox (claims L2a, L2b).
 //
@@ -5953,8 +6111,8 @@ const M57 = (() => {
 //   docx(bytes, inflateRaw)      → { ok, paragraphs: [text], tables: [[[cell text]]] } | refusal
 //   xlsx(bytes, inflateRaw)      → { ok, sheets: [{ name, cells: { A1: text | number | boolean } }] } | refusal
 // ════════════════════════════════════════════════════════════════
-const { entries, read } = M55;
-const { tree, walk, textIn, local } = M56;
+const { entries, read } = M56;
+const { tree, walk, textIn, local } = M57;
 
 const no = (why) => ({ ok: false, why });
 const td = new TextDecoder('utf-8');
@@ -6076,7 +6234,7 @@ return { macroOf, docx, cellIndex, xlsx };
 })();
 
 // ── vendor/docdec/inflate.mjs
-const M58 = (() => {
+const M59 = (() => {
 // inflate.mjs — DEFLATE (RFC 1951) and zlib (RFC 1950) decoding in whole-number arithmetic. It is the one decompressor the PDF reader stands on: a PDF's pages are
 // stored squeezed, and a reader that cannot unsqueeze them can read nothing. Written here, not fetched, so the same bytes decode the same way in a browser tab, a worker
 // and the offline runner, with no package and no network. Pure and total: junk in is { ok:false, why }, never a throw; a stream may not claim more than `max` bytes.
@@ -6253,7 +6411,7 @@ return { MAX_OUT, adler32, inflateRaw, zlib, default: DEFAULT };
 })();
 
 // ── src/drop.mjs
-const M59 = (() => {
+const M60 = (() => {
 // drop.mjs — what was dropped on the page, told by its own bytes and never by its name, and turned into what the readers
 // take: text for the series reader, pages of lines for the filing reader.
 //   kind(bytes)       → { kind: 'table' | 'web' | 'pdf' | 'word' | 'excel' | 'replay' | 'receipt' } or { kind: null, why }
@@ -6263,10 +6421,10 @@ const M59 = (() => {
 //                       either one answers { ok: false, why } for a file it cannot read, and never rejects
 //   book(sheets)      → the text of the fullest sheet        sheet(cells) → one sheet, Excel's day numbers written as dates
 //   pages(document)   → the lines of { paragraphs, tables, order }
-const { cellIndex, docx, xlsx } = M57;
-const { entries, read } = M55;
-const { tree, local } = M56;
-const { inflateRaw } = M58;
+const { cellIndex, docx, xlsx } = M58;
+const { entries, read } = M56;
+const { tree, local } = M57;
+const { inflateRaw } = M59;
 const { calm } = M12;
 
 const MARKS = [
@@ -6347,7 +6505,7 @@ return { text, kind, sheet, book, pages, excel, word };
 })();
 
 // ── vendor/light/codec.mjs
-const M60 = (() => {
+const M61 = (() => {
 // ════════════════════════════════════════════════════════════════
 // light/codec.mjs — LIGHT's codec: any bytes ⇄ LIGHT bytes, lossless. The one codec the estate's organs import.
 //
@@ -6592,7 +6750,7 @@ return { MAX_BYTES, fits, TBITS, INPUTS, squash, stretch, IN_PLACE, prime, encod
 })();
 
 // ── vendor/light/sha256.mjs
-const M61 = (() => {
+const M62 = (() => {
 // light/sha256.mjs — SHA-256 (FIPS 180-4), pure and synchronous, so a dictionary's id and a vault entry's hash are the
 // same bytes in Node and in a browser tab. Total: anything that is not a Uint8Array is hashed as no bytes.
 //   sha256(bytes) → Uint8Array(32)      hex(bytes) → lowercase hex
@@ -6636,7 +6794,7 @@ return { sha256, hex };
 })();
 
 // ── vendor/light/vault.mjs
-const M62 = (() => {
+const M63 = (() => {
 // ════════════════════════════════════════════════════════════════
 // light/vault.mjs — many files as one LIGHT vault: how a store (the memory, a ledger, a folder of records) is kept in
 // LIGHT. One solid stream, so what files share — headings, keys, whole lines — is paid for once. Every entry carries the
@@ -6650,8 +6808,8 @@ const M62 = (() => {
 //   unpack(vault, dictFor, { max })    → { ok, entries } | { ok:false, why }
 //   safePath(path)                     → whether a path stays inside the folder it is unpacked into
 // ════════════════════════════════════════════════════════════════
-const { encode, decode, MAX_BYTES } = M60;
-const { sha256 } = M61;
+const { encode, decode, MAX_BYTES } = M61;
+const { sha256 } = M62;
 
 const VMAGIC = Object.freeze([0x4c, 0x56, 0x54, 0x31]);  // 'LVT1'
 const VVERSION = 1, VHEADER = 9, MAX_FILES = 100000, MAX_PATH = 1024;
@@ -6750,7 +6908,7 @@ return { VMAGIC, VVERSION, safePath, pack, unpack };
 })();
 
 // ── src/export.mjs
-const M63 = (() => {
+const M64 = (() => {
 // export.mjs — everything on the screen as a file that belongs to whoever loaded the data. What is drawn and what is saved
 // are the same rows, so nothing is shown that cannot leave with its owner.
 //   curve(job)                     → [[period, earlier, later]]: the height above background at every period tried
@@ -6765,8 +6923,8 @@ const M63 = (() => {
 //   zip([{ name, bytes }])         → one zip any computer opens: every file whole, and the same bytes every time (the shape of
 //                                    seed-laptop's own writer, on the crc32 pinned here)
 const { structureW } = M3;
-const { pack: vault, unpack } = M62;
-const { crc32 } = M55;
+const { pack: vault, unpack } = M63;
+const { crc32 } = M56;
 const { level } = M17;
 const { strict } = M46;
 const { sig } = M13;
@@ -6842,7 +7000,7 @@ return { curve, path, csv, rows, pack, reopen, named, folder, zip };
 })();
 
 // ── src/rules.mjs
-const M64 = (() => {
+const M65 = (() => {
 // rules.mjs — every number the instrument is allowed to know in advance, in one frozen place. Nothing here is tuned on a
 // series the sealed run reports. The one trained number, the dial, is not here: it is chosen on each series' own
 // validation window, from the engine's own grid.
@@ -6874,9 +7032,9 @@ return { RULES };
 })();
 
 // ── src/rules2.mjs
-const M65 = (() => {
+const M66 = (() => {
 // rules2.mjs — round two's rules: every one of round one's, as it was sealed, and one more.
-const { RULES } = M64;
+const { RULES } = M65;
 
 const RULES2 = Object.freeze({
   ...RULES,
@@ -6886,14 +7044,14 @@ return { RULES2 };
 })();
 
 // ── src/ladder.mjs
-const M66 = (() => {
+const M67 = (() => {
 // ladder.mjs — how hard this machine should work. The rungs are the ones the Konomi device ladder already runs on
 // (konomi-mesh: laptop, phone, tiny node). Every rung keeps the whole trial, every null and the same bar; what changes is
 // how many copies stand against a peak and against a hand of the calendar, and how long a window may be. A receipt carries
 // its own rules, so a phone's reading says it was read by a phone's rules, and verifies like any other.
 //   rung(rungs, machine)  → { id, title, workers, rule }     machine: { touch, cores, memory (GB), small }
 //   LOAD                  → what each rung asks of a machine
-const { RULES2 } = M65;
+const { RULES2 } = M66;
 const { calm } = M12;
 
 const LOAD = Object.freeze({
@@ -6910,7 +7068,7 @@ return { LOAD, rung };
 })();
 
 // ── vendor/docdec/pdfsyntax.mjs
-const M67 = (() => {
+const M68 = (() => {
 // pdfsyntax.mjs — the grammar of a PDF file, read on this computer with nothing fetched: its objects (numbers, names, strings, arrays, dictionaries, references,
 // streams), the table of every object in the file, the compressed object streams, and the filters that unsqueeze a stream. A PDF's object table is rebuilt by reading the
 // file itself, not by trusting its cross-reference table, so a file whose table is damaged, or that was edited by appending, still opens: where an object is defined twice,
@@ -6923,7 +7081,7 @@ const M67 = (() => {
 //   doc.decode(stream)         → { ok, bytes } | { ok:false, why }      the stream's bytes through every filter it names
 //   doc.trailer, doc.encrypted, doc.numbers (every live object number, ascending)
 // Pure and total: hostile input never throws.
-const { zlib, inflateRaw } = M58;
+const { zlib, inflateRaw } = M59;
 
 class Name { constructor(v) { this.v = v; } }
 class Op { constructor(v) { this.v = v; } }
@@ -7247,7 +7405,7 @@ return { Name, Op, Ref, Str, skipWs, parseValue, load, default: DEFAULT };
 })();
 
 // ── vendor/docdec/pdffont.mjs
-const M68 = (() => {
+const M69 = (() => {
 // pdffont.mjs — what the bytes of a PDF's text mean. A PDF does not store letters; it stores codes, and each font says which letter a code stands for and how far to move
 // along after drawing it. This reads that out of a font dictionary: the ToUnicode map the producer left for exactly this purpose, else the font's named encoding with its
 // listed differences, and the width of every code so the reader can tell a gap between words from a gap between letters. A code it cannot turn into a letter is counted,
@@ -7255,7 +7413,7 @@ const M68 = (() => {
 //   parseCMap(bytes)        → { spaces: [{ lo, hi, n }], chars: Map code → string, ranges: [{ lo, hi, units }] }
 //   loadFont(doc, fontDict) → { kind, name, decode(str) → { glyphs: [{ u, w, space }], unmapped } }
 // Pure and total: hostile input never throws.
-const { parseValue, Name, Str, Op, Ref } = M67;
+const { parseValue, Name, Str, Op, Ref } = M68;
 
 const WIN = '\u20ac\ufffd\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\ufffd\u017d\ufffd\ufffd\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\ufffd\u017e\u0178';
 const MAC = '\u00c4\u00c5\u00c7\u00c9\u00d1\u00d6\u00dc\u00e1\u00e0\u00e2\u00e4\u00e3\u00e5\u00e7\u00e9\u00e8\u00ea\u00eb\u00ed\u00ec\u00ee\u00ef\u00f1\u00f3\u00f2\u00f4\u00f6\u00f5\u00fa\u00f9\u00fb\u00fc\u2020\u00b0\u00a2\u00a3\u00a7\u2022\u00b6\u00df\u00ae\u00a9\u2122\u00b4\u00a8\u2260\u00c6\u00d8\u221e\u00b1\u2264\u2265\u00a5\u00b5\u2202\u2211\u220f\u03c0\u222b\u00aa\u00ba\u03a9\u00e6\u00f8\u00bf\u00a1\u00ac\u221a\u0192\u2248\u2206\u00ab\u00bb\u2026\u00a0\u00c0\u00c3\u00d5\u0152\u0153\u2013\u2014\u201c\u201d\u2018\u2019\u00f7\u25ca\u00ff\u0178\u2044\u20ac\u2039\u203a\ufb01\ufb02\u2021\u00b7\u201a\u201e\u2030\u00c2\u00ca\u00c1\u00cb\u00c8\u00cd\u00ce\u00cf\u00cc\u00d3\u00d4\uf8ff\u00d2\u00da\u00db\u00d9\u0131\u02c6\u02dc\u00af\u02d8\u02d9\u02da\u00b8\u02dd\u02db\u02c7';
@@ -7444,7 +7602,7 @@ return { parseCMap, loadFont, default: DEFAULT };
 })();
 
 // ── vendor/docdec/pdftext.mjs
-const M69 = (() => {
+const M70 = (() => {
 // pdftext.mjs — the words on every page of a PDF, as the lines a person sees. A PDF page is a program that draws letters at positions; this runs that program (the text
 // operators, the matrices that move and scale it, the forms it calls) without drawing anything, keeps where each run of letters lands, and joins the runs into lines: runs
 // on one baseline are one line, left to right, with a space where the gap between them is as wide as a space. Nothing is guessed: a page that holds a picture and next to no
@@ -7455,8 +7613,8 @@ const M69 = (() => {
 //   buildLines(runs) → [string]     runs: [{ x, y, xEnd, size, text }]
 //   mult(a, b)       → the matrix a then b (six numbers each)
 // Pure and total: hostile input never throws.
-const { load, parseValue, Name, Op, Str } = M67;
-const { loadFont } = M68;
+const { load, parseValue, Name, Op, Str } = M68;
+const { loadFont } = M69;
 
 const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : 0);
 const SCAN_CHARS = 25, GARBLED_SHARE = 0.2, MAX_PAGES = 100000, MAX_OPS = 3000000, MAX_FORM_DEPTH = 6, SPACE_EM = 0.15, KERN_SPACE = 140, DOUBLE_EM = 0.1;
@@ -7660,7 +7818,7 @@ return { SCAN_CHARS, mult, buildLines, extract, default: DEFAULT };
 })();
 
 // ── page/reading.mjs
-const M70 = (() => {
+const M71 = (() => {
 // reading.mjs — from a file to its receipt, one way for both of the things that read: the page's workers and the offline
 // verifier's own --read. Nothing is decided here: it puts the kernels in their order.
 //   load({ text, name, choice, noise, rule })                  → a table as a series, shuffled when noise is asked for
@@ -7674,7 +7832,8 @@ const { ofSeries, ofFiling, seal } = M36;
 const { second, sign } = M44;
 const pulse = M43;
 const { rows, items, evidence } = M54;
-const { extract } = M69;
+const { sound, taken } = M55;
+const { extract } = M70;
 
 /** read: what a receipt must say about the file so that it can be read again */
 const load = ({ text, name, choice, noise, rule }) => {
@@ -7686,11 +7845,13 @@ const load = ({ text, name, choice, noise, rule }) => {
 
 const written = (file, s, job, result, beats, P, rule) => second(ofSeries({ ...file, ...s.read }, s, job, result, rule), P, P ? pulse.close(P, beats, rule) : null);
 
-/** lineReader: 2 says it was the second line reader, so that a receipt made with the first can still be repeated */
+/** lineReader says which line reader it was, so that a receipt made with an earlier one can still be repeated: 2 reads a web page and a Word file; 3 a PDF, whose names
+ *  it puts back together first, and of which it leaves out a page that runs off the paper */
 const filing = ({ kind, bytes, text, pages, file, rule, seed }) => {
   const doc = kind === 'pdf' ? extract(bytes) : { ok: true, pages: pages || [{ n: 1, state: 'text', lines: rows(text) }] };
   if (!doc || !doc.ok) return { ok: false, why: `this PDF could not be read: ${doc ? doc.why : 'it is damaged'}` };
-  return { receipt: sign(seal(second(ofFiling({ ...file, lineReader: 2 }, doc.pages, evidence(items(doc.pages)), rule))), seed) };
+  const [lineReader, on, found] = kind === 'pdf' ? [3, sound(doc.pages), taken(doc.pages)] : [2, doc.pages, evidence(items(doc.pages))];
+  return { receipt: sign(seal(second(ofFiling({ ...file, lineReader }, on, found, rule))), seed) };
 };
 return { load, written, filing };
 })();
@@ -7725,13 +7886,14 @@ const { kinds } = M25;
 const { scramble } = M52;
 const first = M53;
 const accounts = M54;
-const { kind, text, excel, word } = M59;
-const { folder } = M63;
-const { LOAD } = M66;
-const { RULES2 } = M65;
-const { load, written, filing } = M70;
-const { extract } = M69;
-const { sha256, hex } = M61;
+const { sound, taken } = M55;
+const { kind, text, excel, word } = M60;
+const { folder } = M64;
+const { LOAD } = M67;
+const { RULES2 } = M66;
+const { load, written, filing } = M71;
+const { extract } = M70;
+const { sha256, hex } = M62;
 
 const args = process.argv.slice(2), option = (name) => { const i = args.indexOf(name); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
 /** every scrambled copy of one kind of trial, on this one processor */
@@ -7793,9 +7955,9 @@ if (print !== receipt.file.sha256) stop('This is not the file the receipt was ma
 const what = kind(bytes), two = receipt.v === VERSION, paper_ = two ? second : (body) => body;
 const again = async () => {
   if (receipt.kind === 'filing') {
-    const { rows, items, evidence } = receipt.file.lineReader === 2 ? accounts : { ...first, rows: first.html };                  // the line reader it was made with
+    const { lineReader } = receipt.file, { rows, items, evidence } = lineReader > 1 ? accounts : { ...first, rows: first.html };                  // the line reader it was made with
     const doc = what.kind === 'pdf' ? extract(bytes).pages : what.kind === 'word' ? (await word(bytes)).pages : [{ n: 1, state: 'text', lines: rows(text(bytes)) }];
-    return seal(paper_(ofFiling(receipt.file, doc, evidence(items(doc)), rule)));
+    return seal(paper_(lineReader === 3 ? ofFiling(receipt.file, sound(doc), taken(doc), rule) : ofFiling(receipt.file, doc, evidence(items(doc)), rule)));
   }
   const table = what.kind === 'excel' ? (await excel(bytes)).text : text(bytes);
   let s = series(table, receipt.file.name, { column: receipt.series.column, how: receipt.file.moves || receipt.series.moves });

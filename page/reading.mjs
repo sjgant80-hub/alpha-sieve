@@ -11,6 +11,7 @@ import { ofSeries, ofFiling, seal } from '../src/receipt.mjs';
 import { second, sign } from '../src/receipt2.mjs';
 import * as pulse from '../src/pulse.mjs';
 import { rows, items, evidence } from '../src/accounts.mjs';
+import { sound, taken } from '../src/printed.mjs';
 import { extract } from '../vendor/docdec/pdftext.mjs';
 
 /** read: what a receipt must say about the file so that it can be read again */
@@ -23,9 +24,11 @@ export const load = ({ text, name, choice, noise, rule }) => {
 
 export const written = (file, s, job, result, beats, P, rule) => second(ofSeries({ ...file, ...s.read }, s, job, result, rule), P, P ? pulse.close(P, beats, rule) : null);
 
-/** lineReader: 2 says it was the second line reader, so that a receipt made with the first can still be repeated */
+/** lineReader says which line reader it was, so that a receipt made with an earlier one can still be repeated: 2 reads a web page and a Word file; 3 a PDF, whose names
+ *  it puts back together first, and of which it leaves out a page that runs off the paper */
 export const filing = ({ kind, bytes, text, pages, file, rule, seed }) => {
   const doc = kind === 'pdf' ? extract(bytes) : { ok: true, pages: pages || [{ n: 1, state: 'text', lines: rows(text) }] };
   if (!doc || !doc.ok) return { ok: false, why: `this PDF could not be read: ${doc ? doc.why : 'it is damaged'}` };
-  return { receipt: sign(seal(second(ofFiling({ ...file, lineReader: 2 }, doc.pages, evidence(items(doc.pages)), rule))), seed) };
+  const [lineReader, on, found] = kind === 'pdf' ? [3, sound(doc.pages), taken(doc.pages)] : [2, doc.pages, evidence(items(doc.pages))];
+  return { receipt: sign(seal(second(ofFiling({ ...file, lineReader }, on, found, rule))), seed) };
 };
