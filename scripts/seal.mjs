@@ -1,24 +1,26 @@
 // seal.mjs — freeze everything that can change a result before a sealed run is made: the kernels, the claims, the runner,
 // and the lists that pin every data file and every vendored organ by its own SHA-256. Each sealed run has a seal of its
 // own, and none is ever made twice. A run counts only when it records its seal's own hash.
-//   node scripts/seal.mjs 3          make the third run's seal
-//   node scripts/seal.mjs --check    CI: every file under either seal still has the bytes it froze
+//   node scripts/seal.mjs 4          make the fourth run's seal
+//   node scripts/seal.mjs --check    CI: every file under any seal still has the bytes it froze
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
 const sha = (b) => createHash('sha256').update(b).digest('hex'), json = (f) => JSON.parse(readFileSync(f, 'utf8'));
 const NOT_HERE = ['cost.mjs', 'ladder.mjs', 'export.mjs', 'drop.mjs'];   // what the page opens, says and saves: nothing here changes a reading
+const LATER = ['accounts.mjs', 'tagged.mjs', 'rulings4.mjs'];              // the line reader, its judge and its rule book: made after the third run, and sealed for the fourth
 const ROUNDS = {
   1: { seal: 'SEAL.json', run: 'data/run.json', sources: 'data/sources.json', files: () => Object.keys(json('SEAL.json').files) },
   2: { seal: 'SEAL-2.json', run: 'data/run-2.json', sources: 'data/sources-2.json', files: () => Object.keys(json('SEAL-2.json').files) },
-  3: { seal: 'SEAL-3.json', run: 'data/run-3.json', sources: 'data/sources-3.json', files: () => [...readdirSync('src').filter((f) => f.endsWith('.mjs') && !NOT_HERE.includes(f)).sort().map((f) => `src/${f}`), 'CLAIMS-3.md', 'scripts/run3.mjs', 'scripts/reading.mjs', 'scripts/reading2.mjs', 'scripts/reading3.mjs', 'data/sources-3.json', 'vendor/ORGANS.json'] },
+  3: { seal: 'SEAL-3.json', run: 'data/run-3.json', sources: 'data/sources-3.json', files: () => [...readdirSync('src').filter((f) => f.endsWith('.mjs') && ![...NOT_HERE, ...LATER].includes(f)).sort().map((f) => `src/${f}`), 'CLAIMS-3.md', 'scripts/run3.mjs', 'scripts/reading.mjs', 'scripts/reading2.mjs', 'scripts/reading3.mjs', 'data/sources-3.json', 'vendor/ORGANS.json'] },
+  4: { seal: 'SEAL-4.json', run: 'data/run-4.json', sources: null, files: () => [...LATER.map((f) => `src/${f}`), 'src/calm.mjs', 'src/filing.mjs', 'CLAIMS-4.md', 'scripts/run4.mjs', '.github/workflows/run-4.yml'] },
 };
 /** check(round) → what has changed since that round's seal, in words, or null when nothing has */
 export function check(round = 1) {
   const { seal, sources, files } = ROUNDS[round];
   if (!existsSync(seal)) return `there is no ${seal} yet`;
   const kept = json(seal).files, changed = Object.entries(kept).filter(([f, h]) => !existsSync(f) || sha(readFileSync(f)) !== h).map(([f]) => f);
-  const pinned = json(sources), organs = json('vendor/ORGANS.json').organs.flatMap((o) => o.files.map((f) => ({ file: `${o.into}/${f.file}`, sha256: f.sha256 })));
+  const pinned = sources === null ? { series: [] } : json(sources), organs = json('vendor/ORGANS.json').organs.flatMap((o) => o.files.map((f) => ({ file: `${o.into}/${f.file}`, sha256: f.sha256 })));
   const data = [...pinned.series, ...(pinned.filings || []), ...organs].filter((d) => !existsSync(d.file) || sha(readFileSync(d.file)) !== d.sha256).map((d) => d.file), loose = files().filter((f) => !(f in kept));
   if (loose.length) return `neither under a seal nor named as outside it: ${loose.join(', ')}`;
   return changed.length || data.length ? `changed after ${seal} was made: ${[...changed, ...data].join(', ')}` : null;

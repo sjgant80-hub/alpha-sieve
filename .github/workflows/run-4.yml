@@ -1,0 +1,81 @@
+name: the fourth run
+# The fourth sealed run, made in public on GitHub's own machines from the commit that a tag names: every set of accounts in one
+# day's file from Companies House, and every annual report filed with the SEC on one day, read and held against the filers'
+# own tags. scripts/run4.mjs refuses unless SEAL-4.json is committed there and every file under it has the bytes it froze.
+#   run-4                 the sealed run, made once
+#   run-4-rehearsal-*     the same on two other days, with the tests and the mutation gates of what is about to be sealed
+on:
+  push:
+    tags: ['run-4', 'run-4-rehearsal-*']
+permissions:
+  contents: read
+env:
+  TAG: ${{ github.ref_name }}
+  HOW: ${{ github.ref_name != 'run-4' && '--rehearse rehearsal' || '' }}
+  OUT: ${{ github.ref_name != 'run-4' && 'rehearsal' || 'data/run-4' }}
+jobs:
+  day:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        register: [uk, us]
+    name: ${{ matrix.register }}
+    env:
+      REGISTER: ${{ matrix.register }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: the seal it is done under
+        run: if [ "$TAG" = run-4 ]; then node scripts/seal.mjs --check; sha256sum SEAL-4.json; fi
+      - name: every filing of the day, fetched, read and held against its own tags
+        run: node scripts/run4.mjs day "$REGISTER" $HOW
+      - uses: actions/upload-artifact@v4
+        with: { name: "part-${{ matrix.register }}", path: "${{ env.OUT }}", if-no-files-found: error, retention-days: 90 }
+  record:
+    needs: day
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "part-*", merge-multiple: true, path: "${{ env.OUT }}" }
+      - name: the record, and the five rulings worked out from it
+        run: |
+          set -o pipefail
+          node scripts/run4.mjs merge $HOW | tee table.txt
+          { echo '```'; cat table.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p whole && cp -r "$OUT" whole/parts && if [ -f data/run-4.json ]; then cp data/run-4.json whole/; fi
+          sha256sum $(find whole -name '*.json')
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: record, path: whole, if-no-files-found: error, retention-days: 90 }
+  tests:
+    if: github.ref_name != 'run-4'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: every test of a kernel
+        run: node --test $(ls test/*.test.mjs | grep -v -E '(page|paper|verify)\.test')
+  gates:
+    if: github.ref_name != 'run-4'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        file: [accounts, tagged, rulings4]
+    name: mutation gate · ${{ matrix.file }}
+    env:
+      FILE: ${{ matrix.file }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: |
+          git clone --quiet --depth 1 --branch v0.6 https://github.com/sjgant80-hub/witness.git .witness
+          node scripts/gates.mjs --witness .witness/witness.mjs --only "src/$FILE.mjs"
