@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="/*CSP*/">
 <title>Alpha Sieve: the instrument that says “I can't tell”, and proves why</title>
-<meta name="description" content="Drop in prices, ticks, a macro series or a company filing. It finds the cycles in one window, tries them in a later one, and says NO READ when its readers cancel out. Everything runs in your browser.">
+<meta name="description" content="Drop in prices, ticks, a macro series or a company filing. It finds the cycles, and the hours, weekdays and months it moves most, tries them in a later window, and says NO READ when its readers cancel out. Everything runs in your browser.">
 <meta name="theme-color" content="#02070c">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
@@ -27,7 +27,7 @@
   </header>
   <div class="say">
     <h1>The instrument that says <em>“I can’t tell”</em>, and proves why.</h1>
-    <p class="sub">Drop in prices, ticks, a macro series or a filing. It finds the cycles in one window, tries them in a <b>later</b> one against thousands of scrambled copies, and when two of its readers cancel it says <b>NO READ</b>.</p>
+    <p class="sub">Drop in prices, ticks, a macro series or a filing. It finds the cycles, and the hours, weekdays or months it moves most, tries them in a <b>later</b> window against thousands of scrambled copies, and says <b>NO READ</b> when its readers cancel.</p>
   </div>
   <div class="glass">
     <div class="deck">
@@ -50,6 +50,10 @@
           <div class="hold" data-empty=""><canvas id="spectrum" tabindex="0" role="img" aria-label="The spectrum: height above background at every period, in the earlier and the later window, with every cycle's trial. Arrow keys step through the cycles."></canvas></div>
           <div class="lines" id="lines"></div>
           <div class="read" id="peak"></div>
+        </div>
+        <div class="pane beat" id="beat" role="group" aria-label="When it moves">
+          <div class="capt"><h2 id="beattitle"><!--@beattitle--></h2><span id="beatsay"></span><button class="mini" id="save-beat" type="button" disabled>CSV</button></div>
+          <div class="beats" id="beats"><!--@beats--></div>
         </div>
         <div class="pane time"><canvas id="time" tabindex="0" role="img" aria-label="The series through both windows with the wall between them, and the gate's verdict at every later bar. Arrow keys move along the bars."></canvas></div>
       </div>

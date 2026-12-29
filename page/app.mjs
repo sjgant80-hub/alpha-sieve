@@ -11,11 +11,14 @@ import { kinds } from './src/nulls.mjs';
 import { crowd, against } from './src/trial.mjs';
 import { bar, signer } from './src/receipt.mjs';
 import { csv, named, folder, zip } from './src/export.mjs';
-import { RULES } from './src/rules.mjs';
+import { RULES2 } from './src/rules2.mjs';
 import { SEATS, READERS, PAIRS } from './src/gate.mjs';
 import { rulings } from './src/rulings.mjs';
+import { rulings2 } from './src/rulings2.mjs';
+import { rulings3 } from './src/rulings3.mjs';
 import { bill, over, DESK } from './src/cost.mjs';
 import * as T from './page/tell.mjs';
+import * as M from './page/pulse.mjs';
 import { costs, usd } from './page/costs.mjs';
 import { spectrum, windows, under, barAt, INK } from './page/draw.mjs';
 
@@ -27,7 +30,7 @@ const S = { turn: 0, receipt: null, view: null, last: null, bar: null, on: null,
 
 // ── the machine: which rung it stands on, and its crew of workers ───────────────────────────────────────────────────
 const machine = { touch: matchMedia('(pointer: coarse)').matches, cores: navigator.hardwareConcurrency || 4, memory: navigator.deviceMemory || 8, small: Math.min(screen.width, screen.height) < 700 };
-const level = rung(first.rungs, machine) || { id: 'laptop', title: 'Laptop', workers: 2, rule: RULES };
+const level = rung(first.rungs, machine) || { id: 'laptop', title: 'Laptop', workers: 2, rule: RULES2 };
 const crew = [];
 const hire = () => { while (crew.length < level.workers) { const w = new Worker(new URL('./page/worker.mjs', document.baseURI), { type: 'module' }), wait = new Map(); w.onmessage = ({ data }) => { const ok = wait.get(data.id); wait.delete(data.id); ok(data); }; w.onerror = (e) => { for (const ok of wait.values()) ok({ ok: false, why: e.message || 'a worker stopped' }); wait.clear(); }; crew.push({ w, wait, n: 0 }); } };
 const ask = (i, q, move = []) => { hire(); const c = crew[i % crew.length], id = ++c.n; return new Promise((ok) => { c.wait.set(id, ok); c.w.postMessage({ ...q, id }, move); }); };
@@ -91,12 +94,16 @@ function peakLine(k) {
 }
 function legend() { const v = S.view; html('peak', S.on !== null ? peakLine(S.on) : S.hover && S.hover.row ? `<b>${T.period(S.hover.row[0], v.unit)}</b> · earlier <span class="gd">${T.times(S.hover.row[1])}</span> · later <span class="cy">${T.times(S.hover.row[2])}</span> background` : '<span class="gd">○ earlier window</span> · <span class="cy">● lives</span> · <span class="rd">● dead</span> · <span class="rd">▬ the bar its copies set</span> · point at a cycle'); }
 
+/** beat(hands, title) → the hands of the calendar on the screen: when it moves, in both windows */
+function beat(hands, title, alpha) { S.hands = hands; html('beattitle', title); html('beats', hands ? M.charts(hands, alpha) : ''); $('beat').classList.toggle('none', !hands); aim(); }
+const aim = (h, b) => html('beatsay', h ? M.point(h, b) : S.hands ? '<span class="gd">▬ taught earlier</span> · <span class="cy">▮ later</span> · point at a bar' : '');
 /** show(receipt, curve, path, more) → a finished reading on the screen, whether it was made here, reopened or shipped */
 function show(r, curve, path, more = {}) {
   Object.assign(S, { receipt: r, curve, path, rain: null, bar: null, on: null, hover: null, held: more.held || null });
   const filing = r.kind === 'filing', no = !filing && r.refused;
   scope.classList.toggle('filing', filing); scope.classList.toggle('blank', !!no || (!filing && !curve)); scope.classList.remove('turning');
-  html('title', heading(r)); say('from', `${r.file.name}${r.series && !no ? ` · ${r.series.column} · ${r.windows.moves.toLocaleString('en-GB')} moves in each window` : ''}`);
+  beat(r.pulse ? r.pulse.hands : null, filing || no ? '' : M.heading(r), r.rules && r.rules.alpha); $('beat').hidden = filing || !!no;
+  html('title', heading(r)); say('from', T.from(r)); $('from').title = T.came(r) ? `Each window is held against its own usual move: ${T.few(r.size.early)} earlier, ${T.few(r.size.late)} later` : '';
   if (filing) {
     S.view = null; html('lines', r.lines.length ? `<table><thead><tr><th>reader</th><th>line</th><th class="n">this year</th><th class="n">last year</th><th>says</th><th class="n">page</th></tr></thead><tbody>${r.lines.map((l) => `<tr><td>${T.NAMES[l.reader]}</td><td>${T.esc(l.label)}</td><td class="n">${l.now.toLocaleString('en-GB')}</td><td class="n">${l.before.toLocaleString('en-GB')}</td><td class="${l.way > 0 ? 'pass' : 'pend'}">${l.way > 0 ? 'a rise' : 'a fall'}</td><td class="n">${l.page}</td></tr>`).join('')}</tbody></table>` : '<p>No line of any of the three statements was found in this document.</p>');
     html('peak', r.pages.unread.length ? `<span class="gd">${T.plural(r.pages.unread.length, 'page')} could not be read as text</span>: ${r.pages.unread.slice(0, 8).map((p) => `${p.page} (${p.state})`).join(', ')}` : 'every page was read as text'); html('bar', ''); lamp(r.gate.last);
@@ -109,14 +116,14 @@ function show(r, curve, path, more = {}) {
   }
   dial(filing || no ? null : r, S.held);
   const signed = Boolean(r.signature);
-  for (const id of ['save-receipt', 'save-replay']) $(id).disabled = !signed || S.busy; $('save-png').disabled = !S.view || !curve || S.busy; $('save-csv').disabled = (filing ? !r.lines.length : !S.view || !curve) || S.busy; $('save-replay').disabled ||= !curve; $('noise').disabled = !S.source || S.busy;
+  for (const id of ['save-receipt', 'save-replay']) $(id).disabled = !signed || S.busy; $('save-png').disabled = !S.view || !curve || S.busy; $('save-csv').disabled = (filing ? !r.lines.length : !S.view || !curve) || S.busy; $('save-beat').disabled = !r.pulse || S.busy; $('save-replay').disabled ||= !curve; $('noise').disabled = !S.source || S.busy;
 }
 const tell = (s, share = null) => { html('tell', `${share === null ? '' : `<span class="meter"><i style="width:${(100 * share).toFixed(1)}%"></i></span>`}<span>${s}</span>`); };
 /** outcome() → what a request came to: the reading on the screen, and what was said about it. fault(why) → { why }. A request that
  *  lost its turn to a later one comes to nothing */
 const outcome = () => ({ receipt: S.receipt, curve: S.curve, path: S.path, look: S.source ? S.look : null, source: S.source && { ...S.source, text: null }, said: $('tell').innerHTML });
 const fault = (why) => { S.busy = false; scope.classList.remove('turning'); tell(`<span class="bad">Not read: ${T.esc(why)}.</span>${S.receipt ? ' The last reading is still on the screen.' : ''}`); if (S.receipt) show(S.receipt, S.curve, S.path, { still: true, held: S.held }); return { why }; };
-function working() { S.busy = true; for (const id of ['save-receipt', 'save-replay', 'save-csv', 'save-png', 'noise']) $(id).disabled = true; for (const b of document.querySelectorAll('.stop')) b.disabled = true; }
+function working() { S.busy = true; for (const id of ['save-receipt', 'save-replay', 'save-csv', 'save-png', 'save-beat', 'noise']) $(id).disabled = true; for (const b of document.querySelectorAll('.stop')) b.disabled = true; }
 
 // ── a reading ───────────────────────────────────────────────────────────────────────────────────────────────────────
 /** pending(job, view) → the cycles as they stand before their trial */
@@ -137,36 +144,44 @@ async function read(source, held = null, me = ++S.turn) {
   if (job.refused) { const c = await ask(0, { ask: 'close', key, sheets: null, file, rule, seed: seed() }); if (!own()) return; S.busy = false; tell(`Refused, in ${((performance.now() - t0) / 1000).toFixed(1)} s. A refusal is a result: it is signed and can be saved.`); show(c.receipt, null, null); return outcome(); }
   if (!held) S.kept = key;
   scope.classList.remove('turning');
-  const names = kinds(job.size), total = names.length * rule.draws, peaks = pending(job), rain = peaks.map(() => []);
+  // the calendar owes nothing to the dial: a reading held by hand keeps the trial the free one gave it
+  const { P } = got, names = kinds(job.size), tried = P && !held, total = names.length * (rule.draws + (tried ? rule.beats : 0)), peaks = pending(job), rain = peaks.map(() => []);
   S.view = { unit: job.unit, peaks, curve: got.curve, path: got.path, n: job.size, strip: null, windows: S.view && S.view.windows }; S.rain = rain; legend(); rise();
+  if (tried) { beat(P.hands, `When it moves: ${T.plural(P.hands.length, 'hand')} of the calendar on trial`); $('beat').hidden = false; }
   html('title', `${T.plural(peaks.length, 'cycle')} on trial, each against ${total.toLocaleString('en-GB')} scrambled copies`); say('from', source.name);
-  await Promise.all(crew.map((_, i) => (i === 0 ? null : ask(i, { ask: 'keep', key, series: got.series, job })))); if (!own()) return;
-  const jobs = names.flatMap((name) => { const step = name === 'iaaft' ? 25 : name === 'phase' ? 111 : 250; return Array.from({ length: Math.ceil(rule.draws / step) }, (_, i) => [name, i * step, Math.min(rule.draws, (i + 1) * step)]); }).sort((a, b) => a[1] - b[1]);
-  const sheets = Object.fromEntries(names.map((n) => [n, new Array(rule.draws)])); let done = 0, drawn = 0, broken = null;
+  await Promise.all(crew.map((_, i) => (i === 0 ? null : ask(i, { ask: 'keep', key, series: got.series, job, P })))); if (!own()) return;
+  const cut = (of, draws, step) => names.flatMap((name) => Array.from({ length: Math.ceil(draws / step(name)) }, (_, i) => [name, i * step(name), Math.min(draws, (i + 1) * step(name)), of]));
+  const jobs = [...cut('peaks', rule.draws, (name) => (name === 'iaaft' ? 25 : name === 'phase' ? 111 : 250)), ...(tried ? cut('beats', rule.beats, (name) => (name === 'iaaft' ? 25 : 60)) : [])].sort((a, b) => a[1] - b[1]);
+  const blank = (draws) => Object.fromEntries(names.map((n) => [n, new Array(draws)])), sheets = blank(rule.draws), beats = blank(rule.beats); let done = 0, drawn = 0, broken = null;
   await Promise.all(crew.map(async (_, i) => {
     for (let j = jobs.shift(); j && own() && !broken; j = jobs.shift()) {
-      const a = await ask(i, { ask: 'sheet', key, name: j[0], from: j[1], to: j[2], rule }); if (!own()) return;
+      const a = await ask(i, { ask: 'sheet', key, name: j[0], from: j[1], to: j[2], of: j[3], rule }); if (!own()) return;
       if (!a.rows) { broken = a.why; return; }
+      if (a.of === 'beats') { a.rows.forEach((row, b) => { beats[a.name][a.from + b] = row; }); done += a.rows.length; continue; }
       a.rows.forEach((row, b) => { sheets[a.name][a.from + b] = row; if ((a.from + b) % Math.ceil(total / 900) === 0) row.forEach((v, k) => rain[k].push([((a.from + b) * 0.618034) % 1, Math.abs(v)])); }); done += a.rows.length;
       if (performance.now() - drawn > 160) { drawn = performance.now(); tell(`${done.toLocaleString('en-GB')} of ${total.toLocaleString('en-GB')} copies have tried to reach them, on ${T.plural(crew.length, 'worker')}`, done / total); standing(job, sheets, peaks, rule); redraw(); }
     }
   }));
   if (!own()) return; if (broken) return fault(broken);
-  const c = await ask(0, { ask: 'close', key, sheets, file, rule, seed: seed(), held }); if (!own()) return;
+  const c = await ask(0, { ask: 'close', key, sheets, beats, file, rule, seed: seed(), held }); if (!own()) return;
   if (!c.receipt) return fault(c.why || 'the reading could not be finished');
+  if (held && S.free && S.free.receipt.pulse) c.receipt.pulse = S.free.receipt.pulse;
   S.busy = false; if (!held) say('keyprint', signer(c.receipt)); const took = ((performance.now() - t0) / 1000).toFixed(1);
-  show(c.receipt, got.curve, got.path, { held }); tell(`${total.toLocaleString('en-GB')} copies tried in ${took} s on this ${level.title.toLowerCase()}, ${T.plural(crew.length, 'worker')}. ${held ? '<span class="gold">The dial is held by hand, so this is shown and never signed.</span>' : source.noise ? `<span class="gold">This is your series with its order destroyed (shuffle ${source.noise}): what lives here is luck.</span>` : same(source, c.receipt)}`); return outcome();
+  show(c.receipt, got.curve, got.path, { held }); tell(`${total.toLocaleString('en-GB')} copies tried in ${took} s on this ${level.title.toLowerCase()}, ${T.plural(crew.length, 'worker')}. ${held ? '<span class="gold">The dial is held by hand, so this is shown and never signed.</span>' : source.noise ? `<span class="gold">This is your series with its order destroyed (shuffle ${source.noise}): what lives here is luck.</span>` : same(source, c.receipt, c.was)}`); return outcome();
 }
 /** the peaks' standing while the copies are still coming in */
 function standing(job, sheets, peaks, rule) {
   const now = Object.values(sheets).map((rows) => rows.filter(Boolean)).filter((rows) => rows.length >= 30).map((rows) => against(job.carried, crowd(rows), rule.alpha)).filter(Boolean);
   if (now.length === 5 || now.length === Object.keys(sheets).length) peaks.forEach((p, k) => { const b = Math.max(...now.map((t) => t[k].bar)); p.trial = { phase: { bar: b, p: 1 }, iaaft: { bar: b, p: 1 }, block: { bar: b, p: 1 } }; p.alive = now.every((t) => t[k].p <= rule.alpha) ? true : undefined; });
 }
-/** this machine's hash held against one made elsewhere: the shipped example's, or the sealed run's */
-function same(source, r) {
-  const plain = !source.choice || (!source.choice.column && !source.choice.how), known = !plain ? null : source.id === 'gb-power' ? first.hashes.rungs[level.id] : level.id === 'laptop' ? first.sealed[source.id] : null;
-  if (!known) return `<span class="ok">Signed with this machine's key, ${signer(r)}.</span>`;
-  return known.receiptHash === r.receiptHash ? `<span class="ok">The same receipt, digit for digit, as the one ${source.id === 'gb-power' ? 'this page shipped with' : 'the sealed run made'}: ${r.receiptHash.slice(0, 16)}.</span>` : `<span class="bad">Its hash is not the one ${source.id === 'gb-power' ? 'this page shipped with' : 'the sealed run made'}: ${r.receiptHash.slice(0, 16)}, not ${known.receiptHash.slice(0, 16)}.</span>`;
+/** same(source, receipt, was) → this machine's receipt held against the one made elsewhere: the one the page shipped with, or a
+ *  sealed run's. A receipt has come to hold more since the first two runs, so theirs are held against what it held then */
+const RUN = { 1: ['round one’s sealed run made', ' This one also says when it moves, and how much of its size arrived.'], 2: ['round two’s sealed run made', ' This one also says how much of its size arrived.'], 3: ['the third sealed run made', ''] };
+function same(source, r, was) {
+  const plain = !source.choice || (!source.choice.column && !source.choice.how), shipped = plain && source.id === 'gb-power', run = plain && level.id === 'laptop' ? [3, 2, 1].find((k) => first.sealed[k][source.id]) : undefined, by = ` Signed by ${signer(r)}.`;
+  if (!shipped && !run) return `<span class="ok">Signed with this machine's key, ${signer(r)}.</span>`;
+  const [whose, since] = shipped ? ['this page shipped with', ''] : RUN[run], here = shipped || run === 3 ? r.receiptHash : was[run], there = (shipped ? first.hashes.rungs[level.id] : first.sealed[run][source.id]).receiptHash;
+  return here === there ? `<span class="ok">The same receipt, digit for digit, as the one ${whose}: ${here.slice(0, 16)}.${since}${by}</span>` : `<span class="bad">This is not the receipt ${whose}: ${String(here).slice(0, 16)}, not ${there.slice(0, 16)}.</span>`;
 }
 function choices(s, source) {
   const many = s.columns.length > 1, own = !source.id; S.look = s;
@@ -269,6 +284,7 @@ const dropped = async (d) => { const files = [...d.files], entries = [...d.items
 function save(name, parts, type) { const a = document.createElement('a'), url = URL.createObjectURL(new Blob(parts, { type })); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); }
 $('save-receipt').addEventListener('click', () => save(named(S.receipt.file.name, 'receipt.json'), [JSON.stringify(S.receipt, null, 1) + '\n'], 'application/json'));
 $('save-csv').addEventListener('click', () => S.receipt.kind === 'filing' ? save(named(S.receipt.file.name, 'lines.csv'), [csv(['reader', 'line', 'this_year', 'last_year', 'says', 'page'], S.receipt.lines.map((l) => [l.reader, `"${l.label.split('"').join('""')}"`, l.now, l.before, l.way > 0 ? 'rise' : 'fall', l.page]))], 'text/csv') : save(named(S.receipt.file.name, 'spectrum.csv'), [csv([`period_${S.view.unit}s`, 'height_earlier_window', 'height_later_window'], S.curve)], 'text/csv'));
+$('save-beat').addEventListener('click', () => save(named(S.receipt.file.name, 'when-it-moves.csv'), [csv(['hand', 'place', 'earlier_window', 'later_window', 'trial'], M.rows(S.receipt.pulse.hands))], 'text/csv'));
 $('save-replay').addEventListener('click', async () => { const { bytes } = await ask(0, { ask: 'pack', receipt: S.receipt, curve: S.curve, path: S.path }); if (bytes) save(named(S.receipt.file.name, 'replay.sieve'), [bytes], 'application/octet-stream'); });
 $('save-png').addEventListener('click', () => {
   const r = S.receipt, sheet = document.createElement('canvas'), c = sheet.getContext('2d'), sky = document.createElement('canvas'), low = document.createElement('canvas'); sheet.width = 2000; sheet.height = 1250;
@@ -300,6 +316,8 @@ for (const b of document.querySelectorAll('.stop')) b.addEventListener('click', 
   if (!S.kept) { await read(S.source); S.free = { receipt: S.receipt, curve: S.curve, path: S.path }; }
   read(S.source, sigma);
 });
+const over_ = (e) => { const i = e.target.closest('.bars i'); if (i && S.hands) aim(S.hands[i.parentElement.dataset.k], Number(i.dataset.b)); else aim(); };
+$('beats').addEventListener('pointerover', over_); $('beats').addEventListener('pointerdown', over_); $('beats').addEventListener('pointerleave', () => aim());
 const sky = $('spectrum'), time = $('time');
 sky.addEventListener('pointermove', (e) => { if (!S.view || !plan || !S.view.peaks.length) return; const x = e.clientX - sky.getBoundingClientRect().left, u = under(S.view, plan, x); S.hover = { x, row: u.row }; S.on = u.on; legend(); redraw(); });
 sky.addEventListener('pointerleave', () => { S.hover = null; S.on = null; if (S.view) { legend(); redraw(); } });
@@ -317,7 +335,7 @@ addEventListener('hashchange', unfold); for (const a of document.querySelectorAl
 for (const b of document.querySelectorAll('[data-open]')) b.addEventListener('click', () => { scope.scrollIntoView(); example(b.dataset.open); });
 $('again').addEventListener('click', async () => {
   say('againsay', 'working them out from the record');
-  try { const run = await json('./data/run.json'), same = JSON.stringify(rulings(run)) === JSON.stringify(run.rulings); html('againsay', same ? `<span class="pass">All thirteen come out the same, from ${run.series.length} series, ${run.noise.length * (run.noise[0].shuffle.runs + run.noise[0].walk.runs + 2)} noise readings and ${run.again.length} repeats.</span>` : '<span class="fail">They do not come out the same.</span>'); } catch (e) { say('againsay', e.message); }
+  try { const [one, run, three] = await Promise.all(['run', 'run-2', 'run-3'].map((f) => json(`./data/${f}.json`))), as = (made, r) => JSON.stringify(made) === JSON.stringify(r.rulings); html('againsay', as(rulings2(run), run) && as(rulings(one), one) && as(rulings3(three), three) ? `<span class="pass">All eighteen come out the same, from ${run.series.length} series, ${run.rulings[14].of.toLocaleString('en-GB')} noise readings and ${run.again.length} repeats. So do round one’s thirteen and the third run’s six.</span>` : '<span class="fail">They do not come out the same.</span>'); } catch (e) { say('againsay', e.message); }
 });
 $('duel').addEventListener('click', () => {
   say('duelsay', 'spreading the points'); setTimeout(() => {

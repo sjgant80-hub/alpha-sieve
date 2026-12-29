@@ -1,0 +1,2246 @@
+{
+ "v": "alpha-sieve-run/3",
+ "rehearsal": false,
+ "seal": "7341b00ec6aec8af213809fdaba08e88e99bd3b7f157b7567b3d34a23e8b6660",
+ "rules": {
+  "sigmas": [
+   0.3,
+   0.45,
+   0.6,
+   0.8,
+   1.2
+  ],
+  "cap": 2048,
+  "least": 64,
+  "cycles": 4,
+  "over": 3,
+  "guard": 3,
+  "peaks": 12,
+  "few": 3,
+  "climbs": 24,
+  "ridge": 0.000001,
+  "copies": 40,
+  "draws": 1999,
+  "alpha": 0.01,
+  "first": 199,
+  "hint": 6,
+  "rounds": 8,
+  "flow": 20,
+  "strength": 8,
+  "middle": 0.3333333333333333,
+  "limit": 0.95,
+  "shifts": 40,
+  "seed": 20261228,
+  "beats": 999
+ },
+ "bounds": {
+  "chance": 0.001,
+  "factor": 3,
+  "pairs": 3,
+  "tie": 0.01
+ },
+ "rulings": [
+  {
+   "id": 6,
+   "says": "what the dial found arrives at its size, in each window’s own usual move",
+   "predicted": "MEASURED",
+   "verdict": "MEASURED",
+   "count": 6,
+   "of": 6,
+   "need": 6,
+   "detail": {
+    "unpaired": 6,
+    "least": 0.769454,
+    "most": 1.16726,
+    "before": 6
+   }
+  },
+  {
+   "id": 13,
+   "says": "the engine never answers a series too short for its window, whichever way its moves are taken",
+   "predicted": "MET",
+   "verdict": "MET",
+   "count": 37324,
+   "of": 37324,
+   "need": 37324,
+   "detail": {
+    "of": 37324,
+    "refused": 37324,
+    "ways": 46,
+    "answered": 46,
+    "before": 0
+   }
+  },
+  {
+   "id": 1,
+   "says": "peaks survive phase randomisation",
+   "predicted": "MEASURED",
+   "verdict": "MEASURED",
+   "count": 7,
+   "of": 12,
+   "need": 3,
+   "detail": {}
+  },
+  {
+   "id": 2,
+   "says": "peaks survive IAAFT",
+   "predicted": "MEASURED",
+   "verdict": "MEASURED",
+   "count": 7,
+   "of": 12,
+   "need": 3,
+   "detail": {}
+  },
+  {
+   "id": 3,
+   "says": "peaks survive the block bootstrap",
+   "predicted": "MEASURED",
+   "verdict": "MEASURED",
+   "count": 6,
+   "of": 12,
+   "need": 3,
+   "detail": {}
+  },
+  {
+   "id": 14,
+   "says": "the calendar’s rhythm in the size of the moves arrives in later time",
+   "predicted": "MEASURED",
+   "verdict": "MEASURED",
+   "count": 8,
+   "of": 12,
+   "need": 3,
+   "detail": {}
+  }
+ ],
+ "alpha": 0.01,
+ "series": [
+  {
+   "id": "gb-demand",
+   "unit": "hour",
+   "moves": 1024,
+   "windows": {
+    "moves": 1024,
+    "segments": 8,
+    "validation": [
+     "2026-10-26T08:00:00Z",
+     "2026-11-16T15:30:00Z"
+    ],
+    "test": [
+     "2026-11-16T16:00:00Z",
+     "2026-12-07T23:30:00Z"
+    ]
+   },
+   "dial": {
+    "sigma": 1.2,
+    "rows": [
+     {
+      "sigma": 0.3,
+      "auc": 0.728125,
+      "leak": 68.3426,
+      "periods": 20
+     },
+     {
+      "sigma": 0.45,
+      "auc": 0.848958,
+      "leak": 81.2326,
+      "periods": 23
+     },
+     {
+      "sigma": 0.6,
+      "auc": 0.890625,
+      "leak": 75.0387,
+      "periods": 24
+     },
+     {
+      "sigma": 0.8,
+      "auc": 0.903125,
+      "leak": 64.0601,
+      "periods": 24
+     },
+     {
+      "sigma": 1.2,
+      "auc": 0.94375,
+      "leak": 66.744,
+      "periods": 24
+     }
+    ]
+   },
+   "size": {
+    "early": 0.026295,
+    "late": 0.0255779,
+    "arrived": 1.00919
+   },
+   "was": "fd5afec74b1ebe4b33a27f2ad1a33f5e2c884f9c4ca83620ac14d91384887fe4",
+   "arms": {
+    "instrument": {
+     "sigma": 1.2,
+     "tried": 12,
+     "alive": 10,
+     "foretold": 0.777621,
+     "arrived": 0.981664,
+     "periods": [
+      7.997933064244418,
+      11.998509224758651,
+      4.79861518281844,
+      23.9785450252172,
+      6.004908282425389,
+      3.4283972172926878,
+      3.0008823262932696,
+      4.00017846305337,
+      2.0010185398428164,
+      1.0434600953766722
+     ]
+    }
+   },
+   "peaks": [
+    {
+     "period": 7.99793,
+     "early": 197.202,
+     "later": 194.321,
+     "carried": 186.992,
+     "phase": 0.001,
+     "iaaft": 0.0005,
+     "block": 0.0005,
+     "alive": true
+    },
+    {
+     "period": 11.9985,
+     "early": 170.417,
+     "later": 121.313,
+     "carried": 114.635,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.0005,
+     "alive": true
+    },
+    {
+     "period": 4.79863,
+     "early": 139.001,
+     "later": 142.536,
+     "carried": 142.518,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.0005,
+     "alive": true
+    },
+    {
+     "period": 23.9785,
+     "early": 131.078,
+     "later": 205.762,
+     "carried": 205.69,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.0005,
+     "alive": true
+    },
+    {
+     "period": 6.00492,
+     "early": 115.465,
+     "later": 201.626,
+     "carried": 185.416,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.0005,
+     "alive": true
+    },
+    {
+     "period": 3.4284,
+     "early": 94.3215,
+     "later": 91.7255,
+     "carried": 88.9477,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.0005,
+     "alive": true
+    },
+    {
+     "period": 3.00088,
+     "early": 80.605,
+     "later": 133.883,
+     "carried": 126.486,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.0005,
+     "alive": true
+    },
+    {
+     "period": 4.00017,
+     "early": 63.1896,
+     "later": 53.415,
+     "carried": 53.1851,
+     "phase": 0.0035,
+     "iaaft": 0.004,
+     "block": 0.0045,
+     "alive": true
+    },
+    {
+     "period": 2.18425,
+     "early": 46.7853,
+     "later": 57.2547,
+     "carried": 7.15283,
+     "phase": 0.5335,
+     "iaaft": 0.5355,
+     "block": 0.7185,
+     "alive": false
+    },
+    {
+     "period": 2.66574,
+     "early": 43.0302,
+     "later": 25.5308,
+     "carried": 23.5875,
+     "phase": 0.0025,
+     "iaaft": 0.004,
+     "block": 0.0205,
+     "alive": false
+    },
+    {
+     "period": 2.00102,
+     "early": 38.6221,
+     "later": 52.9341,
+     "carried": 36.1799,
+     "phase": 0.0045,
+     "iaaft": 0.0055,
+     "block": 0.005,
+     "alive": true
+    },
+    {
+     "period": 1.04346,
+     "early": 37.0221,
+     "later": 41.0111,
+     "carried": 40.093,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.001,
+     "alive": true
+    }
+   ],
+   "pulse": {
+    "pinned": {
+     "pin": {
+      "W": 3,
+      "gamma": 1
+     },
+     "hands": [
+      {
+       "name": "hour",
+       "carried": 0.784411,
+       "alive": true,
+       "p": {
+        "phase": 0.001,
+        "iaaft": 0.001,
+        "block": 0.001
+       }
+      }
+     ],
+     "alive": 1,
+     "share": 0.615301
+    }
+   },
+   "counts": {
+    "RISING": 241,
+    "FALLING": 361,
+    "OPEN": 70,
+    "NO READ": 352
+   },
+   "last": "OPEN",
+   "short": {
+    "of": 2447,
+    "refused": 2447,
+    "ways": 4,
+    "answered": 4,
+    "before": 0
+   },
+   "receiptHash": "00bf2ea94eedc34964e8689f8481f39c12b885337421359c32f97e39ef9d0de1",
+   "seconds": 8
+  },
+  {
+   "id": "zar",
+   "unit": "day",
+   "moves": 2048,
+   "windows": {
+    "moves": 2048,
+    "segments": 8,
+    "validation": [
+     "2010-08-09",
+     "2018-10-09"
+    ],
+    "test": [
+     "2018-10-10",
+     "2026-12-24"
+    ]
+   },
+   "dial": {
+    "sigma": 0.45,
+    "rows": [
+     {
+      "sigma": 0.3,
+      "auc": 0.496875,
+      "leak": 9.67766,
+      "periods": 6
+     },
+     {
+      "sigma": 0.45,
+      "auc": 0.528125,
+      "leak": 13.1027,
+      "periods": 6
+     },
+     {
+      "sigma": 0.6,
+      "auc": 0.496875,
+      "leak": 11.8807,
+      "periods": 6
+     },
+     {
+      "sigma": 0.8,
+      "auc": 0.501042,
+      "leak": 11.0587,
+      "periods": 6
+     },
+     {
+      "sigma": 1.2,
+      "auc": 0.46875,
+      "leak": 8.54001,
+      "periods": 6
+     }
+    ]
+   },
+   "size": {
+    "early": 0.00746628,
+    "late": 0.00679113,
+    "arrived": null
+   },
+   "was": "8f8e8b35ae9188524732ae57bc925280d7fe3f859f3233fb493be7d1be95ed1f",
+   "arms": {
+    "instrument": {
+     "sigma": 0.45,
+     "tried": 4,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    }
+   },
+   "peaks": [
+    {
+     "period": 2.52236,
+     "early": 11.9088,
+     "later": 0.455234,
+     "carried": 0.0590842,
+     "phase": 0.863,
+     "iaaft": 0.852,
+     "block": 0.863,
+     "alive": false
+    },
+    {
+     "period": 2.56137,
+     "early": 11.2615,
+     "later": 2.13463,
+     "carried": 0.0207578,
+     "phase": 0.908,
+     "iaaft": 0.893,
+     "block": 0.9075,
+     "alive": false
+    },
+    {
+     "period": 2.42312,
+     "early": 11.0141,
+     "later": 0.906521,
+     "carried": -0.0894295,
+     "phase": 0.985,
+     "iaaft": 0.9875,
+     "block": 0.9885,
+     "alive": false
+    },
+    {
+     "period": 8.64615,
+     "early": 10.6356,
+     "later": 0.826423,
+     "carried": 0.608289,
+     "phase": 0.6135,
+     "iaaft": 0.61,
+     "block": 0.5475,
+     "alive": false
+    }
+   ],
+   "pulse": {
+    "pinned": {
+     "pin": {
+      "W": 3,
+      "gamma": 1
+     },
+     "hands": [
+      {
+       "name": "weekday",
+       "carried": 0.0558873,
+       "alive": false,
+       "p": {
+        "phase": 0.07,
+        "iaaft": 0.094,
+        "block": 0.056
+       }
+      },
+      {
+       "name": "monthday",
+       "carried": 0.0397101,
+       "alive": false,
+       "p": {
+        "phase": 0.23,
+        "iaaft": 0.24,
+        "block": 0.199
+       }
+      },
+      {
+       "name": "month",
+       "carried": -0.019046,
+       "alive": false,
+       "p": {
+        "phase": 0.977,
+        "iaaft": 0.979,
+        "block": 0.981
+       }
+      }
+     ],
+     "alive": 0,
+     "share": 0
+    }
+   },
+   "counts": {
+    "RISING": 0,
+    "FALLING": 0,
+    "OPEN": 0,
+    "NO READ": 2048
+   },
+   "last": "NO READ",
+   "short": {
+    "of": 7147,
+    "refused": 7147,
+    "ways": 4,
+    "answered": 4,
+    "before": 0
+   },
+   "receiptHash": "c6ce4727f70bfe3a44132ebcb1bba72be130fd6159886d50a40a55528edddae4",
+   "seconds": 19
+  },
+  {
+   "id": "heating-oil",
+   "unit": "day",
+   "moves": 2048,
+   "windows": {
+    "moves": 2048,
+    "segments": 8,
+    "validation": [
+     "2010-08-18",
+     "2018-10-08"
+    ],
+    "test": [
+     "2018-10-09",
+     "2026-12-22"
+    ]
+   },
+   "dial": {
+    "sigma": 1.2,
+    "rows": [
+     {
+      "sigma": 0.3,
+      "auc": 0.451042,
+      "leak": 6.54818,
+      "periods": 6
+     },
+     {
+      "sigma": 0.45,
+      "auc": 0.477083,
+      "leak": 10.0052,
+      "periods": 6
+     },
+     {
+      "sigma": 0.6,
+      "auc": 0.489583,
+      "leak": 9.99641,
+      "periods": 6
+     },
+     {
+      "sigma": 0.8,
+      "auc": 0.49375,
+      "leak": 8.81492,
+      "periods": 6
+     },
+     {
+      "sigma": 1.2,
+      "auc": 0.50625,
+      "leak": 8.00233,
+      "periods": 6
+     }
+    ]
+   },
+   "size": {
+    "early": 0.013434,
+    "late": 0.0203431,
+    "arrived": null
+   },
+   "was": "e2eae135ed95ea1480c66aff8c6a4de875d679861545d96f314b10106896bf36",
+   "arms": {
+    "instrument": {
+     "sigma": 1.2,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    }
+   },
+   "peaks": [
+    {
+     "period": 28.0157,
+     "early": 13.5262,
+     "later": 0.778455,
+     "carried": 0.0150106,
+     "phase": 0.8025,
+     "iaaft": 0.8135,
+     "block": 0.841,
+     "alive": false
+    },
+    {
+     "period": 7.00035,
+     "early": 12.368,
+     "later": 0.204261,
+     "carried": 0.0532698,
+     "phase": 0.739,
+     "iaaft": 0.7495,
+     "block": 0.79,
+     "alive": false
+    },
+    {
+     "period": 6.09988,
+     "early": 8.72263,
+     "later": 0.0634805,
+     "carried": -0.0615417,
+     "phase": 0.9365,
+     "iaaft": 0.9465,
+     "block": 0.949,
+     "alive": false
+    }
+   ],
+   "pulse": {
+    "pinned": {
+     "pin": {
+      "W": 3,
+      "gamma": 1
+     },
+     "hands": [
+      {
+       "name": "weekday",
+       "carried": 0.0665962,
+       "alive": false,
+       "p": {
+        "phase": 0.017,
+        "iaaft": 0.015,
+        "block": 0.02
+       }
+      },
+      {
+       "name": "monthday",
+       "carried": 0.0968949,
+       "alive": true,
+       "p": {
+        "phase": 0.002,
+        "iaaft": 0.002,
+        "block": 0.002
+       }
+      },
+      {
+       "name": "month",
+       "carried": 0.014667,
+       "alive": false,
+       "p": {
+        "phase": 0.755,
+        "iaaft": 0.78,
+        "block": 0.789
+       }
+      }
+     ],
+     "alive": 1,
+     "share": 0.00938862
+    }
+   },
+   "counts": {
+    "RISING": 0,
+    "FALLING": 0,
+    "OPEN": 0,
+    "NO READ": 2048
+   },
+   "last": "NO READ",
+   "short": {
+    "of": 9237,
+    "refused": 9237,
+    "ways": 4,
+    "answered": 4,
+    "before": 0
+   },
+   "receiptHash": "11b3ba6170ef065aff90708872384f98dee1f5b403bc27407e647c535546a34b",
+   "seconds": 15
+  },
+  {
+   "id": "estr-volume",
+   "unit": "day",
+   "moves": 896,
+   "windows": {
+    "moves": 896,
+    "segments": 8,
+    "validation": [
+     "2019-12-30",
+     "2023-06-23"
+    ],
+    "test": [
+     "2023-06-26",
+     "2026-12-24"
+    ]
+   },
+   "dial": {
+    "sigma": 0.45,
+    "rows": [
+     {
+      "sigma": 0.3,
+      "auc": 0.510417,
+      "leak": 8.85217,
+      "periods": 6
+     },
+     {
+      "sigma": 0.45,
+      "auc": 0.597917,
+      "leak": 7.99789,
+      "periods": 6
+     },
+     {
+      "sigma": 0.6,
+      "auc": 0.596875,
+      "leak": 9.21003,
+      "periods": 6
+     },
+     {
+      "sigma": 0.8,
+      "auc": 0.597917,
+      "leak": 9.96572,
+      "periods": 6
+     },
+     {
+      "sigma": 1.2,
+      "auc": 0.59375,
+      "leak": 9.68023,
+      "periods": 7
+     }
+    ]
+   },
+   "size": {
+    "early": 0.0775412,
+    "late": 0.0636535,
+    "arrived": 0.964145
+   },
+   "was": "4af17d59dfb3c643454a09b5372c3db90d424e964ef791fbf5e02f198b303889",
+   "arms": {
+    "instrument": {
+     "sigma": 0.45,
+     "tried": 6,
+     "alive": 2,
+     "foretold": 0.0603556,
+     "arrived": 0.791466,
+     "periods": [
+      30.465218767513562,
+      7.0011466290901
+     ]
+    }
+   },
+   "peaks": [
+    {
+     "period": 30.4653,
+     "early": 20.5276,
+     "later": 32.869,
+     "carried": 32.5028,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.001,
+     "alive": true
+    },
+    {
+     "period": 7.00115,
+     "early": 18.2407,
+     "later": 25.7677,
+     "carried": 22.927,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.0005,
+     "alive": true
+    },
+    {
+     "period": 15.2232,
+     "early": 16.8292,
+     "later": 24.4749,
+     "carried": 14.0643,
+     "phase": 0.0045,
+     "iaaft": 0.0055,
+     "block": 0.039,
+     "alive": false
+    },
+    {
+     "period": 9.08746,
+     "early": 15.8476,
+     "later": 1.86936,
+     "carried": 1.85756,
+     "phase": 0.171,
+     "iaaft": 0.188,
+     "block": 0.189,
+     "alive": false
+    },
+    {
+     "period": 2.60428,
+     "early": 10.5898,
+     "later": 2.23091,
+     "carried": -0.130443,
+     "phase": 0.9985,
+     "iaaft": 0.997,
+     "block": 0.998,
+     "alive": false
+    },
+    {
+     "period": 4.80036,
+     "early": 10.4235,
+     "later": 0.154107,
+     "carried": 0.0238897,
+     "phase": 0.972,
+     "iaaft": 0.9675,
+     "block": 0.967,
+     "alive": false
+    }
+   ],
+   "pulse": {
+    "pinned": {
+     "pin": {
+      "W": 3,
+      "gamma": 1
+     },
+     "hands": [
+      {
+       "name": "weekday",
+       "carried": 0.0398267,
+       "alive": false,
+       "p": {
+        "phase": 0.299,
+        "iaaft": 0.302,
+        "block": 0.337
+       }
+      },
+      {
+       "name": "monthday",
+       "carried": 0.477793,
+       "alive": true,
+       "p": {
+        "phase": 0.001,
+        "iaaft": 0.001,
+        "block": 0.001
+       }
+      }
+     ],
+     "alive": 1,
+     "share": 0.228286
+    }
+   },
+   "counts": {
+    "RISING": 239,
+    "FALLING": 390,
+    "OPEN": 118,
+    "NO READ": 149
+   },
+   "last": "FALLING",
+   "short": {
+    "of": 2237,
+    "refused": 2237,
+    "ways": 4,
+    "answered": 4,
+    "before": 0
+   },
+   "receiptHash": "dba050d655ca6332004cc32f3570b89b8c70864a31e56760141c8fa90c8124bb",
+   "seconds": 6
+  },
+  {
+   "id": "us-debt",
+   "unit": "day",
+   "moves": 2048,
+   "windows": {
+    "moves": 2048,
+    "segments": 8,
+    "validation": [
+     "2010-09-01",
+     "2018-10-24"
+    ],
+    "test": [
+     "2018-10-25",
+     "2026-12-24"
+    ]
+   },
+   "dial": {
+    "sigma": 1.2,
+    "rows": [
+     {
+      "sigma": 0.3,
+      "auc": 0.455208,
+      "leak": 7.31003,
+      "periods": 6
+     },
+     {
+      "sigma": 0.45,
+      "auc": 0.51875,
+      "leak": 9.83326,
+      "periods": 10
+     },
+     {
+      "sigma": 0.6,
+      "auc": 0.517708,
+      "leak": 11.1811,
+      "periods": 10
+     },
+     {
+      "sigma": 0.8,
+      "auc": 0.5125,
+      "leak": 11.5838,
+      "periods": 9
+     },
+     {
+      "sigma": 1.2,
+      "auc": 0.53125,
+      "leak": 11.2917,
+      "periods": 9
+     }
+    ]
+   },
+   "size": {
+    "early": 0.000621173,
+    "late": 0.000680648,
+    "arrived": 0.914035
+   },
+   "was": "de9d948d0e2ff3dcd215f7f804c6d7448991f63cedd3e457e3ba9d3fadf98f77",
+   "arms": {
+    "instrument": {
+     "sigma": 1.2,
+     "tried": 12,
+     "alive": 4,
+     "foretold": 0.0492555,
+     "arrived": 1.00155,
+     "periods": [
+      2.3331386019206115,
+      7.607613497231597,
+      18.276902709087064,
+      4.794121945497119
+     ]
+    }
+   },
+   "peaks": [
+    {
+     "period": 15.212,
+     "early": 35.6163,
+     "later": 30.9529,
+     "carried": 13.213,
+     "phase": 0.0505,
+     "iaaft": 0.0355,
+     "block": 0.1165,
+     "alive": false
+    },
+    {
+     "period": 3.49943,
+     "early": 24.6078,
+     "later": 28.3765,
+     "carried": 0.0151246,
+     "phase": 0.9995,
+     "iaaft": 0.999,
+     "block": 1,
+     "alive": false
+    },
+    {
+     "period": 2.33314,
+     "early": 19.3698,
+     "later": 73.2001,
+     "carried": 61.8019,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.0005,
+     "alive": true
+    },
+    {
+     "period": 7.60761,
+     "early": 17.0346,
+     "later": 18.1817,
+     "carried": 13.449,
+     "phase": 0.0015,
+     "iaaft": 0.0015,
+     "block": 0.003,
+     "alive": true
+    },
+    {
+     "period": 2.37891,
+     "early": 15.4089,
+     "later": 0.902392,
+     "carried": 0.717366,
+     "phase": 0.9235,
+     "iaaft": 0.935,
+     "block": 0.9445,
+     "alive": false
+    },
+    {
+     "period": 6.99601,
+     "early": 14.4894,
+     "later": 22.2989,
+     "carried": -0.733143,
+     "phase": 1,
+     "iaaft": 1,
+     "block": 1,
+     "alive": false
+    },
+    {
+     "period": 3.40292,
+     "early": 13.2749,
+     "later": 3.24957,
+     "carried": 0.433503,
+     "phase": 0.9775,
+     "iaaft": 0.9725,
+     "block": 0.9755,
+     "alive": false
+    },
+    {
+     "period": 18.2769,
+     "early": 13.3774,
+     "later": 13.7458,
+     "carried": 13.7108,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.005,
+     "alive": true
+    },
+    {
+     "period": 2.54496,
+     "early": 11.185,
+     "later": 3.83917,
+     "carried": 3.28532,
+     "phase": 0.3305,
+     "iaaft": 0.292,
+     "block": 0.253,
+     "alive": false
+    },
+    {
+     "period": 2.1873,
+     "early": 11.649,
+     "later": 9.13322,
+     "carried": 8.93197,
+     "phase": 0.0065,
+     "iaaft": 0.003,
+     "block": 0.0155,
+     "alive": false
+    },
+    {
+     "period": 4.79413,
+     "early": 11.4897,
+     "later": 14.0207,
+     "carried": 11.5193,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.007,
+     "alive": true
+    },
+    {
+     "period": 5.00696,
+     "early": 11.6171,
+     "later": 2.68121,
+     "carried": -1.2738,
+     "phase": 1,
+     "iaaft": 1,
+     "block": 1,
+     "alive": false
+    }
+   ],
+   "pulse": {
+    "pinned": {
+     "pin": {
+      "W": 3,
+      "gamma": 1
+     },
+     "hands": [
+      {
+       "name": "weekday",
+       "carried": 0.0404333,
+       "alive": false,
+       "p": {
+        "phase": 0.291,
+        "iaaft": 0.331,
+        "block": 0.42
+       }
+      },
+      {
+       "name": "monthday",
+       "carried": 0.524547,
+       "alive": true,
+       "p": {
+        "phase": 0.001,
+        "iaaft": 0.001,
+        "block": 0.001
+       }
+      },
+      {
+       "name": "month",
+       "carried": -0.00926317,
+       "alive": false,
+       "p": {
+        "phase": 0.92,
+        "iaaft": 0.918,
+        "block": 0.933
+       }
+      }
+     ],
+     "alive": 1,
+     "share": 0.27515
+    }
+   },
+   "counts": {
+    "RISING": 752,
+    "FALLING": 514,
+    "OPEN": 182,
+    "NO READ": 600
+   },
+   "last": "FALLING",
+   "short": {
+    "of": 8845,
+    "refused": 8845,
+    "ways": 4,
+    "answered": 4,
+    "before": 0
+   },
+   "receiptHash": "9d5bca74a6153702d26f4a2881447824261578f39920dbee44dded0f129b8cc6",
+   "seconds": 20
+  },
+  {
+   "id": "gasoline-use",
+   "unit": "week",
+   "moves": 896,
+   "windows": {
+    "moves": 896,
+    "segments": 8,
+    "validation": [
+     "1992-08-21",
+     "2009-10-16"
+    ],
+    "test": [
+     "2009-10-23",
+     "2026-12-18"
+    ]
+   },
+   "dial": {
+    "sigma": 0.8,
+    "rows": [
+     {
+      "sigma": 0.3,
+      "auc": 0.610417,
+      "leak": 14.7405,
+      "periods": 6
+     },
+     {
+      "sigma": 0.45,
+      "auc": 0.644792,
+      "leak": 41.9994,
+      "periods": 8
+     },
+     {
+      "sigma": 0.6,
+      "auc": 0.645833,
+      "leak": 91.1277,
+      "periods": 10
+     },
+     {
+      "sigma": 0.8,
+      "auc": 0.66875,
+      "leak": 90.3161,
+      "periods": 13
+     },
+     {
+      "sigma": 1.2,
+      "auc": 0.642708,
+      "leak": 53.5609,
+      "periods": 13
+     }
+    ]
+   },
+   "size": {
+    "early": 0.0314665,
+    "late": 0.0315925,
+    "arrived": null
+   },
+   "was": "0d3501b1054730e13ba413d099f288299c0dbb9254d9cf9bd9e4ed2911ad3a24",
+   "arms": {
+    "instrument": {
+     "sigma": 0.8,
+     "tried": 8,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    }
+   },
+   "peaks": [
+    {
+     "period": 52.0347,
+     "early": 135.128,
+     "later": 6.91534,
+     "carried": 6.04011,
+     "phase": 0.005,
+     "iaaft": 0.0035,
+     "block": 0.015,
+     "alive": false
+    },
+    {
+     "period": 17.4035,
+     "early": 48.7664,
+     "later": 4.81629,
+     "carried": 1.17261,
+     "phase": 0.569,
+     "iaaft": 0.5455,
+     "block": 0.533,
+     "alive": false
+    },
+    {
+     "period": 8.69045,
+     "early": 35.7394,
+     "later": 2.37108,
+     "carried": 1.68951,
+     "phase": 0.198,
+     "iaaft": 0.2115,
+     "block": 0.289,
+     "alive": false
+    },
+    {
+     "period": 7.4518,
+     "early": 18.9002,
+     "later": 3.13267,
+     "carried": 2.17013,
+     "phase": 0.426,
+     "iaaft": 0.4125,
+     "block": 0.322,
+     "alive": false
+    },
+    {
+     "period": 10.4575,
+     "early": 15.0438,
+     "later": 4.40962,
+     "carried": 0.614686,
+     "phase": 0.803,
+     "iaaft": 0.79,
+     "block": 0.7,
+     "alive": false
+    },
+    {
+     "period": 26.2026,
+     "early": 15.5904,
+     "later": 0.117903,
+     "carried": 0.0881021,
+     "phase": 0.9685,
+     "iaaft": 0.9655,
+     "block": 0.9595,
+     "alive": false
+    },
+    {
+     "period": 2.14988,
+     "early": 10.1067,
+     "later": 1.19948,
+     "carried": 0.125534,
+     "phase": 0.9765,
+     "iaaft": 0.9735,
+     "block": 0.976,
+     "alive": false
+    },
+    {
+     "period": 4.35763,
+     "early": 8.89496,
+     "later": 3.08252,
+     "carried": -2.80934,
+     "phase": 1,
+     "iaaft": 1,
+     "block": 1,
+     "alive": false
+    }
+   ],
+   "pulse": {
+    "pinned": {
+     "pin": {
+      "W": 3,
+      "gamma": 1
+     },
+     "hands": [
+      {
+       "name": "month",
+       "carried": 0.0467885,
+       "alive": false,
+       "p": {
+        "phase": 0.13,
+        "iaaft": 0.153,
+        "block": 0.192
+       }
+      }
+     ],
+     "alive": 0,
+     "share": 0
+    }
+   },
+   "counts": {
+    "RISING": 0,
+    "FALLING": 0,
+    "OPEN": 0,
+    "NO READ": 896
+   },
+   "last": "NO READ",
+   "short": {
+    "of": 2255,
+    "refused": 2255,
+    "ways": 4,
+    "answered": 4,
+    "before": 0
+   },
+   "receiptHash": "1e0d8c6d3a029cb38ce480547c8daabfb3566b75ad5be2d347b05ad81367d4a8",
+   "seconds": 5
+  },
+  {
+   "id": "euro-positions",
+   "unit": "week",
+   "moves": 704,
+   "windows": {
+    "moves": 704,
+    "segments": 8,
+    "validation": [
+     "2000-01-11",
+     "2013-07-02"
+    ],
+    "test": [
+     "2013-07-09",
+     "2026-12-21"
+    ]
+   },
+   "dial": {
+    "sigma": 0.3,
+    "rows": [
+     {
+      "sigma": 0.3,
+      "auc": 0.51875,
+      "leak": 12.6677,
+      "periods": 6
+     },
+     {
+      "sigma": 0.45,
+      "auc": 0.452083,
+      "leak": 7.56466,
+      "periods": 6
+     },
+     {
+      "sigma": 0.6,
+      "auc": 0.480208,
+      "leak": 8.92115,
+      "periods": 6
+     },
+     {
+      "sigma": 0.8,
+      "auc": 0.495833,
+      "leak": 9.9304,
+      "periods": 6
+     },
+     {
+      "sigma": 1.2,
+      "auc": 0.485417,
+      "leak": 10.6746,
+      "periods": 6
+     }
+    ]
+   },
+   "size": {
+    "early": 8093.7,
+    "late": 10993.7,
+    "arrived": null
+   },
+   "was": "915af567760e28f3a526eaafbad3ab6c400d3365ed943a6da37f9e55231a16f3",
+   "arms": {
+    "instrument": {
+     "sigma": 0.3,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    }
+   },
+   "peaks": [
+    {
+     "period": 4.00793,
+     "early": 5.54753,
+     "later": 1.79467,
+     "carried": 1.77781,
+     "phase": 0.1635,
+     "iaaft": 0.1575,
+     "block": 0.2025,
+     "alive": false
+    },
+    {
+     "period": 4.37383,
+     "early": 4.67716,
+     "later": 4.01504,
+     "carried": -2.49783,
+     "phase": 1,
+     "iaaft": 0.9995,
+     "block": 1,
+     "alive": false
+    },
+    {
+     "period": 3.08748,
+     "early": 4.58889,
+     "later": 1.45636,
+     "carried": -0.0366652,
+     "phase": 0.932,
+     "iaaft": 0.9325,
+     "block": 0.933,
+     "alive": false
+    }
+   ],
+   "pulse": {
+    "pinned": {
+     "pin": {
+      "W": 3,
+      "gamma": 1
+     },
+     "hands": [
+      {
+       "name": "month",
+       "carried": 0.142275,
+       "alive": true,
+       "p": {
+        "phase": 0.01,
+        "iaaft": 0.006,
+        "block": 0.004
+       }
+      }
+     ],
+     "alive": 1,
+     "share": 0.0202422
+    }
+   },
+   "counts": {
+    "RISING": 0,
+    "FALLING": 0,
+    "OPEN": 0,
+    "NO READ": 704
+   },
+   "last": "NO READ",
+   "short": {
+    "of": 1716,
+    "refused": 1716,
+    "ways": 3,
+    "answered": 3,
+    "before": 0
+   },
+   "receiptHash": "20d293da8251d433ed5d1475681bc06a8087b79d50a2c162c19d5e6fd6887713",
+   "seconds": 6
+  },
+  {
+   "id": "eu-prices",
+   "unit": "month",
+   "moves": 176,
+   "windows": {
+    "moves": 176,
+    "segments": 4,
+    "validation": [
+     "1996-09-01",
+     "2011-04-01"
+    ],
+    "test": [
+     "2011-05-01",
+     "2025-12-01"
+    ]
+   },
+   "dial": {
+    "sigma": 0.6,
+    "rows": [
+     {
+      "sigma": 0.3,
+      "auc": 0.533333,
+      "leak": 20.809,
+      "periods": 6
+     },
+     {
+      "sigma": 0.45,
+      "auc": 0.535417,
+      "leak": 26.1143,
+      "periods": 6
+     },
+     {
+      "sigma": 0.6,
+      "auc": 0.583333,
+      "leak": 16.3741,
+      "periods": 8
+     },
+     {
+      "sigma": 0.8,
+      "auc": 0.563542,
+      "leak": 14.7374,
+      "periods": 7
+     },
+     {
+      "sigma": 1.2,
+      "auc": 0.559375,
+      "leak": 14.6745,
+      "periods": 7
+     }
+    ]
+   },
+   "size": {
+    "early": 0.00224078,
+    "late": 0.00373564,
+    "arrived": 1.16726
+   },
+   "was": "da3dbeaebbae354f73366123f73cdcd9a1bd820f0ff0a522e658a4a0bcb82d9d",
+   "arms": {
+    "instrument": {
+     "sigma": 0.6,
+     "tried": 6,
+     "alive": 2,
+     "foretold": 0.405018,
+     "arrived": 1.94596,
+     "periods": [
+      6.007298899723193,
+      2.9982135858639043
+     ]
+    }
+   },
+   "peaks": [
+    {
+     "period": 6.00727,
+     "early": 81.6059,
+     "later": 133.265,
+     "carried": 115.014,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.001,
+     "alive": true
+    },
+    {
+     "period": 2.99822,
+     "early": 56.9401,
+     "later": 73.9215,
+     "carried": 67.4992,
+     "phase": 0.001,
+     "iaaft": 0.0005,
+     "block": 0.0015,
+     "alive": true
+    },
+    {
+     "period": 2.40579,
+     "early": 20.0306,
+     "later": 16.8712,
+     "carried": 11.0847,
+     "phase": 0.0955,
+     "iaaft": 0.114,
+     "block": 0.114,
+     "alive": false
+    },
+    {
+     "period": 12.083,
+     "early": 18.4829,
+     "later": 15.9371,
+     "carried": 15.4757,
+     "phase": 0.0165,
+     "iaaft": 0.013,
+     "block": 0.0065,
+     "alive": false
+    },
+    {
+     "period": 3.97637,
+     "early": 11.9594,
+     "later": 10.9975,
+     "carried": 7.80989,
+     "phase": 0.2745,
+     "iaaft": 0.289,
+     "block": 0.297,
+     "alive": false
+    },
+    {
+     "period": 5.15425,
+     "early": 6.82315,
+     "later": 1.2803,
+     "carried": -0.654194,
+     "phase": 1,
+     "iaaft": 0.9995,
+     "block": 0.9995,
+     "alive": false
+    }
+   ],
+   "pulse": {
+    "pinned": {
+     "pin": {
+      "W": 3,
+      "gamma": 1
+     },
+     "hands": [
+      {
+       "name": "month",
+       "carried": 0.702937,
+       "alive": true,
+       "p": {
+        "phase": 0.001,
+        "iaaft": 0.001,
+        "block": 0.001
+       }
+      }
+     ],
+     "alive": 1,
+     "share": 0.49412
+    }
+   },
+   "counts": {
+    "RISING": 5,
+    "FALLING": 13,
+    "OPEN": 1,
+    "NO READ": 157
+   },
+   "last": "NO READ",
+   "short": {
+    "of": 743,
+    "refused": 743,
+    "ways": 4,
+    "answered": 4,
+    "before": 0
+   },
+   "receiptHash": "14b13524a8406246b95b75ed60d45670b36e43a6744f7475dd7728bd506ac638",
+   "seconds": 2
+  },
+  {
+   "id": "it-production",
+   "unit": "month",
+   "moves": 220,
+   "windows": {
+    "moves": 220,
+    "segments": 4,
+    "validation": [
+     "1990-03-01",
+     "2008-06-01"
+    ],
+    "test": [
+     "2008-07-01",
+     "2026-10-01"
+    ]
+   },
+   "dial": {
+    "sigma": 0.6,
+    "rows": [
+     {
+      "sigma": 0.3,
+      "auc": 0.669792,
+      "leak": 94.1549,
+      "periods": 9
+     },
+     {
+      "sigma": 0.45,
+      "auc": 0.696875,
+      "leak": 589.801,
+      "periods": 10
+     },
+     {
+      "sigma": 0.6,
+      "auc": 0.698958,
+      "leak": 977.272,
+      "periods": 10
+     },
+     {
+      "sigma": 0.8,
+      "auc": 0.691667,
+      "leak": 423.302,
+      "periods": 11
+     },
+     {
+      "sigma": 1.2,
+      "auc": 0.690625,
+      "leak": 196.011,
+      "periods": 11
+     }
+    ]
+   },
+   "size": {
+    "early": 0.181248,
+    "late": 0.161614,
+    "arrived": 0.769454
+   },
+   "was": "bb99994f0809ea5ea7cfca9ff34c543fc852664a9328aea5ad1ee474955ba6e5",
+   "arms": {
+    "instrument": {
+     "sigma": 0.6,
+     "tried": 8,
+     "alive": 4,
+     "foretold": 0.636545,
+     "arrived": 0.686102,
+     "periods": [
+      4.000526237831595,
+      5.995420973333489,
+      2.400617307293746,
+      3.0003314577279543
+     ]
+    }
+   },
+   "peaks": [
+    {
+     "period": 4.00053,
+     "early": 1702.3,
+     "later": 348.016,
+     "carried": 348.015,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.001,
+     "alive": true
+    },
+    {
+     "period": 5.99541,
+     "early": 854.402,
+     "later": 57.2537,
+     "carried": 56.9037,
+     "phase": 0.0025,
+     "iaaft": 0.005,
+     "block": 0.002,
+     "alive": true
+    },
+    {
+     "period": 2.40062,
+     "early": 701.702,
+     "later": 264.036,
+     "carried": 262.964,
+     "phase": 0.0085,
+     "iaaft": 0.005,
+     "block": 0.0015,
+     "alive": true
+    },
+    {
+     "period": 12.0066,
+     "early": 672.39,
+     "later": 4.72889,
+     "carried": 4.3504,
+     "phase": 0.0845,
+     "iaaft": 0.4175,
+     "block": 0.37,
+     "alive": false
+    },
+    {
+     "period": 3.00034,
+     "early": 639.891,
+     "later": 145.603,
+     "carried": 145.253,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.0015,
+     "alive": true
+    },
+    {
+     "period": 2.87856,
+     "early": 41.4713,
+     "later": 15.3723,
+     "carried": 1.71044,
+     "phase": 0.949,
+     "iaaft": 0.95,
+     "block": 0.9585,
+     "alive": false
+    },
+    {
+     "period": 4.27736,
+     "early": 12.2862,
+     "later": 6.11391,
+     "carried": -1.59896,
+     "phase": 0.999,
+     "iaaft": 1,
+     "block": 1,
+     "alive": false
+    },
+    {
+     "period": 2.03124,
+     "early": 13.9034,
+     "later": 1.93077,
+     "carried": -0.28953,
+     "phase": 0.9965,
+     "iaaft": 0.996,
+     "block": 0.9995,
+     "alive": false
+    }
+   ],
+   "pulse": {
+    "pinned": {
+     "pin": {
+      "W": 3,
+      "gamma": 1
+     },
+     "hands": [
+      {
+       "name": "month",
+       "carried": 0.923874,
+       "alive": true,
+       "p": {
+        "phase": 0.001,
+        "iaaft": 0.001,
+        "block": 0.001
+       }
+      }
+     ],
+     "alive": 1,
+     "share": 0.853543
+    }
+   },
+   "counts": {
+    "RISING": 71,
+    "FALLING": 50,
+    "OPEN": 77,
+    "NO READ": 22
+   },
+   "last": "NO READ",
+   "short": {
+    "of": 825,
+    "refused": 825,
+    "ways": 4,
+    "answered": 4,
+    "before": 0
+   },
+   "receiptHash": "0eb36197b0a66b3e3f50025f8ac562143e606427465f8d06f4ab68deb7522894",
+   "seconds": 3
+  },
+  {
+   "id": "uk-pay",
+   "unit": "month",
+   "moves": 160,
+   "windows": {
+    "moves": 160,
+    "segments": 4,
+    "validation": [
+     "2000-03-01",
+     "2013-06-01"
+    ],
+    "test": [
+     "2013-07-01",
+     "2026-10-01"
+    ]
+   },
+   "dial": {
+    "sigma": 1.2,
+    "rows": [
+     {
+      "sigma": 0.3,
+      "auc": 0.55625,
+      "leak": 26.2874,
+      "periods": 6
+     },
+     {
+      "sigma": 0.45,
+      "auc": 0.609375,
+      "leak": 63.8458,
+      "periods": 10
+     },
+     {
+      "sigma": 0.6,
+      "auc": 0.638542,
+      "leak": 43.3703,
+      "periods": 10
+     },
+     {
+      "sigma": 0.8,
+      "auc": 0.640625,
+      "leak": 37.3858,
+      "periods": 10
+     },
+     {
+      "sigma": 1.2,
+      "auc": 0.642708,
+      "leak": 53.1484,
+      "periods": 10
+     }
+    ]
+   },
+   "size": {
+    "early": 0.0201687,
+    "late": 0.0266151,
+    "arrived": 0.982977
+   },
+   "was": "e97bc2cbc117ef616c4331db4df8fefd01d73f74450272ad79bbed4b4630bd36",
+   "arms": {
+    "instrument": {
+     "sigma": 1.2,
+     "tried": 5,
+     "alive": 4,
+     "foretold": 0.578805,
+     "arrived": 1.29716,
+     "periods": [
+      6.017269351319144,
+      12.033227150662796,
+      3.000031966022152,
+      2.403250015939317
+     ]
+    }
+   },
+   "peaks": [
+    {
+     "period": 6.01728,
+     "early": 149.475,
+     "later": 72.1477,
+     "carried": 70.5534,
+     "phase": 0.0005,
+     "iaaft": 0.001,
+     "block": 0.0005,
+     "alive": true
+    },
+    {
+     "period": 12.0332,
+     "early": 113.022,
+     "later": 89.7179,
+     "carried": 88.0872,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.0005,
+     "alive": true
+    },
+    {
+     "period": 3.00004,
+     "early": 92.2293,
+     "later": 264.765,
+     "carried": 237.121,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.0005,
+     "alive": true
+    },
+    {
+     "period": 4.00114,
+     "early": 76.5479,
+     "later": 109.128,
+     "carried": 72.8612,
+     "phase": 0.0445,
+     "iaaft": 0.025,
+     "block": 0.005,
+     "alive": false
+    },
+    {
+     "period": 2.40325,
+     "early": 39.6359,
+     "later": 149.795,
+     "carried": 143.159,
+     "phase": 0.0005,
+     "iaaft": 0.0005,
+     "block": 0.0005,
+     "alive": true
+    }
+   ],
+   "pulse": {
+    "pinned": {
+     "pin": {
+      "W": 3,
+      "gamma": 1
+     },
+     "hands": [
+      {
+       "name": "month",
+       "carried": 0.764831,
+       "alive": true,
+       "p": {
+        "phase": 0.001,
+        "iaaft": 0.001,
+        "block": 0.001
+       }
+      }
+     ],
+     "alive": 1,
+     "share": 0.584966
+    }
+   },
+   "counts": {
+    "RISING": 14,
+    "FALLING": 33,
+    "OPEN": 1,
+    "NO READ": 112
+   },
+   "last": "NO READ",
+   "short": {
+    "of": 705,
+    "refused": 705,
+    "ways": 4,
+    "answered": 4,
+    "before": 0
+   },
+   "receiptHash": "5cef347ed604de062c5a56fc9db83a9d53d120ba36788710a2c93bbb098ae55d",
+   "seconds": 2
+  },
+  {
+   "id": "uk-trade",
+   "unit": "month",
+   "moves": 176,
+   "windows": {
+    "moves": 176,
+    "segments": 4,
+    "validation": [
+     "1997-07-01",
+     "2012-02-01"
+    ],
+    "test": [
+     "2012-03-01",
+     "2026-10-01"
+    ]
+   },
+   "dial": {
+    "sigma": 1.2,
+    "rows": [
+     {
+      "sigma": 0.3,
+      "auc": 0.434375,
+      "leak": 8.4238,
+      "periods": 6
+     },
+     {
+      "sigma": 0.45,
+      "auc": 0.461458,
+      "leak": 6.81137,
+      "periods": 6
+     },
+     {
+      "sigma": 0.6,
+      "auc": 0.460417,
+      "leak": 6.16994,
+      "periods": 6
+     },
+     {
+      "sigma": 0.8,
+      "auc": 0.488542,
+      "leak": 5.85618,
+      "periods": 6
+     },
+     {
+      "sigma": 1.2,
+      "auc": 0.53125,
+      "leak": 6.73994,
+      "periods": 6
+     }
+    ]
+   },
+   "size": {
+    "early": 599.503,
+    "late": 1738.32,
+    "arrived": null
+   },
+   "was": "64121d39aded26863d6c1de33f089a3b1b4dc935fa36876a4c89ffc48ca13cc3",
+   "arms": {
+    "instrument": {
+     "sigma": 1.2,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    }
+   },
+   "peaks": [
+    {
+     "period": 9.40138,
+     "early": 7.73892,
+     "later": 0.982278,
+     "carried": 0.000216235,
+     "phase": 0.8775,
+     "iaaft": 0.8865,
+     "block": 0.887,
+     "alive": false
+    },
+    {
+     "period": 2.31451,
+     "early": 5.7092,
+     "later": 5.70615,
+     "carried": -5.56545,
+     "phase": 1,
+     "iaaft": 1,
+     "block": 1,
+     "alive": false
+    },
+    {
+     "period": 3.76315,
+     "early": 5.47363,
+     "later": 3.77392,
+     "carried": -0.139394,
+     "phase": 0.959,
+     "iaaft": 0.9625,
+     "block": 0.963,
+     "alive": false
+    }
+   ],
+   "pulse": {
+    "pinned": {
+     "pin": {
+      "W": 3,
+      "gamma": 1
+     },
+     "hands": [
+      {
+       "name": "month",
+       "carried": -0.00254737,
+       "alive": false,
+       "p": {
+        "phase": 0.504,
+        "iaaft": 0.504,
+        "block": 0.517
+       }
+      }
+     ],
+     "alive": 0,
+     "share": 0
+    }
+   },
+   "counts": {
+    "RISING": 0,
+    "FALLING": 0,
+    "OPEN": 0,
+    "NO READ": 176
+   },
+   "last": "NO READ",
+   "short": {
+    "of": 613,
+    "refused": 613,
+    "ways": 3,
+    "answered": 3,
+    "before": 0
+   },
+   "receiptHash": "299af5ebf24f6f1510e7e5c9c4c9711026f7b7a7943f6d015d32eeb91892b616",
+   "seconds": 2
+  },
+  {
+   "id": "pnc-deposits",
+   "unit": "quarter",
+   "moves": 84,
+   "windows": {
+    "moves": 84,
+    "segments": 4,
+    "validation": [
+     "1984-12-31",
+     "2005-09-30"
+    ],
+    "test": [
+     "2005-12-31",
+     "2026-09-30"
+    ]
+   },
+   "dial": {
+    "sigma": 0.6,
+    "rows": [
+     {
+      "sigma": 0.3,
+      "auc": 0.455208,
+      "leak": 15.0965,
+      "periods": 6
+     },
+     {
+      "sigma": 0.45,
+      "auc": 0.523958,
+      "leak": 4.40469,
+      "periods": 6
+     },
+     {
+      "sigma": 0.6,
+      "auc": 0.530208,
+      "leak": 5.21986,
+      "periods": 6
+     },
+     {
+      "sigma": 0.8,
+      "auc": 0.525,
+      "leak": 4.34775,
+      "periods": 6
+     },
+     {
+      "sigma": 1.2,
+      "auc": 0.498958,
+      "leak": 6.51022,
+      "periods": 6
+     }
+    ]
+   },
+   "size": {
+    "early": 0.0721063,
+    "late": 0.0355482,
+    "arrived": null
+   },
+   "was": "5724e8423592ef2b2607048df65e9766ec87509b65ea0a1dc3f5f3a347813317",
+   "arms": {
+    "instrument": {
+     "sigma": 0.6,
+     "tried": 3,
+     "alive": 0,
+     "foretold": 0,
+     "arrived": null,
+     "periods": []
+    }
+   },
+   "peaks": [
+    {
+     "period": 4.02724,
+     "early": 5.07258,
+     "later": 2.06793,
+     "carried": 1.93798,
+     "phase": 0.087,
+     "iaaft": 0.069,
+     "block": 0.056,
+     "alive": false
+    },
+    {
+     "period": 2.55898,
+     "early": 4.19423,
+     "later": 0.0402384,
+     "carried": -0.0355707,
+     "phase": 0.939,
+     "iaaft": 0.914,
+     "block": 0.913,
+     "alive": false
+    },
+    {
+     "period": 6.69554,
+     "early": 2.59846,
+     "later": 1.18185,
+     "carried": 1.12801,
+     "phase": 0.1435,
+     "iaaft": 0.128,
+     "block": 0.1565,
+     "alive": false
+    }
+   ],
+   "pulse": {
+    "pinned": {
+     "pin": {
+      "W": 3,
+      "gamma": 1
+     },
+     "hands": [
+      {
+       "name": "quarter",
+       "carried": -0.0411305,
+       "alive": false,
+       "p": {
+        "phase": 0.554,
+        "iaaft": 0.573,
+        "block": 0.601
+       }
+      }
+     ],
+     "alive": 0,
+     "share": 0
+    }
+   },
+   "counts": {
+    "RISING": 0,
+    "FALLING": 0,
+    "OPEN": 0,
+    "NO READ": 84
+   },
+   "last": "NO READ",
+   "short": {
+    "of": 554,
+    "refused": 554,
+    "ways": 4,
+    "answered": 4,
+    "before": 0
+   },
+   "receiptHash": "60426a97fc303887c36209594626edeede437fd867b1de809a5d404587f122cc",
+   "seconds": 2
+  }
+ ]
+}

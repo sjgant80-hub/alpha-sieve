@@ -17,7 +17,7 @@ export const cycle = (x, unit) => `${few(x)}-${unit}`;
 const BEATS = { hour: [[24, 'a day'], [12, 'half a day']], day: [[7, 'a week'], [365.25, 'a year']], month: [[12, 'a year'], [6, 'half a year'], [4, 'a third of a year'], [3, 'a quarter'], [2.4, 'a fifth of a year']] };
 export const calendar = (p, unit) => { const b = (BEATS[unit] || []).find(([x]) => Math.abs(p / x - 1) < 0.01); return b ? b[1] : null; };
 export const and = (list) => (list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`);
-export const count = (n) => ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][n] ?? String(n);
+export const count = (n) => ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen'][n] ?? String(n);
 export const times = (x) => `${few(x)}×`;
 export const chance = (p) => (p >= 0.1 ? p.toFixed(2) : p >= 0.01 ? p.toFixed(3) : p.toFixed(4));
 export const day = (t) => (typeof t === 'number' ? `row ${t.toLocaleString('en-GB')}` : String(t).replace('T', ' ').replace(/:00Z$|Z$/, ''));
@@ -44,8 +44,8 @@ export const why = (last, kind) => {
 /** landing(a, b) → the two units a pair's product lands on: the seats' numbers, exclusive-or'd */
 export const landing = ([a, b], seats) => [...new Set(seats[a].flatMap((i) => seats[b].map((j) => i ^ j)))];
 
-/** share(0.171) → '17%', and 'none' when what lived pointed the wrong way */
-export const share = (x) => (x > 0 ? `${Number((100 * x).toPrecision(2))}%` : 'none');
+/** share(0.171) → '17%', share(1.174) → '117%', and 'none' when what lived pointed the wrong way */
+export const share = (x) => (x > 0 ? `${x >= 1 ? Math.round(100 * x) : Number((100 * x).toPrecision(2))}%` : 'none');
 /** heading(receipt) → the line over the spectrum */
 export const heading = (r) => {
   if (r.kind === 'filing') return `${plural(r.pages.count, 'page')}, ${plural(r.lines.length, 'line')} the readers stand on`;
@@ -53,6 +53,12 @@ export const heading = (r) => {
   const n = r.peaks.length, a = r.forward.alive;
   return `${plural(n, 'cycle')} in the earlier window. ${a === 0 ? 'None lives' : a === 1 ? '1 lives' : `${a} live`} in the later one${a === 0 ? '' : `: ${share(r.forward.foretold)} of its movement, foretold`}`;
 };
+
+/** came(receipt) → how much of the size the earlier window promised arrived, each window held against its own usual move. Empty
+ *  when nothing lives, and in a receipt made before this was measured */
+export const came = (r) => (r.size && r.size.arrived !== null ? `${share(r.size.arrived)} of the promised size arrived` : '');
+/** from(receipt) → the small line beside the heading: the file, the column, the windows, and how much of the promise came */
+export const from = (r) => [r.file.name, ...(r.series && !r.refused ? [r.series.column, `${r.windows.moves.toLocaleString('en-GB')} moves in each window`, came(r)] : [])].filter(Boolean).join(' · ');
 
 /** missed(peak, alpha) → which copies killed it, in words, or null when it lives */
 export const KINDS = { phase: 'phase-randomised copies', iaaft: 'IAAFT copies', block: 'shuffled blocks' };

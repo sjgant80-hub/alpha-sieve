@@ -24,8 +24,8 @@ const hold = (key, value) => { kept.set(key, value); for (const k of [...kept.ke
 const load = ({ text, name, choice, noise, rule }) => {
   const s = open(text, name, choice);
   if (!s || !s.ok) return { ok: false, why: s ? s.why : 'this file could not be read as a table' };
-  const read = { ...(noise || (choice && choice.how) ? { moves: moves(s.values, s.how).how } : {}), ...(noise ? { shuffled: noise } : {}) };
-  return { ...s, ...(noise ? scramble(s, 'shuffle', noise, rule) : {}), read };
+  const t = sure(s, rule), read = { ...(noise || (choice && choice.how) ? { moves: moves(t.values, t.how).how } : {}), ...(noise ? { shuffled: noise } : {}) };
+  return { ...s, ...(noise ? scramble(t, 'shuffle', noise, rule) : {}), read };
 };
 
 const ASKS = {

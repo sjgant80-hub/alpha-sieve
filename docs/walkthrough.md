@@ -1,4 +1,24 @@
-# Read cold, in the roles of six buyers
+# Read cold, in the roles of buyers
+
+## Round two's page
+
+On 29 December 2026 the new page was read again from the top before it went live, in the same six roles and one more: an
+analyst with a folder of filings. We played them; nobody from outside took part. This is what they could not find, and what
+was done.
+
+| Role | What was missing or unclear | What the page does now |
+|---|---|---|
+| trader | whether the cycle they trade on was tried at all | a hard question of its own: which cycles are tried, and what it means when yours is not among them |
+| trader, risk | what a "hand" of the calendar is | Start here says the calendar has six hands, and names them |
+| risk, on a phone | the best columns of every table of series lay past the right-hand edge | each series is a card, every value beside its name |
+| technology | how a new release arrives, and who decides | whole, when the page is opened with the network on; a copy on your own server changes only when you change it |
+| compliance | whether a reading is investment advice | answered straight: it names nothing to buy or sell, and no size |
+| compliance | whether round one's numbers are the publishers' own, since eleven of its files came through a library | each file compared with its publisher's own copy, date by date: 59,962 of 59,962 values the same (`data/publishers.json`) |
+| econometrician | whether there was a sealed run nobody mentions | both sealed runs of this round and three rehearsals stand in GitHub's public log, and the page links it |
+| finance | 117% printed as 120% | a size of 100% or more is given to the whole per cent |
+| analyst | which language of accounts it reads | it knows the lines by their English names |
+
+## Round one's page
 
 On 28 December 2026 the live page was read from the top in six roles: a commodities quant, a hedge fund's chief risk
 officer, an investment firm's CTO, a broker's compliance lead, a CFO who doubts every saving, and an econometrician who

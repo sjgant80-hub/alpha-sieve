@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { files } from '../scripts/make-page.mjs';
 import { graph } from '../scripts/bundle.mjs';
 import STANDARD from '../vendor/house/standard.mjs';
@@ -19,7 +20,7 @@ test('the page meets the house standard: the ship gate', () => {
 });
 
 test('nothing on the page is dead: every control is wired, and every link has somewhere to go', () => {
-  const ids = [...body.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]), sources = JSON.parse(read('data/sources.json')), known = [...sources.series, ...sources.filings].map((s) => s.id);
+  const ids = [...body.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]), lists = ['sources', 'sources-2', 'sources-3'].map((f) => JSON.parse(read(`data/${f}.json`))), known = lists.flatMap((l) => [...l.series, ...(l.filings || [])]).map((s) => s.id);
   for (const m of body.matchAll(/<(?:button|select|input)\b[^>]*>/g)) {
     const id = (m[0].match(/\sid="([^"]+)"/) || [])[1];
     if (id) assert.ok(app.includes(`$('${id}').addEventListener(`), `#${id} does nothing`);
@@ -58,6 +59,10 @@ test('no file the page runs can reach another machine, and there is no order pat
   for (const m of app.matchAll(/fetch\(([^)]*)\)/g)) assert.ok(['p', 'path'].includes(m[1]), `the page fetches ${m[1]}`);
 });
 
+test('round one’s files that came through FRED are their publishers’ own numbers, compared as the files they are here', () => {
+  const said = spawnSync(process.execPath, ['scripts/publishers.mjs', '--check'], { encoding: 'utf8' }); assert.equal(said.status, 0, said.stderr);
+  for (const x of JSON.parse(read('data/publishers.json')).files) assert.equal(x.same, x.rows, x.id);
+});
 test('everything the page needs is kept for offline use, and every kept file is here', () => {
   const sw = read('sw.js'), prints = Object.fromEntries([...sw.matchAll(/^ {2}'([^']+)': '([0-9a-f]{16})',$/gm)].map((m) => [m[1], m[2]])), kept = Object.keys(prints), print = (f) => createHash('sha256').update(readFileSync(f)).digest('hex').slice(0, 16), need = [...new Set([...[...app.matchAll(/from '\.\/([^']+)'/g)].flatMap((m) => graph(m[1])), ...graph('page/worker.mjs')])];
   for (const f of need) assert.ok(kept.includes(f), `${f} is not kept`);

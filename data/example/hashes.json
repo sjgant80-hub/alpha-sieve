@@ -3,7 +3,7 @@
  "signer": "b730c50b890ff51b",
  "rungs": {
   "laptop": {
-   "receiptHash": "f266ef4e8660d850d39a4cfb9c1a320493809670231c9f329d27a4baf3050477",
+   "receiptHash": "f0a1968aabf69704b4d406e39f2c0266f904bef6701bad41a6c4207c6456e25b",
    "moves": 2048,
    "draws": 1999,
    "beats": 999,
@@ -12,10 +12,10 @@
    "hands": [
     "hour"
    ],
-   "was": "98b55640b94cf251e00364f89c765327832ee887ad4a05f7728fbd570d05d573"
+   "was": "f266ef4e8660d850d39a4cfb9c1a320493809670231c9f329d27a4baf3050477"
   },
   "phone": {
-   "receiptHash": "66bd4e375d36fc6ec40473ec1a084b2bc6486cb567ee206405a6f95de17aa55c",
+   "receiptHash": "eae96e813417620ae9917fca6566117b0e3464397a548131d5a3ad3b109430fe",
    "moves": 1024,
    "draws": 999,
    "beats": 499,
@@ -24,10 +24,10 @@
    "hands": [
     "hour"
    ],
-   "was": "2e14251c81188307610f8c119641243c84eef22786a7fc52147f3a134c015b9e"
+   "was": "66bd4e375d36fc6ec40473ec1a084b2bc6486cb567ee206405a6f95de17aa55c"
   },
   "node": {
-   "receiptHash": "0f990f987a6b872ec88b468aa8222b155b11ddd3511af5cfd484ab3997bb0b5b",
+   "receiptHash": "542faa6cdea9e722debccc3de259558b573ffe5e76444714cb59d31fa9f19873",
    "moves": 512,
    "draws": 499,
    "beats": 199,
@@ -36,7 +36,7 @@
    "hands": [
     "hour"
    ],
-   "was": "a5496d97a05458f0e78b061d9a1e3e8137a20583f26b78b83e1fb52381ac1233"
+   "was": "0f990f987a6b872ec88b468aa8222b155b11ddd3511af5cfd484ab3997bb0b5b"
   }
  }
 }

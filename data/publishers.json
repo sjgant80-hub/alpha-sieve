@@ -1,0 +1,157 @@
+{
+ "v": 1,
+ "what": "Round one's files that came through FRED, each value beside the same day's in the publisher's own copy.",
+ "files": [
+  {
+   "id": "wti",
+   "sha256": "152a62af12aa75148c6c4adcaa907f7d1d67ce0cbcd8fa6998cfd009624aaa86",
+   "publisher": "US Energy Information Administration",
+   "urls": [
+    "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=RWTC&f=D"
+   ],
+   "compared": "2026-12-29",
+   "rows": 9571,
+   "same": 9571,
+   "differ": [],
+   "missing": 0
+  },
+  {
+   "id": "henry-hub",
+   "sha256": "5960a2a3fcd1c5e12437cd25f56688d12017c52af4f0f8617cb4c6f32f17c4fe",
+   "publisher": "US Energy Information Administration",
+   "urls": [
+    "https://www.eia.gov/dnav/ng/hist/rngwhhdD.htm"
+   ],
+   "compared": "2026-12-29",
+   "rows": 5756,
+   "same": 5756,
+   "differ": [],
+   "missing": 0
+  },
+  {
+   "id": "usdjpy",
+   "sha256": "e44cba0410186aef058a8f5f9657a927d5c2a16578a1f9e3ed9b48f9e3562de9",
+   "publisher": "Board of Governors of the Federal Reserve System (H.10)",
+   "urls": [
+    "https://www.federalreserve.gov/releases/h10/hist/dat89_ja.htm",
+    "https://www.federalreserve.gov/releases/h10/hist/dat96_ja.htm",
+    "https://www.federalreserve.gov/releases/h10/hist/dat00_ja.htm"
+   ],
+   "compared": "2026-12-29",
+   "rows": 14027,
+   "same": 14027,
+   "differ": [],
+   "missing": 0
+  },
+  {
+   "id": "us10y",
+   "sha256": "d9484ed287ccb69d4bbf7ea75ec59a8bbe8e2523ac850f29fda58ffcaffd89e4",
+   "publisher": "Board of Governors of the Federal Reserve System (H.15)",
+   "urls": [
+    "https://www.federalreserve.gov/datadownload/Output.aspx?rel=H15&series=bf17364827e38702b42a58cf8eaa3f78&lastobs=&from=&to=&filetype=csv&label=include&layout=seriescolumn&type=package"
+   ],
+   "code": "RIFLGFCY10_N.B",
+   "compared": "2026-12-29",
+   "rows": 16228,
+   "same": 16228,
+   "differ": [],
+   "missing": 0
+  },
+  {
+   "id": "us-unemployment",
+   "sha256": "83267876d52b9b69633edb7dba1fe812bdfcec7b21de6af23ae03d4915e4e287",
+   "publisher": "US Bureau of Labor Statistics",
+   "urls": [
+    "https://api.bls.gov/publicAPI/v1/timeseries/data/"
+   ],
+   "code": "LNU04000000",
+   "compared": "2026-12-29",
+   "rows": 946,
+   "same": 946,
+   "differ": [],
+   "missing": 0
+  },
+  {
+   "id": "us-housing-starts",
+   "sha256": "ad0c0912b1d9c8776cdcc0478bf78ac91e68ba3f06a1bcac337f16ef883c785d",
+   "publisher": "US Census Bureau",
+   "urls": [
+    "https://www.census.gov/econ_getzippedfile/?programCode=RESCONST"
+   ],
+   "compared": "2026-12-29",
+   "rows": 815,
+   "same": 815,
+   "differ": [],
+   "missing": 0
+  },
+  {
+   "id": "us-cpi",
+   "sha256": "f6db628852b6dc4cb4a7b5c881ccaba61f2ea12edbf7fb16df564b3017be4876",
+   "publisher": "US Bureau of Labor Statistics",
+   "urls": [
+    "https://api.bls.gov/publicAPI/v1/timeseries/data/"
+   ],
+   "code": "CUUR0000SA0",
+   "compared": "2026-12-29",
+   "rows": 1366,
+   "same": 1366,
+   "differ": [],
+   "missing": 0
+  },
+  {
+   "id": "eurusd",
+   "sha256": "d2271cecb75416684437aa384631ae891f157911293f4d7468573fa5aea19e6a",
+   "publisher": "Board of Governors of the Federal Reserve System (H.10)",
+   "urls": [
+    "https://www.federalreserve.gov/releases/h10/hist/dat96_eu.htm",
+    "https://www.federalreserve.gov/releases/h10/hist/dat00_eu.htm"
+   ],
+   "compared": "2026-12-29",
+   "rows": 7012,
+   "same": 7012,
+   "differ": [],
+   "missing": 0
+  },
+  {
+   "id": "us-gasoline",
+   "sha256": "427721dfcf5475d16a6a21aa3f902e27780ab95a206878097476a21d5d34a289",
+   "publisher": "US Energy Information Administration",
+   "urls": [
+    "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=EMM_EPMR_PTE_NUS_DPG&f=W"
+   ],
+   "compared": "2026-12-29",
+   "rows": 1891,
+   "same": 1891,
+   "differ": [],
+   "missing": 0
+  },
+  {
+   "id": "us-payrolls",
+   "sha256": "aa00c36be51c7b4751f7d124702700a753e41cb21d2ab2e6e475b8fa17baab08",
+   "publisher": "US Bureau of Labor Statistics",
+   "urls": [
+    "https://api.bls.gov/publicAPI/v1/timeseries/data/"
+   ],
+   "code": "CEU0000000001",
+   "compared": "2026-12-29",
+   "rows": 1055,
+   "same": 1055,
+   "differ": [],
+   "missing": 0
+  },
+  {
+   "id": "us-production",
+   "sha256": "e6ea3562ebfe681070ea9f3baa202e7a2915a9b2b60ef2a817a51fcc1584f0e2",
+   "publisher": "Board of Governors of the Federal Reserve System (G.17)",
+   "urls": [
+    "https://www.federalreserve.gov/releases/g17/ipdisk/ip_nsa.txt"
+   ],
+   "code": "B50001",
+   "compared": "2026-12-29",
+   "rows": 1295,
+   "same": 1295,
+   "differ": [],
+   "missing": 0
+  }
+ ]
+}

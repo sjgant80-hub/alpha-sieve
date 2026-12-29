@@ -1,28 +1,36 @@
 // make-page.mjs — builds index.html, sw.js, manifest.webmanifest and verify.mjs from page/, the kernels and the records.
-// Every number on the page is read from a file here: data/run.json, data/gates.json, data/prices.json, SEAL.json and the
-// reading in data/example/. The page's script imports the gated kernels themselves, so there is no second copy of them.
+// Every number on the page is read from a file here: the three sealed runs' records and seals, data/gates.json, data/prices.json
+// and the reading in data/example/. The page's script imports the gated kernels themselves, so there is no second copy of them.
 //   node scripts/make-page.mjs            write the four files
 //   node scripts/make-page.mjs --check    exit 1 unless they are exactly this build
-//   --run <file>                          read another record (how the page was laid out before the sealed run was in)
+//   --third <file>                        read another record for the third run's (how it was laid out before that run was in)
 import { readFileSync, writeFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { posix } from 'node:path';
 import * as T from '../page/tell.mjs';
+import * as M from '../page/pulse.mjs';
 import { below, KONOMI, ASKED } from '../page/below.mjs';
 import { NAMES } from '../page/names.mjs';
-import { MISSING } from '../page/failed.mjs';
+import { MISSING, outside } from '../page/failed.mjs';
 import { graph, bundle } from './bundle.mjs';
 import { reopen } from '../src/export.mjs';
 import { bar } from '../src/receipt.mjs';
 import { sig } from '../src/round.mjs';
 import { READERS } from '../src/gate.mjs';
+import { series as open } from '../src/series.mjs';
+import { begin } from '../src/instrument.mjs';
+import { promise } from '../src/size.mjs';
+import { hands } from '../src/calendar.mjs';
+import { own, even, spread } from '../src/even.mjs';
+import { cut } from '../src/pulse.mjs';
+import { RULES2 } from '../src/rules2.mjs';
 import { bill, over, DESK } from '../src/cost.mjs';
 import { starDisc, goldenPoints, disc2 } from '../vendor/fifth-number/src/quasi.mjs';
 import { halton, kronecker } from '../vendor/fifth-number/src/sampling.mjs';
 import { rng } from '../vendor/fifth-number/src/rng.mjs';
 
 const LF = (s) => s.split('\r\n').join('\n'), read = (f) => LF(readFileSync(f, 'utf8')), json = (f) => JSON.parse(read(f)), sha = (b, as = 'hex') => createHash('sha256').update(b).digest(as);
-const args = process.argv.slice(2), given = args.includes('--run') ? args[args.indexOf('--run') + 1] : null;
+const args = process.argv.slice(2), given = args.includes('--third') ? args[args.indexOf('--third') + 1] : null;
 
 /** the twelve months' rise in US consumer prices to the last one published, from the sealed series itself */
 function inflation() {
@@ -41,42 +49,57 @@ function thin(curve, most) {
   return [...out].sort((x, y) => y[0] - x[0]).map(([, r]) => r.map(four));
 }
 
-/** gather() → every record the page and the paper are written from */
+/** clocks(receipt) → the later window's clock of the reading that opens the page, before and after the layer */
+function clocks(r) {
+  const s = open(read('data/series/gb-power.csv'), 'gb-power'), job = begin(s, RULES2), late = cut(hands(job.at.map((row) => s.ms[row]), job.unit, job.size, RULES2), job.size, 2 * job.size), sizes = job.late.v.map(Math.abs), a = own(sizes, late), b = even(sizes, late, r.pulse.pin).clock;
+  return { own: a, even: b, was: spread(a), now: spread(b) };
+}
+/** a round: its record, told in the order its series were sealed in, its sources, and when its seal became public */
+function round(record, list, seal, about) {
+  const run = json(record), sources = json(list), place = new Map(sources.series.map((s, i) => [s.id, i])); run.series.sort((a, b) => place.get(a.id) - place.get(b.id));
+  return { run, sources, seal: { sha: sha(readFileSync(seal)), files: Object.keys(json(seal).files).length, ...json(about) } };
+}
+
+/** shrunk(run) → the later window's usual move beside the earlier one's, for the series whose cycles came at a size past round two's bound */
+const shrunk = (run) => Object.fromEntries(outside(run).map((s) => [s.id, promise(begin(open(read(`data/series/${s.id}.csv`), s.id), RULES2), s.arms.instrument.arrived)]));
+
+/** gather() → every record the page and the paper are written from: round two's, round one's whole under `first`, the third run's under `third` */
 export function gather() {
-  const run = json(given || 'data/run.json'), after = given ? { of: 0, rejected: 0 } : json('data/after.json'), gates = json('data/gates.json'), prices = json('data/prices.json'), sources = json('data/sources.json'), hashes = json('data/example/hashes.json'), organs = json('vendor/ORGANS.json').organs, sealed = json('SEAL.json');
-  const place = new Map(sources.series.map((s, i) => [s.id, i])); run.series.sort((a, b) => place.get(a.id) - place.get(b.id));   // told in the order they were sealed in
-  if (!given && MISSING(run).length) throw new Error(`ruling ${MISSING(run).join(', ')} did not hold and page/failed.mjs gives no cause for it`);
+  const { run, sources, seal } = round('data/run-2.json', 'data/sources-2.json', 'SEAL-2.json', 'data/seal-public-2.json'), first = { ...round('data/run.json', 'data/sources.json', 'SEAL.json', 'data/seal-public.json'), after: json('data/after.json') };
+  const third = { ...(given ? { ...round(given, 'data/sources-2.json', 'SEAL-2.json', 'data/seal-public-2.json'), sources: json('data/sources-3.json') } : round('data/run-3.json', 'data/sources-3.json', 'SEAL-3.json', 'data/seal-public-3.json')), again: json('data/run-3-rehearsal.json') };
+  const gates = json('data/gates.json'), prices = json('data/prices.json'), hashes = json('data/example/hashes.json'), organs = json('vendor/ORGANS.json').organs, silent = MISSING({ run, first, third });
+  if (silent.length) throw new Error(`${silent.join('; ')}: it did not hold, and page/failed.mjs gives no cause for it`);
   const { receipt, curve, path } = reopen(new Uint8Array(readFileSync('data/example/gb-power.sieve')));
   const bars = { no: null, yes: null };
   for (let j = 0; j < receipt.windows.moves && !(bars.no && bars.yes); j++) { const b = bar(receipt, j), cut = b.pairs.find((p) => p.why === 'opposed'); if (!bars.no && cut) bars.no = [b, cut]; if (!bars.yes && b.verdict === 'RISING') bars.yes = [b, b.pairs[0]]; }
-  const cpi = given ? { rise: 0.03 } : inflation(), cost = bill(prices.prices, DESK), bare = bill(prices.prices, { ...DESK, terminals: 0 });
-  const about = json('data/seal-public.json'), seal = { sha: sha(readFileSync('SEAL.json')), files: Object.keys(sealed.files).length, ...about };
+  const cpi = inflation(), cost = bill(prices.prices, DESK), bare = bill(prices.prices, { ...DESK, terminals: 0 });
 
   // what each kernel is for: the first sentence of its own header, so the blueprint cannot say anything the file does not
   const kernels = Object.fromEntries(Object.keys(gates.files).map((f) => { const head = read(f).split('\n'), said = head.slice(0, head.findIndex((l) => !l.startsWith('//'))).map((l) => l.slice(2).trim()).join(' ').replace(/^\S+ — /, '').match(/^.*?[.:](?=\s|$)/)[0].replace(/[:]$/, '.'); return [f, said[0].toUpperCase() + said.slice(1)]; }));
-  return { run, after, gates, prices, sources, hashes, organs, kernels, receipt, curve, path, bars, cpi, seal, bill: cost, bare, five: over(cost, 5, cpi.rise), desk: DESK, engine: engine() };
+  return { run, first, third, through: json('data/publishers.json').files, shrunk: shrunk(run), gates, prices, sources, hashes, organs, kernels, receipt, curve, path, bars, clocks: clocks(receipt), cpi, seal, bill: cost, bare, five: over(cost, 5, cpi.rise), desk: DESK, engine: engine() };
 }
 
 export function files() {
-  const all = gather(), { run, prices, sources, hashes, receipt, curve, path, cpi } = all;
+  const all = gather(), { run, third, prices, sources, hashes, receipt, curve, path, cpi } = all, once = all.first, files = [...sources.series, ...third.sources.series, ...once.sources.series];
   // what the browser keeps so that the page opens with the network off: its own files, every kernel, every series
   const app = read('page/app.mjs'), imports = [...app.matchAll(/^import\s[^;]*?from\s+'\.\/([^']+)';/gm)].map((m) => m[1]), code = [...new Set([...imports.flatMap((f) => graph(f)), ...graph('page/worker.mjs')])].sort();
   const fonts = [...read('vendor/house/house.css').matchAll(/url\('([^']+)'\)/g)].map((m) => m[1]), list = (dir) => readdirSync(dir).sort().map((f) => `${dir}/${f}`);
-  const shell = [...code, ...fonts, 'icon.svg', 'manifest.webmanifest', 'data/run.json', 'data/after.json', 'data/gates.json', 'data/prices.json', 'data/sources.json', 'SEAL.json', 'CLAIMS.md', ...list('data/example'), ...list('data/series'), 'data/filings/fdic-2024.pdf', ...(existsSync('paper') ? list('paper').filter((f) => f.endsWith('.pdf')) : [])].filter((f) => !given || existsSync(f));
+  const shell = [...code, ...fonts, 'icon.svg', 'manifest.webmanifest', 'data/run-3.json', 'data/run-3-rehearsal.json', 'data/run-2.json', 'data/run.json', 'data/after.json', 'data/gates.json', 'data/prices.json', 'data/publishers.json', 'data/sources-3.json', 'data/sources-2.json', 'data/sources.json', 'SEAL-3.json', 'SEAL-2.json', 'SEAL.json', 'CLAIMS-3.md', 'CLAIMS-2.md', 'CLAIMS.md',...list('data/example'), ...list('data/series'), 'data/filings/fdic-2024.pdf', ...(existsSync('paper') ? list('paper').filter((f) => f.endsWith('.pdf')) : [])].filter((f) => !given || existsSync(f));
 
   const verify = bundle('scripts/verify-entry.mjs', '#!/usr/bin/env node\n' + read('scripts/verify-entry.mjs').split('\n').slice(1).filter((l, i, all) => all.slice(0, i + 1).every((x) => x.startsWith('//'))).join('\n'));
   const bytes = shell.filter((f) => existsSync(f)).reduce((s, f) => s + statSync(f).size, 0) + verify.length;
   const lower = below({ ...all, sizes: { shell: '@@size@@' } });
 
-  const { nulls, signature, ...light } = receipt, last = receipt.gate.last, first = {
+  const { nulls, signature, pulse: { nulls: crowds, tried, ...pulse }, ...rest } = receipt, light = { ...rest, pulse }, last = receipt.gate.last, sealed = (list) => Object.fromEntries(list.map((s) => [s.id, { receiptHash: s.receiptHash }])), first = {
     receipt: light, curve: thin(curve, 900), path: path.map(([j, v]) => [j, sig(v)]), hashes, rungs: json('vendor/konomi-colony/vendor/konomi-mesh/rungs.json'), prices: prices.prices, cpi: { rise: cpi.rise },
-    sealed: Object.fromEntries(run.series.map((s) => [s.id, { receiptHash: s.receiptHash }])),
-    sources: [...sources.series.map((s) => ({ id: s.id, title: NAMES[s.id], name: `${s.id}.csv`, file: s.file, sha256: s.sha256 })), ...sources.filings.map((s) => ({ id: s.id, title: NAMES[s.id], name: posix.basename(s.file), file: s.file, sha256: s.sha256, filing: true }))],
+    sealed: { 1: sealed(once.run.series), 2: sealed([...run.series, run.tape]), 3: sealed(given ? [] : third.run.series) },
+    sources: [...files.map((s) => ({ id: s.id, title: NAMES[s.id], name: `${s.id}.csv`, file: s.file, sha256: s.sha256 })), ...once.sources.filings.map((s) => ({ id: s.id, title: NAMES[s.id], name: posix.basename(s.file), file: s.file, sha256: s.sha256, filing: true }))],
   };
-  const group = (label, some) => `<optgroup label="${label}">${some.map((s) => `<option value="${s.id}">${NAMES[s.id]}</option>`).join('')}</optgroup>`, of = (role) => sources.series.filter((s) => s.role === role);
+  const group = (label, some) => `<optgroup label="${label}">${some.map((s) => `<option value="${s.id}">${NAMES[s.id]}</option>`).join('')}</optgroup>`, of = (role, list) => list.filter((s) => s.role === role);
   const put = {
-    '@examples': group('Opens this page', of('example')) + group('The twelve of the sealed run', of('sealed')) + group('Real filings', sources.filings) + group('Used to build it', of('development')),
-    '@title': T.esc(T.heading(receipt)).replace(/(None lives|\d+ lives?)/, '<b>$1</b>'), '@from': `${receipt.file.name} · ${receipt.series.column} · ${receipt.windows.moves.toLocaleString('en-GB')} moves in each window`,
+    '@examples': group('Opens this page', of('example', files)) + group('A real trade tape', of('tape', files)) + group('The third run’s twelve', third.sources.series) + group('Round two’s twelve', of('sealed', sources.series)) + group('Real filings', once.sources.filings) + group('Round one’s twelve', of('sealed', once.sources.series)) + group('Used to build it', of('development', files)),
+    '@beattitle': M.heading(receipt), '@beats': M.charts(receipt.pulse.hands, receipt.rules.alpha),
+    '@title': T.esc(T.heading(receipt)).replace(/(None lives|\d+ lives?)/, '<b>$1</b>'), '@from': T.from(receipt),
     '@word': last.verdict, '@why': T.why(last, receipt.kind), '@where': last.pairs.map((p) => `${T.NAMES[p.who[0]]} × ${T.NAMES[p.who[1]]} ${p.silent ? '=' : '≠'} 0`).join(' · '),
     '@readers': READERS.map((who) => `<div class="rdr"><b>${T.NAMES[who]}</b><i><s id="f-${who}"></s></i><i><s id="r-${who}"></s></i><span id="s-${who}">${T.says(last.evidence[who])}</span></div>`).join(''),
     '@stops': receipt.rules.sigmas.map((s) => `<button type="button" class="stop${s === receipt.dial.sigma ? ' set' : ''}" data-sigma="${s}" aria-label="Hold the dial at ${s}">${s}</button>`).join(''),
@@ -95,9 +118,9 @@ export function files() {
   if (!page.includes(KONOMI)) throw new Error('the credits are not on the page');
 
   const sw = read('page/sw.js').replace("'@version'", () => `'alpha-sieve-${build}-${sha(page).slice(0, 8)}'`).replace("'@page'", () => `'${sha(page).slice(0, 16)}'`).replace('/*SHELL*/', () => Object.entries(prints).map(([f, x]) => `\n  '${f}': '${x}',`).join('') + '\n');
-  // the README's table is the record's too
-  const table = ['| | Ruling | Predicted | Count | Verdict |', '|---|---|---|---|---|', ...run.rulings.map((x) => `| ${x.id} | ${ASKED(x)[0]} | ${x.predicted ?? 'none, as sealed'} | ${x.count.toLocaleString('en-GB')} of ${x.of.toLocaleString('en-GB')} | **${x.verdict}** |`)].join('\n');
-  const readme = given ? {} : { 'README.md': read('README.md').replace(/(<!-- rulings -->\n)[\s\S]*?(\n<!-- \/rulings -->)/, (_, a, b) => a + table + b) };
+  // the README's tables are the records' too
+  const table = (list, round) => ['| | Ruling | Predicted | Count | Verdict |', '|---|---|---|---|---|', ...list.map((x) => `| ${x.id} | ${ASKED(x, round)[0]} | ${x.predicted ?? 'none, as sealed'} | ${x.count.toLocaleString('en-GB')} of ${x.of.toLocaleString('en-GB')} | **${x.verdict}** |`)].join('\n');
+  const readme = given ? {} : { 'README.md': read('README.md').replace(/(<!-- rulings -->\n)[\s\S]*?(\n<!-- \/rulings -->)/, (_, a, b) => a + table(run.rulings, 2) + b).replace(/(<!-- third -->\n)[\s\S]*?(\n<!-- \/third -->)/, (_, a, b) => a + table(third.run.rulings, 3) + b) };
   return { 'index.html': page, 'verify.mjs': verify, 'manifest.webmanifest': manifest, 'sw.js': sw, ...readme };
 }
 

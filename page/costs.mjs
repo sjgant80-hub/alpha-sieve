@@ -3,8 +3,9 @@ import * as T from './tell.mjs';
 
 const many = (x) => Number(x).toLocaleString('en-GB');
 export const usd = (x) => `$${Math.round(x).toLocaleString('en-US')}`;
-/** table(head, rows) → a table; a head that starts with # is a column of numbers */
-export const table = (head, rows, cls = '') => `<div class="scroll"><table class="table ${cls}"><thead><tr>${head.map((h) => (h.startsWith('#') ? `<th class="n">${h.slice(1)}</th>` : `<th>${h}</th>`)).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td${head[i].startsWith('#') ? ' class="n"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+/** table(head, rows, cls) → a table; a head that starts with # is a column of numbers. 'cards': on a phone every row is a card of its
+ *  own, each value beside its column's name */
+export const table = (head, rows, cls = '') => `<div class="scroll"><table class="table ${cls}"><thead><tr>${head.map((h) => (h.startsWith('#') ? `<th class="n">${h.slice(1)}</th>` : `<th>${h}</th>`)).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td${head[i].startsWith('#') ? ' class="n"' : ''}${cls === 'cards' ? ` data-k="${head[i].replace('#', '')}"` : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 
 const HOW = {
   toolboxes: ['MATLAB with the signal and statistics toolboxes', ([n, gbp, rate]) => `${many(n)} seats at £${many(gbp)}, a pound at $${rate}`],

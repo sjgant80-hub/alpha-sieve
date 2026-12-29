@@ -4,19 +4,22 @@
 
 The instrument that says “I can't tell”, and proves why.
 
-Drop in prices, ticks, a macro series or a company filing, one file or a whole folder. Alpha Sieve finds the cycles the series holds, chooses them in
-one window of time and tries them in a later one, and stands three independent readers against each other. When two of
-them share no support, their product in sixteen dimensions is exactly zero and the answer is **NO READ**. Everything runs
-in the browser, on your own machine, offline after the first load. Every result leaves as a signed receipt that anyone can
-check with one file and no network.
+Drop in prices, ticks, a macro series or a company filing, one file or a whole folder. Alpha Sieve finds the cycles the
+series holds, and the hours, weekdays or months when it moves most. It chooses them in one window of time, tries them in a
+later one, and stands three independent readers against each other. When two of them share no support, their product in
+sixteen dimensions is exactly zero and the answer is **NO READ**. Everything runs in the browser, on your own machine,
+offline after the first load. Every result leaves as a signed receipt that anyone can check with one file and no network.
 
 There is no order path: no broker, no keys, nothing that places, sizes or routes anything.
 
-## The sealed run
+## The sealed runs
 
-`CLAIMS.md` was written, hashed into `SEAL.json` and pushed before any sealed series was read. It fixes twelve real
-series, the two windows, the dial's rule, 1,999 copies of each null, every bound, and thirteen rulings, twelve of them
-with a prediction. The record is `data/run.json`, and the page works every ruling out from it again.
+Before each run its claims were written, hashed with every kernel into a seal and pushed, and only then was any of its
+twelve series read. No bound moves after a run, and a ruling that falls stays in its record. The page works every ruling
+out from the records again.
+
+**Round two** (`CLAIMS-2.md`, `SEAL-2.json`, `data/run-2.json`): eighteen rulings on twelve fresh series, run in public on
+GitHub's own machines. It tries again the two rulings that fell in round one, and asks when a series moves most.
 
 <!-- rulings -->
 | | Ruling | Predicted | Count | Verdict |
@@ -25,18 +28,40 @@ with a prediction. The record is `data/run.json`, and the page works every rulin
 | 2 | Cycles outlive copies with the same values too | MEASURED | 6 of 12 | **MEASURED** |
 | 3 | Cycles outlive real moves, reshuffled in blocks | MEASURED | 6 of 12 | **MEASURED** |
 | 4 | Shuffle a series, and no cycle lives | MET | 12 of 12 | **MET** |
-| 5 | On a random walk matched to it, no cycle lives | MET | 12 of 12 | **MET** |
-| 6 | What the dial found earlier arrives later, at its size | MEASURED | 6 of 6 | **MEASURED** |
-| 7 | Against a low-discrepancy search with as many looks | none, as sealed | 4 of 6 | **WINS** |
-| 8 | It refuses if and only if the product is zero | MET | 36,573 of 36,573 | **MET** |
-| 9 | The same bar gives the same verdict and the same hash | MET | 24 of 24 | **MET** |
-| 10 | Two readers set against each other: always NO READ | MET | 73,128 of 73,128 | **MET** |
-| 11 | A receipt rejects one altered digit | MET | 88,110 of 88,112 | **NOT MET** |
-| 12 | The rigidity layer holds on market series | VOID | 0 of 12 | **VOID** |
-| 13 | It never answers a series too short for its window | MET | 1,524 of 1,524 | **MET** |
+| 5 | On a matched random walk, no cycle lives | MET | 12 of 12 | **MET** |
+| 6 | What is found earlier arrives later, at its size | MEASURED | 5 of 6 | **VOID** |
+| 7 | Against a low-discrepancy search with as many looks | none, as sealed | 3 of 6 | **WINS** |
+| 8 | It refuses if and only if the product is zero | MET | 45,624 of 45,624 | **MET** |
+| 9 | Same bar, same verdict, same hash | MET | 36 of 36 | **MET** |
+| 10 | Two readers set at odds: always NO READ | MET | 91,248 of 91,248 | **MET** |
+| 11 | A receipt rejects one altered digit, its signature’s name included | MET | 117,643 of 117,643 | **MET** |
+| 12 | The rebuilt rigidity layer holds on market series | MEASURED | 10 of 12 | **MEASURED** |
+| 13 | Too short a series is never answered | MET | 1,523 of 1,524 | **NOT MET** |
+| 14 | The calendar’s rhythm comes back later | MEASURED | 8 of 12 | **MEASURED** |
+| 15 | Noise stays within its false-alarm limit | MET | 1,466 of 1,476 | **MET** |
+| 16 | The layer makes the calendar foretell more | MEASURED | 5 of 9 | **MEASURED** |
+| 17 | The layer against a running average | none, as sealed | 2 of 9 | **TIES** |
+| 18 | A real trade tape goes in whole | MET | 46,289 of 46,289 | **MET** |
 <!-- /rulings -->
 
-What did not hold is on the page and in `paper/alpha-sieve-paper.pdf`, each with its cause and the fix the next round makes.
+**The third run** (`CLAIMS-3.md`, `SEAL-3.json`, `data/run-3.json`): the two rulings that fell in round two, each with its
+cause put right, and the findings looked for again, on twelve more series nobody here had read.
+
+<!-- third -->
+| | Ruling | Predicted | Count | Verdict |
+|---|---|---|---|---|
+| 6 | What is found earlier arrives later, at its size | MEASURED | 6 of 6 | **MEASURED** |
+| 13 | Too short a series is never answered | MET | 37,324 of 37,324 | **MET** |
+| 1 | Cycles outlive copies with the same spectrum | MEASURED | 7 of 12 | **MEASURED** |
+| 2 | Cycles outlive copies with the same values too | MEASURED | 7 of 12 | **MEASURED** |
+| 3 | Cycles outlive real moves, reshuffled in blocks | MEASURED | 6 of 12 | **MEASURED** |
+| 14 | The calendar’s rhythm comes back later | MEASURED | 8 of 12 | **MEASURED** |
+<!-- /third -->
+
+**Round one** (`CLAIMS.md`, `SEAL.json`, `data/run.json`): thirteen rulings on twelve series. Eleven held.
+
+Every ruling that did not hold is on the page and in `paper/alpha-sieve-paper.pdf`, with its cause, what was done about it
+and how it went when it was tried again.
 
 ## Run it yourself
 
@@ -47,7 +72,8 @@ node scripts/vendor.mjs --check              # every borrowed file is byte for b
 node scripts/check-page.mjs                  # the page walked in Chrome with the network recorded
 node scripts/check-release.mjs               # a visitor who comes back after a release, played in Chrome
 node verify.mjs receipt.json data.csv        # any receipt, checked offline and made again from its data
-node scripts/run.mjs series us-payrolls --rehearse out   # one reading, on a development series
+node scripts/run2.mjs series aud             # one of round two's sealed readings, made again
+node scripts/run3.mjs series zar             # one of the third run's
 ```
 
 Node 22 or later. No packages to install.
@@ -62,8 +88,10 @@ konomi-mesh's, the dice are [konomi-colony](https://github.com/sjgant80-hub/kono
 [house standard](https://github.com/sjgant80-hub/house-standard), and every kernel is gated by
 [witness](https://github.com/sjgant80-hub/witness). `vendor/ORGANS.json` names the commit and the SHA-256 of every file.
 
-Every data file is named in `data/sources.json` with its publisher, its licence, its address, the day it was fetched and
-its SHA-256.
+Every data file is named in `data/sources.json`, `data/sources-2.json` or `data/sources-3.json` with its publisher, its
+licence, its address, the day it was fetched and its SHA-256.
+Eleven of round one's came through FRED, the St Louis Fed's library: `scripts/publishers.mjs` sets each beside its publisher's
+own copy, value by value, and `data/publishers.json` holds the count.
 
 ## Credits
 

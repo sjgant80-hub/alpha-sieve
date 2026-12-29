@@ -6,8 +6,8 @@
 //   node verify.mjs receipt.json data.csv             all of that, then the whole reading again from the data itself
 //   node verify.mjs receipt.json --signer <print>     and refuse a receipt signed by anyone else
 //
-// It ends with 0 when the receipt is good and 1 when it is not. The kernels below are the page's own: only their import and
-// export lines are rewritten, to fit in one file.
+// It takes a receipt from any round. It ends with 0 when the receipt is good and 1 when it is not. The kernels below are the
+// page's own: only their import and export lines are rewritten, to fit in one file.
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 // ── vendor/dual-map/hash.mjs
@@ -4575,27 +4575,594 @@ const bar = calm((receipt, j) => {
 return { VERSION, letter, unletter, stamp, told, ofSeries, ofFiling, seal, sign, signer, derive, verify, bar };
 })();
 
-// ── src/strict.mjs
+// ── vendor/fifth-number/src/pin.mjs
 const M37 = (() => {
-// strict.mjs — the check the page, the replay and verify.mjs make on a receipt: the sealed verifier, and then that the file
-// says nothing the sealed verifier did not look at. The sealed run found that gap (ruling 11): the name written beside the
-// signature is under neither hash, so a digit changed in it was accepted, and a note added there would have been too.
-//   strict(text, { signer }) → { receipt, valid, why, signer, checks }: the sealed verifier's checks, then two of its own
+// THE COUNTING-FUNCTION PIN (round 5). Round 4's red: number variance at L = 20 was 2.55 against GUE's 0.52, because nothing
+// constrains the counting function N(x) at long wavelengths; local kicks cannot create rigidity.
+// The pin works in GAP space, which makes it monotone by construction. Let g_i = x_{i+1} - x_i and gbar the mean gap. The local mean gap
+//     m_i = (box average of g over indices i-W .. i+W)
+// drifts away from gbar on long scales; that drift IS the long-wavelength density fluctuation. Rescale every gap by the factor
+//     g_i' = g_i * (1 - gamma * (m_i - gbar) / m_i)        so that the local mean gap is pulled toward gbar
+// and rebuild positions by cumulative sum (then rescale so the total length is unchanged). g_i' > 0 whenever gamma <= 1, so points can
+// never reorder; gap RATIOS inside a window are untouched, so the local statistics and the Bragg peaks are preserved.
+// gamma = 0 is the identity; gamma = 1 flattens the density at scales >= W.
+
+const MAX_N = 200000;
+
+// centred box mean over indices [i-W, i+W], clipped at the ends (prefix sums: O(N))
+function movingAverage(v, W) {
+  if (!Array.isArray(v) || v.length < 1 || v.length > MAX_N || !Number.isInteger(W) || W < 0 || v.some((x) => !Number.isFinite(x))) return null;
+  const n = v.length, pre = new Array(n + 1).fill(0);
+  v.forEach((x, i) => { pre[i + 1] = pre[i] + x; });
+  return v.map((_, i) => { const a = Math.max(0, i - W), b = Math.min(n - 1, i + W); return (pre[b + 1] - pre[a]) / (b - a + 1); });
+}
+
+// the pinned positions; null if the input is malformed
+function pinCounting(xs, o) {
+  const p = o && typeof o === 'object' ? o : {};
+  const W = p.W === undefined ? 20 : p.W, gamma = p.gamma === undefined ? 1 : p.gamma;
+  if (!Array.isArray(xs) || xs.length < 3 || xs.length > MAX_N || xs.some((v) => !Number.isFinite(v))) return null;
+  if (!(typeof gamma === 'number' && gamma >= 0 && gamma <= 1)) return null;
+  for (let i = 1; i < xs.length; i++) if (!(xs[i] > xs[i - 1])) return null;
+  const n = xs.length, g = xs.slice(1).map((x, i) => x - xs[i]), gbar = (xs[n - 1] - xs[0]) / (n - 1);
+  const m = movingAverage(g, W);
+  if (m === null) return null;
+  const g2 = g.map((v, i) => v * (1 - (gamma * (m[i] - gbar)) / m[i]));
+  const total = g2.reduce((s, v) => s + v, 0), scale = (xs[n - 1] - xs[0]) / total;
+  const y = [xs[0]];
+  for (let i = 0; i < g2.length; i++) y.push(y[i] + g2[i] * scale);
+  return y;
+}
+return { MAX_N, movingAverage, pinCounting };
+})();
+
+// ── vendor/fifth-number/src/numvar.mjs
+const M38 = (() => {
+// NUMBER VARIANCE — the test that separates "GUE-shaped nearest-neighbour gaps" from GUE rigidity.
+// Sigma^2(L) = variance of the number of points in an interval of L mean spacings. Poisson: L. GUE (beta = 2), large L:
+// (1/pi^2) (ln(2 pi L) + gamma + 1 - pi^2/8). A lattice with local noise saturates; a Poisson set grows like L.
+const EULER = 0.5772156649015329;
+
+function gueNumberVariance(L) {
+  if (typeof L !== 'number' || !(L > 0.5) || !Number.isFinite(L)) return null;
+  return (Math.log(2 * Math.PI * L) + EULER + 1 - (Math.PI * Math.PI) / 8) / (Math.PI * Math.PI);
+}
+
+// number variance of a point set at interval length L (in units of the mean spacing), sampling `windows` evenly spaced interval starts
+function numberVariance(xs, L, windows) {
+  if (!Array.isArray(xs) || xs.length < 20 || !(L > 0) || !Number.isFinite(L) || !Number.isInteger(windows) || windows < 2 || windows > 100000) return null;
+  const n = xs.length, mean = (xs[n - 1] - xs[0]) / (n - 1), len = L * mean;
+  const span = xs[n - 1] - xs[0] - len;
+  if (!(span > 0)) return null;
+  const counts = [];
+  let lo = 0, hi = 0;
+  for (let w = 0; w < windows; w++) {
+    const a = xs[0] + (span * w) / (windows - 1), b = a + len;
+    while (xs[lo] < a) lo++;                                  // xs[n] is undefined: the comparison is false and the scan stops
+    if (hi < lo) hi = lo;
+    while (xs[hi] < b) hi++;
+    counts.push(hi - lo);
+  }
+  const m = counts.reduce((s, v) => s + v, 0) / counts.length;
+  return counts.reduce((s, v) => s + (v - m) * (v - m), 0) / counts.length;
+}
+return { EULER, gueNumberVariance, numberVariance };
+})();
+
+// ── vendor/fifth-number/src/look5.mjs
+const M39 = (() => {
+// ROUND 5 — topology: the counting-function pin under the local kick. Success rule fixed BEFORE the run (RULES5):
+//   rigid          : number variance at L = 20 within a factor 2 of the GUE value (round 4: 2.55 vs 0.52 -> red)
+//   and the round-4 results still hold: KS-GUE <= 0.1 · every prime peak >= 100x background · test-band AUC >= 0.95.
+// (W, gamma) are selected on the FIRST seed's kick and reported on the OTHER seeds, so the reported numbers are held-out kicks.
+const P = M3;
+const R = M7;
+const T = M11;
+const N = M38;
+const PN = M37;
+const { band } = M10;
+
+const RULES5 = { rigidityFactor: 2, ks: 0.1, peaks: 100, extrapolate: 0.95, L: 20 };
+const R4 = { numberVarianceAt20: 2.554, ksGUE: 0.037 };
+
+function params5(opts) {
+  const o = opts && typeof opts === 'object' ? opts : {};
+  return {
+    X: Number.isFinite(o.X) ? o.X : 1600,
+    k: Number.isInteger(o.k) ? o.k : 4,
+    sigma: Number.isFinite(o.sigma) ? o.sigma : 0.85,
+    axisBound: Number.isInteger(o.axisBound) ? o.axisBound : 1000,
+    kappa: Number.isFinite(o.kappa) ? o.kappa : 0.1,
+    noise: Number.isFinite(o.noise) ? o.noise : 0.15,
+    seeds: Array.isArray(o.seeds) ? o.seeds : [1, 2, 3],
+    Ws: Array.isArray(o.Ws) ? o.Ws : [3, 5, 10, 20, 50],
+    gammas: Array.isArray(o.gammas) ? o.gammas : [0.5, 1],
+    testBand: Array.isArray(o.testBand) ? o.testBand : [100, 200],
+    windows: Number.isInteger(o.windows) ? o.windows : 300,
+  };
+}
+
+const mean = (v) => v.reduce((a, b) => a + b, 0) / v.length;
+
+// the score a configuration is selected on: distance (in logs) of Sigma^2(L=20) from the GUE value
+function rigidityGap(nv20, gue20) {
+  if (typeof nv20 !== 'number' || typeof gue20 !== 'number' || !(nv20 > 0) || !(gue20 > 0)) return null;
+  return Math.abs(Math.log(nv20 / gue20));
+}
+
+// pick the configuration: among those whose FIRST-seed kick still satisfies the round-4 rules (KS and peaks), the one whose Sigma^2(20)
+// is closest to GUE in logs; if none satisfies them, the closest overall. A tie keeps the earlier configuration.
+function selectConfig(grid, gue20) {
+  if (!Array.isArray(grid) || grid.length < 1 || grid.some((g) => !g || !Array.isArray(g.rows) || !g.rows[0] || !g.rows[0].m || !Array.isArray(g.rows[0].m.nv))) return null;
+  const ok = (m) => m.ks <= RULES5.ks && m.minPeakOverBg >= RULES5.peaks;
+  const eligible = grid.filter((g) => ok(g.rows[0].m));
+  const pool = eligible.length ? eligible : grid;
+  const score = (g) => rigidityGap(g.rows[0].m.nv[2], gue20);
+  let chosen = pool[0];
+  for (const g of pool.slice(1)) if (score(g) < score(chosen)) chosen = g;
+  return chosen;
+}
+
+function look5(opts) {
+  if (opts === null || typeof opts !== 'object' || !Number.isFinite(opts.X)) return null;
+  const p = params5(opts);
+  if (p.seeds.length < 2) return null;                                  // held-out kicks need at least two; an empty grid is refused by selectConfig
+  const c = P.cutPrime(p.k, { X: p.X, sigma: p.sigma, radius: 3 * p.sigma });
+  if (c === null) return null;
+  const set = T.axisWeights(c, p.k, p.axisBound);
+  if (set === null) return null;
+  const primes = P.PRIMES.slice(0, p.k);
+  const peakSet = (xs) => primes.map((q) => P.peakNear(xs, set.ws, Math.log(q), 0.01, 0.002));
+  const bgOf = (xs) => P.background(xs, set.ws, 0.3, 3, 0.0137);
+  const gue20 = N.gueNumberVariance(RULES5.L);
+  const p0 = peakSet(set.xs);
+  const measure = (xs) => {
+    const pr = R.profile(xs), pk = peakSet(xs), bg = bgOf(xs);
+    return { ks: pr.ksGUE, variance: pr.variance, below025: pr.below025, minPeakOverBg: Math.min(...pk) / bg, retention: mean(pk.map((v, i) => v / p0[i])), nv: [1, 5, RULES5.L].map((L) => N.numberVariance(xs, L, p.windows)) };
+  };
+  const relaxed = p.seeds.map((seed) => R.relax(set.xs, { kappa: p.kappa, noise: p.noise, seed }));
+  if (relaxed.some((y) => y === null)) return null;
+  const unpinned = relaxed.map(measure);
+
+  const grid = [];
+  for (const W of p.Ws) for (const gamma of p.gammas) {
+    const rows = relaxed.map((y) => { const z = PN.pinCounting(y, { W, gamma }); return z === null ? null : { z, m: measure(z) }; });
+    if (rows.some((r) => r === null)) return null;
+    grid.push({ W, gamma, rows });
+  }
+  const chosen = selectConfig(grid, gue20);
+  if (chosen === null) return null;
+  const held = chosen.rows.slice(1);
+  const heldOut = {
+    ks: mean(held.map((r) => r.m.ks)), variance: mean(held.map((r) => r.m.variance)), below025: mean(held.map((r) => r.m.below025)),
+    minPeakOverBg: mean(held.map((r) => r.m.minPeakOverBg)), retention: mean(held.map((r) => r.m.retention)),
+    numberVariance: [0, 1, 2].map((i) => mean(held.map((r) => r.m.nv[i]))),
+  };
+  const tb = band({ xs: held[0] ? chosen.rows[1].z : chosen.rows[0].z, ws: set.ws }, p.k, p.testBand[0], p.testBand[1]);
+  const table = grid.map((g) => ({ W: g.W, gamma: g.gamma, selectionNv20: g.rows[0].m.nv[2], heldKs: mean(g.rows.slice(1).map((r) => r.m.ks)), heldNv: [0, 1, 2].map((i) => mean(g.rows.slice(1).map((r) => r.m.nv[i]))), heldMinPeak: mean(g.rows.slice(1).map((r) => r.m.minPeakOverBg)) }));
+  const m = {
+    N: set.xs.length, chosen: { W: chosen.W, gamma: chosen.gamma }, heldOut, testAuc: tb === null ? null : tb.auc,
+    unpinned: { ks: mean(unpinned.map((u) => u.ks)), numberVariance: [0, 1, 2].map((i) => mean(unpinned.map((u) => u.nv[i]))), minPeakOverBg: mean(unpinned.map((u) => u.minPeakOverBg)) },
+    gueNumberVariance: [1, 5, RULES5.L].map(N.gueNumberVariance), table,
+  };
+  return { params: p, ...m, verdicts: verdicts5(m) };
+}
+
+function verdicts5(m) {
+  if (!m || !m.chosen || !m.heldOut || !Array.isArray(m.heldOut.numberVariance) || !Array.isArray(m.gueNumberVariance) || !m.unpinned || !Array.isArray(m.unpinned.numberVariance)) return null;
+  const nv20 = m.heldOut.numberVariance[2], g20 = m.gueNumberVariance[2];
+  const within = typeof nv20 === 'number' && typeof g20 === 'number' && nv20 <= RULES5.rigidityFactor * g20 && nv20 >= g20 / RULES5.rigidityFactor;
+  const rigid = within ? 'HOLDS' : 'RED';
+  const gueKept = m.heldOut.ks <= RULES5.ks ? 'HOLDS' : 'RED';
+  const peaksKept = m.heldOut.minPeakOverBg >= RULES5.peaks ? 'HOLDS' : 'RED';
+  const extrapolationKept = typeof m.testAuc === 'number' && m.testAuc >= RULES5.extrapolate ? 'HOLDS' : 'RED';
+  const all = [rigid, gueKept, peaksKept, extrapolationKept];
+  const overall = all.every((v) => v === 'HOLDS') ? 'HOLDS' : all.every((v) => v === 'RED') ? 'RED' : 'PARTIAL';
+  return { rigid, gueKept, peaksKept, extrapolationKept, improvedRigidity: typeof nv20 === 'number' && nv20 < R4.numberVarianceAt20, numberVarianceAt20: nv20, gueNumberVarianceAt20: g20, overall };
+}
+return { RULES5, R4, params5, rigidityGap, selectConfig, look5, verdicts5 };
+})();
+
+// ── src/rigid.mjs
+const M40 = (() => {
+// rigid.mjs — the engine's rigidity layer, asked the engine's own question on a market's own clock. The market is made
+// into points: a tick of that clock falls each time the running total of its moves, sizes only, crosses one more equal
+// step. The engine's pin (fifth-number, pin.pinCounting) then straightens the count, its setting picked on the validation
+// window by the engine's rule (look5.selectConfig), and the test window is judged by the engine's four rules, unchanged
+// (look5.verdicts5): number variance at twenty within a factor two of the target, gaps within 0.1 of the target law,
+// every peak at 100 times background or more, and the peaks told from the rest with an AUC of 0.95.
+//   events(xs, vs, step)       → the points
+//   gauge(points, us, job, rule) → { ks, nv, minPeakOverBg, auc }
+//   rigidity(job, us, rule)    → { chosen, test, unpinned, verdicts }: us are the periods the reading found
+const { pinCounting } = M37;
+const { profile } = M7;
+const { numberVariance, gueNumberVariance } = M38;
+const { selectConfig, verdicts5 } = M39;
+const { structureW } = M3;
+const { auc } = M9;
+const { scan, level, taper } = M17;
+const { calm } = M12;
+
+const GRID = Object.freeze([3, 5, 10, 20, 50].flatMap((W) => [0.5, 1].map((gamma) => Object.freeze({ W, gamma }))));   // look5, params5
+const SPANS = [1, 5, 20], WINDOWS = 300;
+
+/** events(xs, vs, step) → one point per move on average, at the moments the activity crosses equal steps */
+const events = calm((xs, vs, step) => {
+  const n = vs.length, each = vs.reduce((s, v) => s + Math.abs(v), 0) / n, out = [];
+  let done = 0;
+  vs.forEach((v, j) => {
+    const size = Math.abs(v), from = j === 0 ? xs[0] - step : xs[j - 1];
+    while (out.length !== n && (out.length + 0.5) * each < done + size) out.push(from + ((xs[j] - from) * ((out.length + 0.5) * each - done)) / size);
+    done += size;
+  });
+  return out;
+});
+
+/** gauge(points, us, job, rule) → what the engine's rules are read from: how a set of points is spaced, how evenly it is
+ *  counted, and how far the periods us stand out of its own spectrum */
+const gauge = calm((points, us, job, rule) => {
+  const sc = scan(points, points.map(() => 1), job.dial.sigma, job.step, rule), ws = taper(points, job.dial.sigma), tall = us.map((u) => structureW(points, ws, u) / level(sc, u));
+  return { ks: profile(points).ksGUE, nv: SPANS.map((L) => numberVariance(points, L, WINDOWS)), minPeakOverBg: Math.min(...tall), auc: auc(tall, sc.S.map((s, i) => s / level(sc, sc.us[i]))) };
+});
+
+const rigidity = calm((job, us, rule) => {
+  const measure = (points) => gauge(points, us, job, rule);
+  const target = SPANS.map(gueNumberVariance), early = events(job.early.x, job.early.v, job.step), late = events(job.late.x, job.late.v, job.step);
+  const chosen = selectConfig(GRID.map((o) => ({ ...o, rows: [{ m: measure(pinCounting(early, o)) }] })), target[2]);
+  const test = measure(pinCounting(late, chosen)), unpinned = measure(late);
+  const verdicts = verdicts5({ chosen, heldOut: { ks: test.ks, numberVariance: test.nv, minPeakOverBg: test.minPeakOverBg }, unpinned: { numberVariance: unpinned.nv }, gueNumberVariance: target, testAuc: test.auc });
+  return { chosen: { W: chosen.W, gamma: chosen.gamma }, target: target[2], test, unpinned, verdicts };
+});
+return { GRID, events, gauge, rigidity };
+})();
+
+// ── src/calendar.mjs
+const M41 = (() => {
+// calendar.mjs — the hands of the calendar: which hour it was, which weekday, which day of the month, which month. They are
+// read off the date itself, so a month is as long as it is. A hand is tried only when the earlier window sees it go round
+// often enough to be learned from.
+//   hands(ms, unit, size, rule) → [{ name, bins, at }]: at is the place of the hand at every move, bins how many it has.
+//                                 size is how many of the moves are the earlier window's
+const { calm } = M12;
+
+const HOUR = 3600000, DAY = 24 * HOUR, YEAR = 365.25 * DAY, date = (ms) => new Date(ms);
+const HANDS = Object.freeze([
+  { name: 'minute', bins: 60, turn: HOUR, units: ['second', 'minute'], of: (ms) => date(ms).getUTCMinutes() },
+  { name: 'hour', bins: 24, turn: DAY, units: ['second', 'minute', 'hour'], of: (ms) => date(ms).getUTCHours() },
+  { name: 'weekday', bins: 7, turn: 7 * DAY, units: ['minute', 'hour', 'day'], of: (ms) => (date(ms).getUTCDay() + 6) % 7 },     // Monday first
+  { name: 'monthday', bins: 31, turn: YEAR / 12, units: ['day'], of: (ms) => date(ms).getUTCDate() - 1 },
+  { name: 'month', bins: 12, turn: YEAR, units: ['day', 'week', 'month'], of: (ms) => date(ms).getUTCMonth() },
+  { name: 'quarter', bins: 4, turn: YEAR, units: ['quarter'], of: (ms) => Math.floor(date(ms).getUTCMonth() / 3) },
+].map(Object.freeze));
+
+const hands = calm((ms, unit, size, rule) => {
+  const seen = ms[size - 1] - ms[0];
+  return HANDS.filter((h) => h.units.includes(unit) && seen >= rule.cycles * h.turn).map((h) => ({ name: h.name, bins: h.bins, at: ms.map(h.of) }));
+});
+return { HANDS, hands };
+})();
+
+// ── src/even.mjs
+const M42 = (() => {
+// even.mjs — the rigidity layer, rebuilt. Round one let the engine's pin move a market's points, and the calendar lost its
+// beat with them. Here every move stays where the market put it. The pin's stretch is read as a pace, how quiet the market
+// was just then, and each move's size is weighed by it. The calendar's own shape is lifted out before the pin runs, so the
+// pin cannot take it for drift, and it is all still there afterwards.
+//   shapes(a, hands)     → for each hand, how big the moves at each of its places are against the usual move (1 is usual),
+//                          measured on what the hands before it left
+//   lift(a, hands, by)   → the sizes a with the shapes of by (a itself, if by is left out) taken out of them
+//   pace(a, pin)         → { pace, clock }: how far the engine's pin stretches the time around each move, and the ticks of
+//                          the evened clock, to ten digits: they are counted next, and two machines that differ in the
+//                          sixteenth must not count a tick on the edge of a window two ways
+//   own(a, hands)        → the ticks of the market's own clock, with nothing done to it but the calendar's shape lifted out
+//   average(a, wide)     → the pin's strong rival in its place, what any desk would do first: each move against the mean of
+//                          the moves within wide of it, on both sides. It has no clock
+//   even(a, hands, pin)  → { a, clock, pace }: the sizes with the busy and quiet spells weighed out of them. pin is a
+//                          setting of the pin { W, gamma }, or of its rival { wide }, or null, which changes nothing
+//   spread(clock)        → how unevenly the clock ticks: the variance of its count over twenty ticks (0 a metronome, 20 chance)
+//   apart(one, other)    → how far apart two clocks' laws of spacing are: the widest gap between the two (0 the same, 1 disjoint)
+const { pinCounting } = M37;
+const { numberVariance } = M38;
+const { events } = M40;
+const { calm } = M12;
+
+const SPAN = 20, LOOKS = 300, FLOOR = 0.2;                              // FLOOR: no place of a hand is taken to be quieter than a fifth of usual
+const mean = (l) => l.reduce((s, x) => s + x, 0) / l.length, settled = (x) => Number(x.toPrecision(10));
+
+const shapes = calm((a, hands) => {
+  let rest = Array.from(a);
+  return hands.map((h) => {
+    const whole = mean(rest), sum = new Array(h.bins).fill(0), count = new Array(h.bins).fill(0);
+    rest.forEach((x, j) => { sum[h.at[j]] += x; count[h.at[j]]++; });
+    const shape = sum.map((s, b) => (count[b] >= 2 ? s / count[b] / whole : 1));
+    rest = rest.map((x, j) => x / Math.max(FLOOR, shape[h.at[j]]));
+    return shape;
+  });
+});
+
+const lift = calm((a, hands, by = a) => { const own = shapes(by, hands); return a.map((x, j) => hands.reduce((r, h, k) => r / Math.max(FLOOR, own[k][h.at[j]]), x)); });
+
+const tick = (a) => events(a.map((_, j) => j), a, 1);
+const own = calm((a, hands) => tick(lift(a, hands)).map(settled));
+
+const pace = calm((a, pin) => {
+  const ticks = tick(a), clock = pinCounting(ticks, pin);
+  const stretch = ticks.slice(1).map((t, i) => (t - ticks[i]) / (clock[i + 1] - clock[i])), middle = ticks.slice(1).map((t, i) => (t + ticks[i]) / 2);
+  let i = 0;
+  return { clock: Array.from(clock, settled), pace: a.map((_, j) => {
+    const at = j - 0.5;                                                         // a move fills the bar that ends at its own row
+    while (i !== middle.length - 2 && Math.sign(at - middle[i + 1]) === 1) i++;
+    const f = Math.min(1, Math.max(0, (at - middle[i]) / (middle[i + 1] - middle[i])));
+    return stretch[i] + f * (stretch[i + 1] - stretch[i]);
+  }) };
+});
+
+const average = calm((a, wide) => {
+  const upTo = [0], usual = mean(a);
+  for (const x of a) upTo.push(upTo[upTo.length - 1] + x);
+  return { clock: null, pace: a.map((_, j) => {
+    const from = Math.max(0, j - wide), to = Math.min(a.length, j + wide + 1), here = (upTo[to] - upTo[from]) / (to - from);
+    return here > 0 ? usual / here : 1;
+  }) };
+});
+
+const even = calm((a, hands, pin) => {
+  if (pin === null) return { a, clock: null, pace: null };
+  const go = (sizes) => (pin.wide ? average(sizes, pin.wide) : pace(sizes, pin));
+  const first = go(lift(a, hands)), again = go(lift(a, hands, a.map((x, j) => x * first.pace[j])));   // the second time round the calendar's shape is read with the spells already out
+  return { a: a.map((x, j) => x * again.pace[j]), clock: again.clock, pace: again.pace };
+});
+
+const spread = calm((clock) => numberVariance(clock, SPAN, LOOKS));
+
+const apart = calm((one, other) => {
+  const law = (clock) => { const g = clock.slice(1).map((t, i) => t - clock[i]), m = mean(g); return Float64Array.from(g, (x) => x / m).sort(); };
+  const A = law(one), B = law(other);
+  let i = 0, j = 0, widest = 0;
+  for (const next of Float64Array.from([...A, ...B]).sort()) {
+    while (A[i] === next) i++;
+    while (B[j] === next) j++;
+    widest = Math.max(widest, Math.abs(i / A.length - j / B.length));
+  }
+  return widest;
+});
+return { SPAN, shapes, lift, own, pace, average, even, spread, apart };
+})();
+
+// ── src/pulse.mjs
+const M43 = (() => {
+// pulse.mjs — when it moves. The spectrum says which way a series is due to go; this says when it moves most. The earlier
+// window teaches each hand of the calendar the shape of the sizes round it, with the busy and quiet spells weighed out by
+// the rebuilt layer (even.mjs); the shapes are carried over the wall, unchanged; and they are tried in the later window
+// against the same strong copies the peaks face, by the same judge.
+//   lay(shapes, hands)              → each hand's shape laid along the moves, about its mean and at unit length
+//   meet(rows, a)                   → how far the sizes a move with each row: a correlation, 1 all the way, 0 not at all
+//   crossed(a, hands, pin)          → how well each half of the earlier window foretells the other, hand by hand
+//   choose(a, hands, pins)          → { pin, none, tried }: every setting of the pin tried on the earlier window alone
+//   pick(none, tried, half)         → the pin that table picks: a setting that costs any hand more than one standard error
+//                                     of what it carries with no pin is out; of the rest the evenest clock wins; if none is
+//                                     left there is no pin
+//   rival(a, hands)                 → the running average whose halves foretell each other best
+//   open(series, job, rule, fixed)  → the pulse of a job, ready for its trial, or null when there is no calendar to try.
+//                                     fixed holds the layer at one setting of the pin or of its rival, or at null. own is
+//                                     how the market's own clock ticks in the two windows, clocks how the evened one does
+//   sheet(P, name, from, to, rule)  → copies from..to-1 of one kind, met by every hand
+//   foretells(living)               → how much of the later sizes' variance those hands foretell between them
+//   close(P, sheets, rule)          → { hands: [{ name, shape, later, carried, trial, alive }], crowds, alive, share }
+//   quick(P, rule)                  → which hands live, found with fewer copies: a hand that rule.hint of the first
+//                                     rule.first copies of any kind reach is dead there and then
+const { GRID } = M40;
+const { hands: find } = M41;
+const { shapes, even, own, spread, apart } = M42;
+const { kinds, copier } = M25;
+const { draw, crowd, against } = M27;
+const { judge } = M35;
+const { sig } = M13;
+const { calm } = M12;
+
+const WIDTHS = Object.freeze([1, 2, 3, 5, 10, 20, 50]);
+const mean = (l) => l.reduce((s, x) => s + x, 0) / l.length;
+const cut = calm((hands, from, to) => hands.map((h) => ({ ...h, at: h.at.slice(from, to) })));
+
+const lay = calm((shape, hands) => hands.map((h, k) => {
+  const row = h.at.map((b) => shape[k][b]), m = mean(row), long = Math.sqrt(row.reduce((s, x) => s + (x - m) ** 2, 0));
+  return row.every((x) => x === row[0]) ? new Float64Array(row.length) : Float64Array.from(row, (x) => (x - m) / long);
+}));
+
+const meet = calm((rows, a) => {
+  const n = a.length;
+  if (a.every((x) => x === a[0])) return rows.map(() => 0);                    // sizes that never differ move with nothing
+  let sum = 0, square = 0;
+  for (let j = 0; j !== n; j++) { sum += a[j]; square += a[j] * a[j]; }
+  const long = Math.sqrt(square - (sum * sum) / n);
+  return rows.map((row) => { let s = 0; for (let j = 0; j !== n; j++) s += row[j] * a[j]; return s / long; });
+});
+
+const crossed = calm((a, hands, pin) => {
+  const h = a.length / 2, half = [0, h].map((from) => { const own = cut(hands, from, from + h); return { own, ...even(a.slice(from, from + h), own, pin) }; });
+  const way = (from, to) => meet(lay(shapes(from.a, from.own), to.own), to.a), there = way(half[0], half[1]), back = way(half[1], half[0]);
+  return there.map((r, k) => sig((r + back[k]) / 2));
+});
+
+const pick = calm((none, tried, half) => {
+  const keeps = (t) => t.halves.every((r, k) => Math.max(0, r) >= Math.max(0, none[k]) - 1 / Math.sqrt(half));
+  const best = tried.filter(keeps).reduce((top, t) => (top === null || t.spread < top.spread ? t : top), null);
+  return best === null ? null : { W: best.W, gamma: best.gamma };
+});
+
+const fits = (reach, half) => 4 * reach + 2 < half;                            // twice the engine's own need, in half a window
+const choose = calm((a, hands, pins) => {
+  const half = a.length / 2, none = crossed(a, hands, null), tried = pins.filter((pin) => fits(pin.W, half)).map((pin) => ({ ...pin, halves: crossed(a, hands, pin), spread: sig(spread(even(a, hands, pin).clock)) }));
+  return { pin: pick(none, tried, half), none, tried };
+});
+
+const rival = calm((a, hands) => {
+  const worth = (wide) => crossed(a, hands, { wide }).reduce((s, r) => s + Math.max(0, r) ** 2, 0);
+  return WIDTHS.filter((wide) => fits(wide, a.length / 2)).map((wide) => ({ wide, worth: worth(wide) })).reduce((top, t) => (t.worth > top.worth ? t : top)).wide;
+});
+
+const beside = (one, other) => (one === null ? null : { early: spread(one), late: spread(other), apart: apart(one, other) });
+const open = calm((series, job, rule, fixed) => {
+  const n = job.size, all = find(job.at.map((row) => series.ms[row]), job.unit, n, rule);
+  if (all.length === 0) return null;
+  const early = cut(all, 0, n), late = cut(all, n, 2 * n), was = job.early.v.map(Math.abs), is = job.late.v.map(Math.abs);
+  const chosen = fixed === undefined ? choose(was, early, GRID) : { pin: fixed, none: [], tried: [] }, A = even(was, early, chosen.pin), B = even(is, late, chosen.pin), learned = shapes(A.a, early), arrived = shapes(B.a, late), rows = lay(learned, late);
+  return {
+    hands: all.map((h, k) => ({ name: h.name, shape: learned[k], later: arrived[k] })), chosen, parts: job.parts, size: n, act: is, late, rows, carried: meet(rows, B.a).map(sig),
+    own: beside(own(was, early), own(is, late)), clocks: beside(A.clock, B.clock),
+  };
+});
+
+const sheet = calm((P, name, from, to, rule) => {
+  const m = mean(P.act), copy = copier(P.act.map((x) => x - m), P.parts, rule.seed + 2, rule.rounds);
+  const through = (b) => even(Array.from(copy(name, b), (x) => Math.max(0, x + m)), P.late, P.chosen.pin).a;   // a copy goes through the layer as the data did: what the layer leaves behind in noise is in both
+  return draw((a) => meet(P.rows, a), through, from, to);
+});
+
+const foretells = calm((living) => sig(living.reduce((s, h) => s + h.carried ** 2, 0)));
+const close = calm((P, sheets, rule) => {
+  const crowds = Object.fromEntries(kinds(P.size).map((name) => [name, crowd(sheets[name])])), hands = judge(P.hands.map((h, k) => ({ ...h, carried: P.carried[k] })), crowds, rule.alpha), living = hands.filter((h) => h.alive);
+  return { hands, crowds, alive: living.length, share: foretells(living) };
+});
+
+const quick = calm((P, rule) => {
+  let standing = P.hands.map(() => true);
+  for (const draws of [rule.first, rule.beats]) {
+    for (const name of kinds(P.size).reverse()) {
+      if (!standing.includes(true)) return standing;
+      const t = against(P.carried, crowd(sheet(P, name, 0, draws, rule)), rule.alpha);
+      standing = standing.map((up, k) => up && (draws === rule.beats ? t[k].p <= rule.alpha : t[k].reached < rule.hint));
+    }
+  }
+  return standing;
+});
+return { WIDTHS, cut, lay, meet, crossed, pick, choose, rival, open, sheet, foretells, close, quick };
+})();
+
+// ── src/receipt2.mjs
+const M44 = (() => {
+// receipt2.mjs — round two's receipt: everything round one's holds, and the pulse. Round one's sealed run altered 88,112
+// digits and two got through, both in the name written beside the signature, which was under neither hash. Here the
+// signature is made over that name and over the key as well as over the hash, so there is nothing in the file that nobody
+// signed; and a receipt is checked as the text it was saved as, so there is nothing in it that nobody looked at.
+//   second(body, P, R)         → round one's body as round two's, with the pulse P and its trial R when there is one
+//   sign(receipt, seed)        → the sealed receipt (round one's seal), signed with the key that 32-byte seed makes
+//   derive(receipt)            → what is wrong with what it decides, as [text]; [] when all of it follows
+//   bare(text)                 → the text without the white space between its fields, which means nothing. All the rest does
+//   verify(text, { signer })   → { receipt, valid, why, signer, checks }: the checks in turn, stopping at the first that fails
+const { canon, sha256 } = M0;
+const { ML_DSA_44 } = M1;
+const { seal, signer, derive: before } = M36;
+const { judge } = M35;
+const { pick, foretells } = M43;
+const { HANDS } = M41;
+const { sig } = M13;
+const { calm } = M12;
+
+const VERSION = 'alpha-sieve/2';
+const LABEL = 'ML-DSA-44', BINS = Object.fromEntries(HANDS.map((h) => [h.name, h.bins]));
+
+const short = (clocks) => (clocks === null ? null : Object.fromEntries(Object.entries(clocks).map(([k, x]) => [k, sig(x)])));
+const beat = (P, R) => ({
+  pin: P.chosen.pin, none: P.chosen.none, tried: P.chosen.tried, own: short(P.own), clocks: short(P.clocks),
+  hands: R.hands.map((h) => ({ ...h, shape: h.shape.map(sig), later: h.later.map(sig) })), nulls: R.crowds, alive: R.alive, share: R.share,
+});
+const second = calm((body, P, R) => ({ ...body, v: VERSION, ...(P ? { pulse: beat(P, R) } : {}) }));
+
+const hex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+const bytes = (text) => Uint8Array.from(text.match(/../g), (h) => parseInt(h, 16));
+const CONTEXT = { context: new TextEncoder().encode(VERSION) }, message = (r) => new TextEncoder().encode(`receipt ${r.receiptHash} signed ${r.signature.by} by ${r.signature.key}`);
+
+const sign = calm((receipt, seed) => {
+  const key = ML_DSA_44.keygen(seed), signature = { by: LABEL, key: hex(key.publicKey) };
+  return { ...receipt, signature: { ...signature, value: hex(ML_DSA_44.sign(message({ ...receipt, signature }), key.secretKey, { ...CONTEXT, extraEntropy: false })) } };
+});
+
+const same = (a, b) => canon(a) === canon(b);
+const derive = calm((r) => {
+  const wrong = before(r), p = r.pulse, check = (ok, text) => { if (!ok) wrong.push(text); };
+  if (p === undefined) return wrong;
+  const again = judge(p.hands, p.nulls, r.rules.alpha), living = p.hands.filter((h) => h.alive);
+  check(p.hands.every((h) => h.shape.length === BINS[h.name] && h.later.length === BINS[h.name]), 'a hand of the calendar has the wrong number of places');
+  check(Object.values(p.nulls).every((c) => c.tallest.length === r.rules.beats), 'the calendar was tried against the wrong number of copies');
+  check(same(pick(p.none, p.tried, r.windows.moves / 2), p.pin), 'the pin is not the one its own table picks');
+  check(same(again, p.hands), 'a hand of the calendar does not get this trial from these copies');
+  check(p.alive === living.length && p.share === foretells(living), 'what the calendar foretells is not what its living hands add up to');
+  return wrong;
+});
+
+const parsed = calm((text) => JSON.parse(text));
+const bare = calm((text) => text.replace(/("[^"\\]*(?:\\.[^"\\]*)*")|\s+/g, '$1'));
+
+const verify = calm((text, expect = {}) => {
+  const receipt = parsed(text), r = receipt === null || typeof receipt !== 'object' ? {} : receipt, checks = [], step = (name, f) => {
+    if (checks.some((c) => !c.ok)) return;
+    let why;
+    try { why = f(); } catch { why = 'it cannot be read'; }
+    checks.push({ name, ok: why === null, why });
+  };
+  step('form', () => (r.v === VERSION && ['series', 'filing'].includes(r.kind) ? null : 'this is not a receipt from round two of Alpha Sieve'));
+  step('written once', () => (bare(text) === JSON.stringify(r) ? null : 'something in the file is there twice, or is not written the way the receipt was saved'));
+  step('hashes', () => { const { derivationHash, receiptHash, signature, ...body } = r, again = seal(body); return again.derivationHash === derivationHash && again.receiptHash === receiptHash ? null : 'something in the receipt has been changed'; });
+  step('signature', () => { const { by, key, value } = r.signature; return by === LABEL && same(r.signature, { by, key, value }) && ML_DSA_44.verify(bytes(value), message(r), bytes(key), CONTEXT) && hex(bytes(key)) === key && hex(bytes(value)) === value ? null : 'the signature does not belong to this receipt'; });
+  if (expect.signer) step('signer', () => (signer(r) === expect.signer ? null : `signed by ${signer(r)}, not by ${expect.signer}`));
+  step('derivation', () => derive(r)[0] ?? null);
+  const bad = checks.find((c) => !c.ok);
+  return { receipt, valid: bad === undefined, why: bad === undefined ? null : `${bad.name}: ${bad.why}`, signer: checks[0].ok ? signer(r) : null, checks };
+});
+return { VERSION, second, sign, derive, bare, verify };
+})();
+
+// ── src/size.mjs
+const M45 = (() => {
+// size.mjs — what was promised, and how much of it came. The earlier window gives every cycle a size, and round two's sealed
+// run held the later window to that size as it stood. On the US Treasury's cash a quarter of it came. The balance had grown,
+// so every move of it was a third of what it had been, the cycles' with the rest. What the earlier window can promise is how
+// much of its market's movement a cycle is; so it is measured in each window's own usual move.
+//   usual(v)                  → a window's usual move: the mean size of its moves about their mean
+//   promise(job, came)        → { early, late, arrived }: the usual move in each window, and how much of the promised size came
+//                               once the later one is allowed for: 1 is all of it. came is that as it stood, or null when
+//                               nothing lives
+//   sized(body, job)          → the body of a receipt with its promise in it. A refusal promises nothing
+//   follows(receipt)          → true when what arrived is what the receipt's own numbers make it. A receipt made before this
+//                               was measured has nothing to follow from
+const { sig } = M13;
+const { calm } = M12;
+
+const usual = calm((v) => { const m = v.reduce((s, x) => s + x, 0) / v.length; return sig(v.reduce((s, x) => s + Math.abs(x - m), 0) / v.length); });
+const met = (came, early, late) => (came === null ? null : sig((came * early) / late));
+const promise = calm((job, came) => { const early = usual(job.early.v), late = usual(job.late.v); return { early, late, arrived: met(came, early, late) }; });
+const sized = calm((body, job) => (body.forward ? { ...body, size: promise(job, body.forward.arrived) } : body));
+const follows = calm(({ size, forward }) => size === undefined || size.arrived === met(forward.arrived, size.early, size.late));
+return { usual, promise, sized, follows };
+})();
+
+// ── src/strict.mjs
+const M46 = (() => {
+// strict.mjs — the check the page, the replay and verify.mjs make on a receipt, whichever round it is from: the sealed
+// verifier of its own round first, and then what the sealed runs found those two did not ask.
+//   strict(text, { signer }) → { receipt, valid, why, signer, checks }. After round two's sealed verifier:
+//     size              how much of the promised size arrived is what the two usual moves beside it make it
+//   after round one's, whose sealed run found (ruling 11) that the name written beside its signature is under neither hash, so
+//   that a digit changed in it was accepted, and a note added there would have been too:
 //     signature label   the signature is marked ML-DSA-44, and carries its key, its value and nothing else
 //     written once      no field is in the file twice, and nothing in it is written any way but the receipt's own
 const { verify } = M36;
+const { VERSION, bare, verify: second } = M44;
+const { follows } = M45;
 const { calm } = M12;
 
 const LABEL = 'ML-DSA-44';
 const parsed = calm((text) => JSON.parse(text));
-/** bare(text) → the text without the white space between its fields, which means nothing. All the rest of it does */
-const bare = (text) => text.replace(/("[^"\\]*(?:\\.[^"\\]*)*")|\s+/g, '$1');
 
 const strict = calm((text, expect) => {
-  const receipt = parsed(text), sealed = verify(receipt, expect), checks = [...sealed.checks];
+  const receipt = parsed(text), two = receipt !== null && receipt.v === VERSION, sealed = two ? second(text, expect) : verify(receipt, expect), checks = [...sealed.checks];
   const step = (name, f, why) => { if (checks.every((c) => c.ok)) { const ok = f(); checks.push({ name, ok, why: ok ? null : why }); } };
-  step('signature label', () => receipt.signature.by === LABEL && Object.keys(receipt.signature).length === 3, 'the signature is marked as something it is not, or carries a note that nobody signed');
-  step('written once', () => bare(text) === JSON.stringify(receipt), 'something in the file is there twice, or is not written the way the receipt was saved');
+  if (two) step('size', () => follows(receipt), 'how much arrived is not what the two usual moves make it');
+  else {
+    step('signature label', () => receipt.signature.by === LABEL && Object.keys(receipt.signature).length === 3, 'the signature is marked as something it is not, or carries a note that nobody signed');
+    step('written once', () => bare(text) === JSON.stringify(receipt), 'something in the file is there twice, or is not written the way the receipt was saved');
+  }
   const bad = checks.find((c) => !c.ok);
   return { receipt, valid: bad === undefined, why: bad === undefined ? null : `${bad.name}: ${bad.why}`, signer: sealed.signer, checks };
 });
@@ -4603,7 +5170,7 @@ return { strict };
 })();
 
 // ── src/table.mjs
-const M38 = (() => {
+const M47 = (() => {
 // table.mjs — any delimited text file as a table: commas, semicolons, tabs, bars or runs of spaces; quoted cells; notes
 // above the header; a decimal comma where the file uses one.
 //   table(text)          → { header: [names], rows: [[cells]], comma } or null when there is no table in it
@@ -4647,7 +5214,7 @@ return { cells, number, table };
 })();
 
 // ── src/when.mjs
-const M39 = (() => {
+const M48 = (() => {
 // when.mjs — reading a column of dates the way the file's author wrote them. The whole column is read under one
 // pattern: the first that fits every filled cell. Day-first and month-first are settled by the column itself (a 25 can
 // only be a day; failing that, the reading that keeps time moving one way, then the one with the more even spacing).
@@ -4713,14 +5280,14 @@ return { PATTERNS, when };
 })();
 
 // ── src/series.mjs
-const M40 = (() => {
+const M49 = (() => {
 // series.mjs — what the stranger dropped, as one series: which column is time, which is the price, whether there is
 // volume and a side, and, when the file is ticks, the bars they make.
 //   series(text, name, choice) → { ok, name, column, columns, dates, ms, values, volume, side, how, rows, skipped, bar }
 //                                or { ok: false, why }
 //     choice.column  the column to read (a name from columns); choice.how 'log' | 'diff' | 'asis'
-const { table, number } = M38;
-const { when } = M39;
+const { table, number } = M47;
+const { when } = M48;
 const { calm } = M12;
 
 const TIME = /date|time|period|month|quarter|year|stamp|day|week/i, VOLUME = /vol|qty|quantity|size|amount/i, SIDE = /side|direction|aggressor|taker|maker/i;
@@ -4774,8 +5341,49 @@ const series = calm((text, name, choice = {}) => {
 return { BARS, bars, series };
 })();
 
+// ── src/open.mjs
+const M50 = (() => {
+// open.mjs — the loader, for a file whose only numbers are amounts. Beside a price, a column called volume, amount, size or
+// quantity is how much changed hands, and series.mjs keeps it for that. When it is all there is, it is what the file is
+// about: the third run's own list has one such file, and it was turned away for having no column of numbers.
+//   open(text, name, choice)   → series.mjs's answer, and that column as the series when it is the only one there is
+const { series } = M49;
+const { table } = M47;
+const { calm } = M12;
+
+const VOLUME = /vol|qty|quantity|size|amount/i, PLAIN = 'value';
+const open = calm((text, name, choice) => {
+  const s = series(text, name, choice);
+  if (s === null || s.ok) return s;
+  const found = table(text), only = found === null ? undefined : found.header.find((h) => VOLUME.test(h));
+  if (only === undefined) return s;
+  const again = series(text.replace(only, PLAIN), name, { ...choice, column: PLAIN });
+  return again.ok ? { ...again, column: only, columns: [only] } : s;
+});
+return { open };
+})();
+
+// ── src/enough.mjs
+const M51 = (() => {
+// enough.mjs — long enough, whichever way it is taken. A file does not always say whether its numbers are levels or moves,
+// and then the instrument judges from the numbers themselves. Round two's sealed run cut UK public borrowing down to its
+// first 128 rows and got an answer: that much of it is judged to be moves, 128 of them and just enough, though the whole
+// of it is judged to be levels, which would have made 127. So a series whose way nobody has named is answered only when it
+// is long enough for either judgement.
+//   sure(series, rule)   → the series, taken as levels when nobody named a way and it is too short to be taken as either
+//   start(series, rule)  → instrument.begin of that: the job, or the refusal
+const { begin } = M35;
+const { wall } = M16;
+const { calm } = M12;
+
+const WAYS = ['log', 'diff', 'asis'];
+const sure = calm((series, rule) => (WAYS.includes(series.how) || wall(series.values.length - 1, rule) !== null ? series : { ...series, how: 'diff' }));
+const start = calm((series, rule) => begin(sure(series, rule), rule));
+return { sure, start };
+})();
+
 // ── src/control.mjs
-const M41 = (() => {
+const M52 = (() => {
 // control.mjs — the low-discrepancy controls: the comparison the engine's own ledger says was missed. Each one replaces
 // the instrument's reading of the spectrum with periods laid down by a Halton sequence (fifth-number, sampling.halton),
 // the evenest way known to spread points over a band, and leaves everything after that untouched.
@@ -4843,7 +5451,7 @@ return { spread, looks, searched, blind, scramble, planted, drifting };
 })();
 
 // ── src/filing.mjs
-const M42 = (() => {
+const M53 = (() => {
 // filing.mjs — a filing as evidence. The document reader (docdec) hands over each page's lines; this finds the three
 // statements, every line that carries this year's figure beside last year's, and the few lines each reader stands on.
 //   html(text)         → the lines of a filing saved as a web page (the form the SEC publishes)
@@ -4934,7 +5542,7 @@ return { html, years, items, evidence };
 })();
 
 // ── vendor/seed-laptop/zip.mjs
-const M43 = (() => {
+const M54 = (() => {
 // ════════════════════════════════════════════════════════════════
 // src/parse/zip.mjs — read a ZIP archive (and so DOCX and XLSX), only ever inside the sandbox (claim L2b).
 //
@@ -5024,7 +5632,7 @@ return { MAX_ENTRIES, crc32, safeName, entries, read };
 })();
 
 // ── vendor/seed-laptop/xml.mjs
-const M44 = (() => {
+const M55 = (() => {
 // ════════════════════════════════════════════════════════════════
 // src/parse/xml.mjs — the XML inside DOCX and XLSX, read only ever inside the sandbox (claim L2b).
 //
@@ -5120,7 +5728,7 @@ return { MAX_DEPTH, decode, tree, walk, textIn, local };
 })();
 
 // ── vendor/seed-laptop/office.mjs
-const M45 = (() => {
+const M56 = (() => {
 // ════════════════════════════════════════════════════════════════
 // src/parse/office.mjs — DOCX and XLSX, read only ever inside the sandbox (claims L2a, L2b).
 //
@@ -5129,8 +5737,8 @@ const M45 = (() => {
 //   docx(bytes, inflateRaw)      → { ok, paragraphs: [text], tables: [[[cell text]]] } | refusal
 //   xlsx(bytes, inflateRaw)      → { ok, sheets: [{ name, cells: { A1: text | number | boolean } }] } | refusal
 // ════════════════════════════════════════════════════════════════
-const { entries, read } = M43;
-const { tree, walk, textIn, local } = M44;
+const { entries, read } = M54;
+const { tree, walk, textIn, local } = M55;
 
 const no = (why) => ({ ok: false, why });
 const td = new TextDecoder('utf-8');
@@ -5252,7 +5860,7 @@ return { macroOf, docx, cellIndex, xlsx };
 })();
 
 // ── vendor/docdec/inflate.mjs
-const M46 = (() => {
+const M57 = (() => {
 // inflate.mjs — DEFLATE (RFC 1951) and zlib (RFC 1950) decoding in whole-number arithmetic. It is the one decompressor the PDF reader stands on: a PDF's pages are
 // stored squeezed, and a reader that cannot unsqueeze them can read nothing. Written here, not fetched, so the same bytes decode the same way in a browser tab, a worker
 // and the offline runner, with no package and no network. Pure and total: junk in is { ok:false, why }, never a throw; a stream may not claim more than `max` bytes.
@@ -5429,7 +6037,7 @@ return { MAX_OUT, adler32, inflateRaw, zlib, default: DEFAULT };
 })();
 
 // ── src/drop.mjs
-const M47 = (() => {
+const M58 = (() => {
 // drop.mjs — what was dropped on the page, told by its own bytes and never by its name, and turned into what the readers
 // take: text for the series reader, pages of lines for the filing reader.
 //   kind(bytes)       → { kind: 'table' | 'web' | 'pdf' | 'word' | 'excel' | 'replay' | 'receipt' } or { kind: null, why }
@@ -5439,10 +6047,10 @@ const M47 = (() => {
 //                       either one answers { ok: false, why } for a file it cannot read, and never rejects
 //   book(sheets)      → the text of the fullest sheet        sheet(cells) → one sheet, Excel's day numbers written as dates
 //   pages(document)   → the lines of { paragraphs, tables, order }
-const { cellIndex, docx, xlsx } = M45;
-const { entries, read } = M43;
-const { tree, local } = M44;
-const { inflateRaw } = M46;
+const { cellIndex, docx, xlsx } = M56;
+const { entries, read } = M54;
+const { tree, local } = M55;
+const { inflateRaw } = M57;
 const { calm } = M12;
 
 const MARKS = [
@@ -5523,7 +6131,7 @@ return { text, kind, sheet, book, pages, excel, word };
 })();
 
 // ── vendor/docdec/pdfsyntax.mjs
-const M48 = (() => {
+const M59 = (() => {
 // pdfsyntax.mjs — the grammar of a PDF file, read on this computer with nothing fetched: its objects (numbers, names, strings, arrays, dictionaries, references,
 // streams), the table of every object in the file, the compressed object streams, and the filters that unsqueeze a stream. A PDF's object table is rebuilt by reading the
 // file itself, not by trusting its cross-reference table, so a file whose table is damaged, or that was edited by appending, still opens: where an object is defined twice,
@@ -5536,7 +6144,7 @@ const M48 = (() => {
 //   doc.decode(stream)         → { ok, bytes } | { ok:false, why }      the stream's bytes through every filter it names
 //   doc.trailer, doc.encrypted, doc.numbers (every live object number, ascending)
 // Pure and total: hostile input never throws.
-const { zlib, inflateRaw } = M46;
+const { zlib, inflateRaw } = M57;
 
 class Name { constructor(v) { this.v = v; } }
 class Op { constructor(v) { this.v = v; } }
@@ -5860,7 +6468,7 @@ return { Name, Op, Ref, Str, skipWs, parseValue, load, default: DEFAULT };
 })();
 
 // ── vendor/docdec/pdffont.mjs
-const M49 = (() => {
+const M60 = (() => {
 // pdffont.mjs — what the bytes of a PDF's text mean. A PDF does not store letters; it stores codes, and each font says which letter a code stands for and how far to move
 // along after drawing it. This reads that out of a font dictionary: the ToUnicode map the producer left for exactly this purpose, else the font's named encoding with its
 // listed differences, and the width of every code so the reader can tell a gap between words from a gap between letters. A code it cannot turn into a letter is counted,
@@ -5868,7 +6476,7 @@ const M49 = (() => {
 //   parseCMap(bytes)        → { spaces: [{ lo, hi, n }], chars: Map code → string, ranges: [{ lo, hi, units }] }
 //   loadFont(doc, fontDict) → { kind, name, decode(str) → { glyphs: [{ u, w, space }], unmapped } }
 // Pure and total: hostile input never throws.
-const { parseValue, Name, Str, Op, Ref } = M48;
+const { parseValue, Name, Str, Op, Ref } = M59;
 
 const WIN = '\u20ac\ufffd\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\ufffd\u017d\ufffd\ufffd\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\ufffd\u017e\u0178';
 const MAC = '\u00c4\u00c5\u00c7\u00c9\u00d1\u00d6\u00dc\u00e1\u00e0\u00e2\u00e4\u00e3\u00e5\u00e7\u00e9\u00e8\u00ea\u00eb\u00ed\u00ec\u00ee\u00ef\u00f1\u00f3\u00f2\u00f4\u00f6\u00f5\u00fa\u00f9\u00fb\u00fc\u2020\u00b0\u00a2\u00a3\u00a7\u2022\u00b6\u00df\u00ae\u00a9\u2122\u00b4\u00a8\u2260\u00c6\u00d8\u221e\u00b1\u2264\u2265\u00a5\u00b5\u2202\u2211\u220f\u03c0\u222b\u00aa\u00ba\u03a9\u00e6\u00f8\u00bf\u00a1\u00ac\u221a\u0192\u2248\u2206\u00ab\u00bb\u2026\u00a0\u00c0\u00c3\u00d5\u0152\u0153\u2013\u2014\u201c\u201d\u2018\u2019\u00f7\u25ca\u00ff\u0178\u2044\u20ac\u2039\u203a\ufb01\ufb02\u2021\u00b7\u201a\u201e\u2030\u00c2\u00ca\u00c1\u00cb\u00c8\u00cd\u00ce\u00cf\u00cc\u00d3\u00d4\uf8ff\u00d2\u00da\u00db\u00d9\u0131\u02c6\u02dc\u00af\u02d8\u02d9\u02da\u00b8\u02dd\u02db\u02c7';
@@ -6057,7 +6665,7 @@ return { parseCMap, loadFont, default: DEFAULT };
 })();
 
 // ── vendor/docdec/pdftext.mjs
-const M50 = (() => {
+const M61 = (() => {
 // pdftext.mjs — the words on every page of a PDF, as the lines a person sees. A PDF page is a program that draws letters at positions; this runs that program (the text
 // operators, the matrices that move and scale it, the forms it calls) without drawing anything, keeps where each run of letters lands, and joins the runs into lines: runs
 // on one baseline are one line, left to right, with a space where the gap between them is as wide as a space. Nothing is guessed: a page that holds a picture and next to no
@@ -6068,8 +6676,8 @@ const M50 = (() => {
 //   buildLines(runs) → [string]     runs: [{ x, y, xEnd, size, text }]
 //   mult(a, b)       → the matrix a then b (six numbers each)
 // Pure and total: hostile input never throws.
-const { load, parseValue, Name, Op, Str } = M48;
-const { loadFont } = M49;
+const { load, parseValue, Name, Op, Str } = M59;
+const { loadFont } = M60;
 
 const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : 0);
 const SCAN_CHARS = 25, GARBLED_SHARE = 0.2, MAX_PAGES = 100000, MAX_OPS = 3000000, MAX_FORM_DEPTH = 6, SPACE_EM = 0.15, KERN_SPACE = 140, DOUBLE_EM = 0.1;
@@ -6273,7 +6881,7 @@ return { SCAN_CHARS, mult, buildLines, extract, default: DEFAULT };
 })();
 
 // ── vendor/light/sha256.mjs
-const M51 = (() => {
+const M62 = (() => {
 // light/sha256.mjs — SHA-256 (FIPS 180-4), pure and synchronous, so a dictionary's id and a vault entry's hash are the
 // same bytes in Node and in a browser tab. Total: anything that is not a Uint8Array is hashed as no bytes.
 //   sha256(bytes) → Uint8Array(32)      hex(bytes) → lowercase hex
@@ -6323,20 +6931,24 @@ return { sha256, hex };
 //   node verify.mjs receipt.json data.csv             all of that, then the whole reading again from the data itself
 //   node verify.mjs receipt.json --signer <print>     and refuse a receipt signed by anyone else
 //
-// It ends with 0 when the receipt is good and 1 when it is not. The kernels below are the page's own: only their import and
-// export lines are rewritten, to fit in one file.
+// It takes a receipt from any round. It ends with 0 when the receipt is good and 1 when it is not. The kernels below are the
+// page's own: only their import and export lines are rewritten, to fit in one file.
 
 
 const { ofSeries, ofFiling, seal } = M36;
-const { strict } = M37;
-const { series } = M40;
+const { VERSION, second } = M44;
+const pulse = M43;
+const { strict } = M46;
+const { open: series } = M50;
 const { begin, sheet, end } = M35;
+const { start } = M51;
+const { sized } = M45;
 const { kinds } = M25;
-const { scramble } = M41;
-const { items, evidence, html } = M42;
-const { kind, text, excel, word } = M47;
-const { extract } = M50;
-const { sha256, hex } = M51;
+const { scramble } = M52;
+const { items, evidence, html } = M53;
+const { kind, text, excel, word } = M58;
+const { extract } = M61;
+const { sha256, hex } = M62;
 
 const args = process.argv.slice(2), at = args.indexOf('--signer'), signer = at >= 0 ? args.splice(at, 2)[1] : undefined, [paper, data] = args;
 const say = (ok, name, more = '') => console.log(`${ok ? '  pass ' : '  FAIL '} ${name}${more ? `: ${more}` : ''}`);
@@ -6356,20 +6968,23 @@ if (!data) { good(); console.log('Give it the data file as well and it repeats t
 const bytes = open(data), print = hex(sha256(bytes)), rule = receipt.rules || { least: receipt.refused.need / 2 };
 say(print === receipt.file.sha256, 'the data file is the one that was read', print === receipt.file.sha256 ? '' : `its SHA-256 is ${print}`);
 if (print !== receipt.file.sha256) stop('This is not the file the receipt was made from.');
-const what = kind(bytes), again = async () => {
+// round two's receipt says when it moves as well, and since its sealed run how much of the promised size arrived; round one's has neither
+const what = kind(bytes), two = receipt.v === VERSION, paper_ = two ? second : (body) => body;
+const again = async () => {
   if (receipt.kind === 'filing') {
     const doc = what.kind === 'pdf' ? extract(bytes).pages : what.kind === 'word' ? (await word(bytes)).pages : [{ n: 1, state: 'text', lines: html(text(bytes)) }];
-    return seal(ofFiling(receipt.file, doc, evidence(items(doc)), rule));
+    return seal(paper_(ofFiling(receipt.file, doc, evidence(items(doc)), rule)));
   }
   const table = what.kind === 'excel' ? (await excel(bytes)).text : text(bytes);
   let s = series(table, receipt.file.name, { column: receipt.series.column, how: receipt.file.moves || receipt.series.moves });
   if (receipt.file.shuffled) s = { ...s, ...scramble(s, 'shuffle', receipt.file.shuffled, rule) };
-  const job = begin(s, rule);
-  if (job.refused) return seal(ofSeries(receipt.file, s, job, null, rule));
-  const names = kinds(job.size), sheets = {};
-  for (const name of names) { process.stdout.write(`  reading again: ${rule.draws} copies, ${name}        \r`); sheets[name] = sheet(job, name, 0, rule.draws, rule); }
+  const job = (two ? start : begin)(s, rule);
+  if (job.refused) return seal(paper_(ofSeries(receipt.file, s, job, null, rule)));
+  const P = receipt.pulse ? pulse.open(s, job, rule) : null, copies = (many, draw) => Object.fromEntries(kinds(job.size).map((name) => { process.stdout.write(`  reading again: ${many} copies, ${name}        \r`); return [name, draw(name)]; }));
+  const sheets = copies(rule.draws, (name) => sheet(job, name, 0, rule.draws, rule)), beats = P && copies(rule.beats, (name) => pulse.sheet(P, name, 0, rule.beats, rule));
   process.stdout.write(`${' '.repeat(60)}\r`);
-  return seal(ofSeries(receipt.file, s, job, end(job, sheets, rule), rule));
+  const body = paper_(ofSeries(receipt.file, s, job, end(job, sheets, rule), rule), P, P && pulse.close(P, beats, rule));
+  return seal(receipt.size ? sized(body, job) : body);
 };
 const made = await again();
 say(made.receiptHash === receipt.receiptHash, 'the whole reading, made again from the data, has the same hash', made.receiptHash === receipt.receiptHash ? made.receiptHash.slice(0, 16) : `${made.receiptHash.slice(0, 16)}, not ${receipt.receiptHash.slice(0, 16)}`);

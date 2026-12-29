@@ -1,6 +1,8 @@
 // figures.mjs — the diagrams of the explanation, drawn from the reading that opens the page and from nothing else: the two
-// windows and the wall, the dial's five scores, two cycles on trial, and two readers whose product is exactly zero.
+// windows and the wall, the dial's five scores, two cycles on trial, a hand of the calendar, the market's clock before and
+// after the layer, and two readers whose product is exactly zero.
 import * as T from './tell.mjs';
+import { HAND } from './pulse.mjs';
 import { SEATS } from '../src/gate.mjs';
 
 const C = { cyan: '#49e8c8', gold: '#ffcf6a', red: '#ff6b6b', ink: '#e9f2f6', soft: '#aebecb', muted: '#8298aa', line: 'rgba(255,255,255,.12)', bg: '#02070c' };
@@ -49,6 +51,31 @@ export function trial(r, k) {
   return sheet(w, h, `The ${T.cycle(p.period, r.series.unit)} cycle on trial: it ${p.alive ? 'lives' : 'dies'}`,
     word(16, 28, `The ${T.cycle(p.period, r.series.unit)} cycle`, p.alive ? C.cyan : C.red, 19) + word(16, 50, `stood ${T.times(p.early)} above background in the earlier window and carried ${T.times(p.carried)} into the later one: it ${p.alive ? 'lives' : 'dies'}`, C.soft, 14) + rows
     + word(l, 286, 'grey: where the copies got to', C.muted, 12) + word(640, 286, 'red line: the bar', C.red, 12) + word(right, 286, `● the real one`, p.alive ? C.cyan : C.red, 12, 'text-anchor="end"'));
+}
+
+/** hand(receipt, k) → one hand of the calendar: the shape the earlier window taught, and what the later one did */
+export function hand(r, k) {
+  const q = r.pulse.hands[k], H = HAND[q.name], w = 1000, h = 300, l = 60, right = 984, base = 236, n = q.shape.length, top = Math.max(...q.shape, ...q.later) * 1.06, wide = (right - l) / n, up = (x) => (x / top) * (base - 62), ink = q.alive ? C.cyan : C.red;
+  const one = base - up(1), some = Math.max(1, Math.round(n / 12));
+  return sheet(w, h, `${H.title}: how big the moves are at each place, earlier and later`,
+    word(16, 28, `${H.title}: it ${q.alive ? 'lives' : 'dies'}`, ink, 19) + word(16, 50, `1 is the usual move. The shape met the later moves with a correlation of ${q.carried.toFixed(2)}`, C.soft, 14)
+    + q.later.map((x, b) => `<rect x="${at(l + b * wide + 3)}" y="${at(base - up(x))}" width="${at(wide - 6)}" height="${at(up(x))}" rx="3" fill="${ink}" opacity=".55"/>`).join('')
+    + `<line x1="${l}" y1="${at(one)}" x2="${right}" y2="${at(one)}" stroke="${C.soft}" stroke-dasharray="5 6" opacity=".6"/>` + word(l - 10, one + 4, '1', C.soft, 12.5, 'text-anchor="end"')
+    + q.shape.map((x, b) => `<line x1="${at(l + b * wide + 1)}" y1="${at(base - up(x))}" x2="${at(l + (b + 1) * wide - 1)}" y2="${at(base - up(x))}" stroke="${C.gold}" stroke-width="3.4"/>`).join('')
+    + `<line x1="${l}" y1="${base}" x2="${right}" y2="${base}" stroke="${C.line}"/>` + q.shape.map((_, b) => (b % some ? '' : word(l + (b + 0.5) * wide, base + 20, H.place(b), C.muted, 12.5, 'text-anchor="middle"'))).join('')
+    + word(l, 288, 'gold line: the shape the earlier window taught', C.gold, 12.5) + word(right, 288, 'bars: how big the later moves were', ink, 12.5, 'text-anchor="end"'));
+}
+
+/** clock(receipt, { own, even }) → the later window's clock against a straight line, as the market keeps it and evened */
+export function clock(r, { own, even, was, now }) {
+  const w = 1000, h = 300, l = 60, right = 984, mid = 150, n = r.windows.moves, off = (ticks) => ticks.map((t, k) => [t, k + 0.5 - (ticks.length * (t - ticks[0])) / (ticks[ticks.length - 1] - ticks[0])]), A = off(own), B = off(even);
+  const most = Math.max(...A.map((p) => Math.abs(p[1]))) * 1.06, X = (t) => l + (t / n) * (right - l), Y = (v) => mid - (v / most) * 84;
+  const line = (some, ink, thick) => `<polyline fill="none" stroke="${ink}" stroke-width="${thick}" points="${some.filter((_, k) => k % Math.max(1, Math.floor(some.length / 700)) === 0).map(([t, v]) => `${at(X(t))},${at(Y(v))}`).join(' ')}"/>`;
+  return sheet(w, h, 'The clock of the later window, against one that ticks evenly: as the market keeps it, and after the layer',
+    word(16, 28, 'The market’s clock, against one that ticks evenly', C.ink, 19) + word(16, 50, 'up: a busy spell, ahead of itself. down: a quiet one, behind', C.soft, 14)
+    + `<line x1="${l}" y1="${mid}" x2="${right}" y2="${mid}" stroke="${C.line}"/>` + word(l - 10, Y(most / 1.06) + 4, `+${Math.round(most / 1.06)}`, C.muted, 12.5, 'text-anchor="end"') + word(l - 10, mid + 4, '0', C.muted, 12.5, 'text-anchor="end"')
+    + line(A, C.red, 1.6) + line(B, C.cyan, 2.2)
+    + word(l, 268, `red: as the market keeps it. Over twenty ticks its count varies by ${was.toFixed(1)}`, C.red, 13) + word(l, 288, `cyan: after the layer. It varies by ${now.toFixed(1)}, where dice would vary by 20`, C.cyan, 13));
 }
 
 const cells = (v, y, ink, name, seats) => word(16, y + 21, name, C.ink, 14) + Array.from({ length: 16 }, (_, k) => {
