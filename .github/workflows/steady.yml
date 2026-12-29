@@ -1,0 +1,54 @@
+name: does the answer hold still
+# Every series of the three sealed runs, read as it stood at each of its last twenty bars, on GitHub's own machines: one
+# machine for each series. It is made after the runs and changes nothing in them. scripts/steady.mjs says what it counts.
+on:
+  push:
+    tags: ['steady-*']
+permissions:
+  contents: read
+jobs:
+  groups:
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: what there is to do, and that nothing sealed has moved
+        id: list
+        run: node scripts/seal.mjs --check && echo "list=$(node scripts/steady.mjs list)" >> "$GITHUB_OUTPUT"
+  part:
+    needs: groups
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(needs.groups.outputs.list) }}
+    name: ${{ matrix.id }}
+    env:
+      ID: ${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: node scripts/steady.mjs series "$ID"
+      - uses: actions/upload-artifact@v4
+        with: { name: "steady-${{ matrix.id }}", path: data/steady, if-no-files-found: error, retention-days: 90 }
+  record:
+    needs: part
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "steady-*", merge-multiple: true, path: data/steady }
+      - run: |
+          set -o pipefail
+          node scripts/steady.mjs merge | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/steady.mjs --check | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: record, path: data/steady.json, if-no-files-found: error, retention-days: 90 }
